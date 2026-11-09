@@ -32,6 +32,7 @@
     const ratio = devicePixelRatio || 1
     let isRunning = true
     let isCharged = false
+    let frameId = 0
 
     const resize = () => {
       target.width = innerWidth * ratio
@@ -44,6 +45,7 @@
       const faintness = spell.isCasting ? 0 : measureFaintness( now )
 
       isCharged ||= spell.isCasting
+      startDrawing()
 
       if (!last) {
         dots.unshift({ x:event.clientX, y:event.clientY, isCharged:spell.isCasting, faintness, createdAt:now })
@@ -120,16 +122,21 @@
 
       drawParticles( time, ramp )
 
-      requestAnimationFrame( drawFrame )
+      // With nothing left to draw (the canvas is clear now) the loop rests until the pointer moves again
+      frameId = dots.length || particles.length ? requestAnimationFrame( drawFrame ) : 0
+    }
+
+    const startDrawing = () => {
+      if (!frameId && isRunning) frameId = requestAnimationFrame( drawFrame )
     }
 
     resize()
     addEventListener( `resize`, resize )
     addEventListener( `pointermove`, addDots )
-    requestAnimationFrame( drawFrame )
 
     return () => {
       isRunning = false
+      cancelAnimationFrame( frameId )
       removeEventListener( `resize`, resize )
       removeEventListener( `pointermove`, addDots )
     }

@@ -10,6 +10,15 @@ type RawUser = {
 export type SessionData = { expiresAt: number, user: RawUser }
 type SessionRes = { code: string } | SessionData
 
+/**
+ * The longest wait for one expiry check, in ms: `setTimeout` can't wait past 2³¹ ms (about 24.8 days) and fires at once
+ * instead, so a longer session is checked again every day
+ */
+const MAX_CHECK_DELAY = 24 * 60 * 60 * 1000
+
+/** How close to its end a session already counts as expired, in ms */
+const EXPIRY_MARGIN = 10 * 1000
+
 export default class Session {
   static readonly expirationCookiename = `sessionExpiresAt`
   static #expirationTimerId = -1 // eslint-disable-line sonarjs/public-static-readonly
@@ -58,20 +67,23 @@ export default class Session {
     return !expiration ? null : new Date( expiration )
   }
 
-  static resetExpirationTimer( cb?:() => void ) {
+  /** Watches the session's end: once it's over (or its cookie is gone), deletes it and calls `onExpire` */
+  static resetExpirationTimer( onExpire:() => void ) {
     const expiresAt = getCookie( Session.expirationCookiename )
-    if (!expiresAt) {
-      cb?.()
+    const timeLeft = expiresAt ? new Date( expiresAt ).getTime() - Date.now() : 0
+
+    Session.stopExpirationTimer()
+
+    if (timeLeft < EXPIRY_MARGIN) {
+      Session.#data = null
+      onExpire()
       return Session.delete()
     }
 
-    const expirationTime = new Date( expiresAt ).getTime() - Date.now()
-    if (expirationTime < 1000 * 10) {
-      cb?.()
-      return Session.delete()
-    }
+    Session.#expirationTimerId = window.setTimeout( () => Session.resetExpirationTimer( onExpire ), Math.min( timeLeft, MAX_CHECK_DELAY ) )
+  }
 
+  static stopExpirationTimer() {
     window.clearTimeout( Session.#expirationTimerId )
-    Session.#expirationTimerId = window.setTimeout( () => Session.resetExpirationTimer( cb ), expirationTime )
   }
 }

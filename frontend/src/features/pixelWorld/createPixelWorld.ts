@@ -103,10 +103,15 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
   }
 
   let isRunning = true
+  let isVisible = true
+  let frameId = 0
   let lastTime = performance.now()
 
   const drawFrame = (time:number) => {
-    if (!isRunning) return
+    if (!isRunning || !isVisible) {
+      frameId = 0
+      return
+    }
 
     const deltaSeconds = Math.min( (time - lastTime) / 1000, 0.1 )
     const getShift = (depth:number) => Math.round( -pointer.x * depth )
@@ -147,16 +152,28 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
 
     if (trail) drawPointerTrail( ctx, pointerTrail, time, trail )
 
-    requestAnimationFrame( drawFrame )
+    frameId = requestAnimationFrame( drawFrame )
   }
+
+  // Off screen the world stops drawing, and back in view it goes on from where it was
+  const visibilityObserver = new IntersectionObserver( ([ entry ]) => {
+    isVisible = entry?.isIntersecting ?? true
+    if (!isVisible || frameId || !isRunning) return
+
+    lastTime = performance.now()
+    frameId = requestAnimationFrame( drawFrame )
+  } )
 
   addEventListener( `pointermove`, handlePointerMove )
   canvas.addEventListener( `pointerdown`, handlePointerDown )
-  requestAnimationFrame( drawFrame )
+  visibilityObserver.observe( canvas )
+  frameId = requestAnimationFrame( drawFrame )
 
   return {
     destroy() {
       isRunning = false
+      cancelAnimationFrame( frameId )
+      visibilityObserver.disconnect()
       removeEventListener( `pointermove`, handlePointerMove )
       canvas.removeEventListener( `pointerdown`, handlePointerDown )
       ctx.clearRect( 0, 0, canvas.width, canvas.height )

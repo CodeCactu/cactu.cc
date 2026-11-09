@@ -19,14 +19,14 @@
     "@tanstack/query-core": "^5.106.1",
     "astro": "^7.4.6",
     "sharp": "^0.35.5",
-    "svelte": "^5.57.3",
-    "typescript": "^6.0.3"
+    "svelte": "^5.57.3"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/bun": "^1.4.4",
     "csstype": "^3.2.3",
     "svelte-check": "^4.7.8",
+    "typescript": "^6.0.3",
     "yaml": "^2.9.1"
   },
   "overrides": {

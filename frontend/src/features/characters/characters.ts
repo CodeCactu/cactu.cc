@@ -18,8 +18,8 @@ import emajster from "./emajster"
 import blacky from "./blacky"
 import translation from "./_translation"
 
-/** A character still to come: a numbered placeholder, unlocked at a level */
-export type LockedCharacter = { number: number, unlockLevel: number }
+/** A character still to come: a numbered placeholder */
+export type LockedCharacter = { number: number }
 
 /** Every character by its id, each with everything about it (its folder's `index.ts`) */
 export const CHARACTERS = { evolveye, ranfisz, tomangelo, mechutea, pooshek, somka, klimax, svebran, kubixii, emajster, mergatic, unux, heartofmoe, selcior, blacky, murshtin }
@@ -27,7 +27,7 @@ export type CharacterId = keyof typeof CHARACTERS
 
 export const CHARACTER_IDS = Object.keys( CHARACTERS ) as CharacterId[]
 
-export const LOCKED_CHARACTERS:LockedCharacter[] = [ { number:17, unlockLevel:4 }, { number:18, unlockLevel:6 } ]
+export const LOCKED_CHARACTERS:LockedCharacter[] = [ { number:17 }, { number:18 } ]
 
 const t = createTranslator( translation )
 
