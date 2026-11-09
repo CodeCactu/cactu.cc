@@ -23,10 +23,10 @@ describe( `t`, () => {
 } )
 
 describe( `t with plural forms`, () => {
-  const games = (count:number) => t( `gameCount`, { count } )
+  const formatGames = (count:number) => t( `gameCount`, { count } )
 
-  test( `one for exactly 1`, () => assert.equal( games( 1 ), `1 gra` ) )
-  test( `few for 2–4 and their tens`, () => assert.deepEqual( [ 2, 22, 104 ].map( games ), [ `2 gry`, `22 gry`, `104 gry` ] ) )
-  test( `many for 0, 5–21 and 12–14`, () => assert.deepEqual( [ 0, 5, 12, 21 ].map( games ), [ `0 gier`, `5 gier`, `12 gier`, `21 gier` ] ) )
-  test( `other for fractions, in Polish number format`, () => assert.equal( games( 1.5 ), `1,5 gry` ) )
+  test( `one for exactly 1`, () => assert.equal( formatGames( 1 ), `1 gra` ) )
+  test( `few for 2–4 and their tens`, () => assert.deepEqual( [ 2, 22, 104 ].map( formatGames ), [ `2 gry`, `22 gry`, `104 gry` ] ) )
+  test( `many for 0, 5–21 and 12–14`, () => assert.deepEqual( [ 0, 5, 12, 21 ].map( formatGames ), [ `0 gier`, `5 gier`, `12 gier`, `21 gier` ] ) )
+  test( `other for fractions, in Polish number format`, () => assert.equal( formatGames( 1.5 ), `1,5 gry` ) )
 } )

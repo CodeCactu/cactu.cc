@@ -1,0 +1,16 @@
+@layer features {
+  .icon {
+    width: var( --icon-size, 24px );
+    height: var( --icon-size, 24px );
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var( --icon-stroke, 2.2 );
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon circle {
+    fill: currentColor;
+  }
+}

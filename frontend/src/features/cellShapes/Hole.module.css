@@ -1,0 +1,21 @@
+@layer features {
+  .content {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Over the content, under what lies over it (the hero's character list), and never in the pointer's way */
+  .shadow {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    filter: drop-shadow( 3px 4px 8px #0000003a );
+    pointer-events: none;
+  }
+
+  .void {
+    position: absolute;
+    inset: 0;
+    background: #000;
+  }
+}

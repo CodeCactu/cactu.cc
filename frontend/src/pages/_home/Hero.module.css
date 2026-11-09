@@ -1,0 +1,64 @@
+/*
+  The hero: the shown character's world in a hole of the void, flush with the window's top and right. It starts at the
+  window's left (under the rail); the void waves into it in blocks beside the signet and around the navigation, and bites
+  into its ground from below. Pixels live only inside it; everything around is smooth. As tall as the window allows, in whole
+  blocks (--hero-height, heroStyle.ts), so it ends on the hole's own grid
+*/
+.hero {
+  --panel-width: 216px;
+  position: relative;
+  isolation: isolate;
+  height: var( --hero-height );
+  margin-left: calc( var( --rail-width ) * -1 );
+}
+
+/* The world's canvas, placed and sized by createPixelWorld; it fades out while another world is built */
+.world {
+  transition: opacity 0.35s;
+}
+
+.world.isSwitching {
+  opacity: 0;
+}
+
+/*
+  The character list: a plain column against the scene's straight right side, six blocks wide, a slightly lifted piece of night
+  lying in the hero's hole, so the void bites into its bottom with the scene's and the hero ends in one ragged edge
+*/
+.charactersPanel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  width: var( --panel-width );
+  padding: 30px 0 0;
+  background: color-mix( in oklab, var( --color-void ) 62%, var( --color-night ) );
+}
+
+.charactersTitle {
+  padding: 0 24px 16px;
+  font: var( --font-cactu );
+  font-size: 28px;
+  letter-spacing: var( --letter-spacing-cactu );
+}
+
+/*
+  On narrow screens the character list is a band as wide as the screen along the hero's bottom, in the same rows scrolling sideways; the
+  void's bites at the bottom cut into it like into the column
+*/
+@media (max-width: 820px) {
+  .charactersPanel {
+    top: auto;
+    left: 0;
+    width: auto;
+    height: 156px;
+    padding: 12px 0 0;
+  }
+
+  .charactersTitle {
+    display: none;
+  }
+}

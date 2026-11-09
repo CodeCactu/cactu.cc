@@ -16,4 +16,4 @@ User-enforced style (also in `eslint-config-eye`, run by Oxlint through the root
 Project patterns:
 - Feature-folder organisation (`src/features/<name>/`), imports via `@fet/`, `@lib/`, `@/` aliases.
 - Backend endpoints named `<verb><Thing>Endpoint`; API errors `{ code }` in UPPER_SNAKE.
-- Frontend styles in co-located `*.module.css` (PascalCase file name matching the component).
+- Frontend styles in co-located `*.module.css` (PascalCase file name matching the component). One declaration per line (`property: value;`), never several on one line; an empty line between sibling rules.

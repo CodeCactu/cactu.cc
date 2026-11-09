@@ -1,0 +1,19 @@
+/* The global styles, in the cascade layers the theme declares first in <head> (features/theme/tokens.ts) */
+
+@import "@fet/theme/base.css" layer( reset );
+
+@layer layout {
+  /* At least as tall as the window, so the rail (and the account stuck to its bottom) reaches the window's bottom */
+  .page {
+    position: relative;
+    z-index: 1;
+    min-height: 100svh;
+    margin-left: var( --rail-width );
+  }
+
+  @media (max-width: 820px) {
+    .page {
+      padding-bottom: var( --tab-bar-height );
+    }
+  }
+}

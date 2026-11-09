@@ -1,20 +1,20 @@
 #!/usr/bin/env bun
 /*
- * Translations: their types, and their exchange with a translation service (POEditor).
- *
- * Every slice (a feature, a page, a layout) keeps its own texts in `_translation/<name>.<language>.yml`.
- *   generate  writes `_translation/index.ts` beside the YAML files of every slice under src/: the texts of all languages and
- *             one type for all of them, taken from the default language's file (features/translation/languages.ts)
- *   collect   merges the slices of each group (GROUPS) into one file per language here, `<group>.<language>.yml`, each slice
- *             under its name, to upload to the service
- *   update    splits the files downloaded from the service, named like the collected ones, back into the slices; a new
- *             language gets new files in every slice
- *
- * Run with Bun: `bun translations/translations.ts <generate | collect | update>` (package.json: `translations:*`)
- */
+  Translations: their types, and their exchange with a translation service (POEditor).
+
+  Every slice (a feature, a page, a layout) keeps its own texts in `_translation/<name>.<language>.yml`.
+    generate  writes `_translation/index.ts` beside the YAML files of every slice under src/: the texts of all languages and
+              one type for all of them, taken from the default language's file (features/translation/languages.ts)
+    collect   merges the slices of each group (GROUPS) into one file per language here, `<group>.<language>.yml`, each slice
+              under its name, to upload to the service
+    update    splits the files downloaded from the service, named like the collected ones, back into the slices; a new
+              language gets new files in every slice
+
+  Run with Bun: `bun translations/translations.ts <generate | collect | update>` (package.json: `translations:*`)
+*/
 
 import { fileURLToPath } from "node:url"
-import { dirname, join, relative } from "node:path"
+import { dirname, join, relative, sep } from "node:path"
 import { readdir, readFile, rm, writeFile } from "node:fs/promises"
 import { Document, parse, parseDocument } from "yaml"
 import { defaultLanguage, languages, type Language } from "../src/features/translation/languages"
@@ -22,9 +22,13 @@ import { defaultLanguage, languages, type Language } from "../src/features/trans
 type Data = string | number | boolean | null | Data[] | { [ key:string ]: Data }
 type TranslationFile = { path: string, fileName: string, name: string, language: string }
 
-// The slices uploaded together: each group is one file per language. Paths use the tsconfig aliases
+/**
+ * The slices uploaded together: each group is one file per language. Paths use the tsconfig aliases; a path covers the
+ * slices inside it too (`@fet/characters` is the characters' slice and every character's)
+ */
 const GROUPS:Record<string, string[]> = {
-  cactuJam: [ `@/pages/cactu-jam` ],
+  general: [ `@fet/auth`, `@fet/characters`, `@/layouts/AppLayout` ],
+  home: [ `@/pages/_home` ],
 }
 
 const ALIASES:Record<string, string> = { "@lib/":`src/lib/`, "@fet/":`src/features/`, "@/":`src/` }
@@ -92,8 +96,9 @@ async function collect() {
   for (const [ group, slicePaths ] of Object.entries( GROUPS )) {
     const sectionsByLanguage = new Map<string, string[]>()
 
-    for (const slicePath of slicePaths) {
-      const directory = resolveSlice( slicePath )
+    const directories = (await Promise.all( slicePaths.map( slicesUnder ) )).flat()
+
+    for (const directory of directories) {
       grouped.add( directory )
 
       for (const file of await readTranslationFiles( directory )) {
@@ -125,8 +130,9 @@ async function update() {
       const language = match!.groups!.language
       const document = parseDocument( await readFile( join( EXCHANGE, fileName ), `utf-8` ) )
 
-      for (const slicePath of slicePaths) {
-        const directory = resolveSlice( slicePath )
+      const directories = (await Promise.all( slicePaths.map( slicesUnder ) )).flat()
+
+      for (const directory of directories) {
         const [ existing ] = await readTranslationFiles( directory )
         if (!existing) continue
 
@@ -161,11 +167,12 @@ async function readTranslationFiles( directory:string ): Promise<TranslationFile
   } )
 }
 
-function resolveSlice( slicePath:string ) {
+/** The translation folders of a group's path: the slice's own and those of the slices inside it (the characters') */
+async function slicesUnder( slicePath:string ) {
   const alias = Object.keys( ALIASES ).find( prefix => slicePath.startsWith( prefix ) )
-  const path = alias ? ALIASES[ alias ] + slicePath.slice( alias.length ) : slicePath
+  const base = join( FRONTEND, alias ? ALIASES[ alias ] + slicePath.slice( alias.length ) : slicePath )
 
-  return join( FRONTEND, path, TRANSLATION_DIRECTORY )
+  return (await findTranslationDirectories()).filter( directory => directory.startsWith( `${base}${sep}` ) )
 }
 
 async function writeIfChanged( path:string, content:string ) {

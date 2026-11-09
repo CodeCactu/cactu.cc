@@ -1,19 +1,19 @@
 import { defaultLanguage, type Language } from "./languages"
 
 /*
- * Every slice keeps its own texts in `_translation/<name>.<language>.yml`, in the shape POEditor imports and exports:
- * nested keys, `{{name}}` placeholders, and a plural as a key holding its CLDR plural forms (in Polish `one`, `few`, `many`,
- * `other`), picked by `count`:
- *
- *   gameCount:
- *     one: "{{count}} gra"
- *     few: "{{count}} gry"
- *     many: "{{count}} gier"
- *     other: "{{count}} gry"
- *
- * `bun run translations:generate` writes `_translation/index.ts` beside them: the texts of every language and their one
- * type. The slice turns it into its `t`: `const t = createTranslator( translation )`.
- */
+  Every slice keeps its own texts in `_translation/<name>.<language>.yml`, in the shape POEditor imports and exports:
+  nested keys, `{{name}}` placeholders, and a plural as a key holding its CLDR plural forms (in Polish `one`, `few`, `many`,
+  `other`), picked by `count`:
+
+    gameCount:
+      one: "{{count}} gra"
+      few: "{{count}} gry"
+      many: "{{count}} gier"
+      other: "{{count}} gry"
+
+  `bun run translations:generate` writes `_translation/index.ts` beside them: the texts of every language and their one
+  type. The slice turns it into its `t`: `const t = createTranslator( translation )`.
+*/
 
 type Texts = { [ key:string ]: string | Texts }
 type PluralForm = Intl.LDMLPluralRule
@@ -39,7 +39,7 @@ export function createTranslator<Dictionary extends Texts>( translation:Translat
 
   const t = <Key extends string>( key:Key extends KeyOf<Dictionary> ? Key : KeyOf<Dictionary>, ...args:ParamsFor<Dictionary, Key> ) => {
     const params = (args as Params[])[ 0 ] ?? {}
-    const text = textAt( texts, key, params.count ) ?? key
+    const text = findText( texts, key, params.count ) ?? key
 
     return text.replace( /\{\{\s*(\w+)\s*\}\}/g, (placeholder, name:string) => {
       const value = params[ name ]
@@ -50,13 +50,13 @@ export function createTranslator<Dictionary extends Texts>( translation:Translat
   }
 
   // For keys built at run time (from the backend's data): `if (t.has( key )) t( key )`
-  const has = (key:string): key is KeyOf<Dictionary> => textAt( texts, key, undefined ) !== undefined
+  const has = (key:string): key is KeyOf<Dictionary> => findText( texts, key, undefined ) !== undefined
 
   return Object.assign( t, { has } )
 }
 
 /** The text at `path`; for a plural, its form for `count` (or `other`) */
-function textAt( texts:Texts, path:string, count:Params[string] | undefined ) {
+function findText( texts:Texts, path:string, count:Params[string] | undefined ) {
   let node:string | Texts | undefined = texts
 
   for (const part of path.split( `.` )) {

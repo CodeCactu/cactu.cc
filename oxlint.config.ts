@@ -1,8 +1,8 @@
 /*
- * Oxlint for the whole repository (frontend/ and backend/): Evolveye's code style, the rules of eslint-config-eye.
- * One config and one copy of the JS plugins at the root, so the editor's single Oxlint process can lint both modules.
- * Run from here: `bun run lint` (`lint:fix` to fix).
- */
+  Oxlint for the whole repository (frontend/ and backend/): Evolveye's code style, the rules of eslint-config-eye.
+  One config and one copy of the JS plugins at the root, so the editor's single Oxlint process can lint both modules.
+  Run from here: `bun run lint` (`lint:fix` to fix).
+*/
 
 import { defineConfig } from "oxlint"
 import sonarjs from "eslint-plugin-sonarjs"
@@ -38,8 +38,10 @@ const correctnessRules:Rules = {
   } ],
 }
 
-// Rules the old ESLint config took from ESLint's core or @stylistic/eslint-plugin-js: they check JavaScript only, so types
-// keep their own spacing (`Keys[number]`, `{ name: string }`)
+/**
+ * Rules the old ESLint config took from ESLint's core or @stylistic/eslint-plugin-js: they check JavaScript only, so types
+ * keep their own spacing (`Keys[number]`, `{ name: string }`)
+ */
 const jsStylisticRules:Rules = {
   "stylistic-js/array-bracket-newline": [ `error`, `consistent` ],
   "stylistic-js/array-bracket-spacing": [ `error`, `always` ],

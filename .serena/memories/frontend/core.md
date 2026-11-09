@@ -1,15 +1,14 @@
 # Frontend
 
-Target structure and rules for new code: `mem:frontend/architecture`. The redesign port (plan, what is legacy): `mem:frontend/redesign`.
-Below: the current (pre-redesign) code.
+Target structure and rules: `mem:frontend/architecture` (and `frontend/ARCHITECTURE.md`). The redesign port (plan, status): `mem:frontend/redesign`.
 
-- Astro 7, `output: server`, `@astrojs/node` standalone adapter, port 3000; Svelte 5 islands (`client:load`).
-- Pages: `src/pages/index.astro`, `src/pages/cactu-jam/`. Page-local components in `_utils/`.
-- Layouts: `src/layouts/RootLayout` (normalize/prose/row css), `src/layouts/SquaresOverlayLayout` (the current site's square-block overlay look).
-- Features: `src/features/<feature>/` (auth, backends/cactu, controls, dynamicBackgrounds, flow, theme, tierLadder). Shared helpers `src/lib/core/`.
-- Styling: CSS Modules `*.module.css` imported as `classes`; scoped name `_[hash:base64:5]-[local]` (vite config). Global css vars like `--color-green`.
-- Brand font "cactu" in `src/features/theme/font/`; Lato via Astro fonts API (`--fontFamily-lato`).
-- Backend access: `fetchCactu( urn, { body } )` (`src/features/backends/cactu/fetchCactu.ts`) prefixes `clientConfig.BACKEND_ORIGIN` (env `BACKEND_ORIGIN`); TanStack query-core client in `backends/queryClient.ts`.
-- Config: `prepareConfig` (`src/lib/prepareConfig`); `config.client.ts` (safe for browser) vs `config.ts` (imports `@fet/serverOnly`, server-only).
-- Global reactive state as Svelte runes in `*.svelte.ts` (e.g. `features/auth/authRune.svelte.ts`).
-- Server-side page caching: `Astro.cache.set({ maxAge, swr })` with `memoryCache()` provider.
+- Astro 7, `output: server`, `@astrojs/node` standalone adapter, port 3000; Svelte 5 islands.
+- Pages: `src/pages/index.astro` only (home; its code in `src/pages/_home/`: `Hero.svelte`, `heroShape.ts`, `CharacterList.svelte`). The jam page is gone until redesign step 7.
+- Layout: `src/layouts/AppLayout/` with the frame's own components beside it (`Rail`, `MainNav`, `BrandHead`, `VoidTrail`, `frameClearance.ts`, `_translation/`) (head: theme style + tint script from `@fet/theme`, fonts, favicons; body: `VoidTrail`, `BrandHead`, `.page` with `Rail`).
+- Features: auth (session rune, `RailAccount`, `default-avatar.svg`), backends/cactu (API mirror, unused until step 7), brand (cropped `brand.svg` logo + `signet.svg`, `BRAND` sizes), cellShapes (the app's holes in the void: outlines with cactu-letter corners, `createBlockGrid`/`biteEdge`/`interpolateCurve`, `BLOCK_SIZE` 36, `HOLE_CURVE`, `roundDownToBlocks`, `Hole` component (everything inside, the hero's world and character list alike, is cut by one clip-path); a page writes only its own cuts, like `_home/heroShape.ts`), characters (one folder per character `characters/<id>/`: `index.ts` with its name, note, sheet, portrait and whole world, `_translation/` with its note, real sprites; `characters.ts` = the one `CHARACTERS` map; shared `props.ts`, `standIn.ts`, `worlds.ts` (`createWorldScene`, `getTint`), `shownCharacter` rune), icons, pixelWorld (`createPixelWorld`; terrains/grounds/sparks are pluggable objects), theme (tokens in `tokens.ts`; the tint is only `--glow`, packed as hex in the head's `#tint` script; `base.css`, cactu font), translation, serverOnly.
+- lib: `lib/color` (mix, lightness, floors), `lib/core/functions` (incl. `seeded`, `shuffle`), `lib/prepareConfig`.
+- Styling: CSS Modules `*.module.css` imported as `classes` (no `:global` for element selectors); tokens from `theme/tokens.ts`; layers declared by `createThemeStyle()` first in `<head>`.
+- Fonts via Astro fonts API: Atkinson Hyperlegible (`--font-atkinson`), JetBrains Mono (`--font-jetbrains`), local cactu (`--font-cactu-family`).
+- Backend access: `fetchCactu( urn, { body } )` prefixes `clientConfig.BACKEND_ORIGIN`.
+- Config: `prepareConfig`; `config.client.ts` (browser-safe) vs `config.ts` (server-only).
+- Shared reactive state as Svelte runes in `*.svelte.ts`. Page caching: `Astro.cache.set({ maxAge, swr })`.

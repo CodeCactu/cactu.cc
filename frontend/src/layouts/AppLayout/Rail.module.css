@@ -1,0 +1,86 @@
+@layer features {
+  .rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc( var( --rail-width ) * -1 );
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: var( --rail-width );
+    padding: 24px 0 20px 26px;
+    pointer-events: none;
+  }
+
+  .rail > * {
+    pointer-events: auto;
+  }
+
+  /* The logo's own signet, lying over the logo in the corner (BrandHead), so the logo folds into it */
+  .signet {
+    position: sticky;
+    top: 24px;
+    display: block;
+    width: fit-content;
+    height: 79px;
+    transition: translate 0.2s;
+  }
+
+  .signet img {
+    display: block;
+    width: 67.2px;
+    height: 78.86px;
+    transform-origin: 0 0;
+  }
+
+  .signet:hover {
+    translate: 0 -3px;
+  }
+
+  .signet:focus-visible {
+    outline-offset: 6px;
+  }
+
+  .account {
+    position: sticky;
+    bottom: 20px;
+    z-index: 11;
+    margin-top: auto;
+  }
+
+  /*
+    On low screens the navigation reaches down to the account, so the account lies over it in the page's own background, and
+    the navigation scrolls up from under it. The background reaches the screen's bottom and the rail's left edge, so nothing
+    shows through below or beside the account
+  */
+  @media (width > 820px) and (height < 650px) {
+    .account {
+      bottom: 0;
+      margin-left: -26px;
+      padding-bottom: 20px;
+      padding-left: 26px;
+      background: var( --background-page );
+    }
+  }
+
+  /* On narrow screens the signet hides (the whole logo lies over the page's top), the navigation is a tab bar at the bottom (MainNav)
+     and the account sits at its right end */
+  @media (max-width: 820px) {
+    .rail {
+      display: contents;
+    }
+
+    .signet {
+      display: none;
+    }
+
+    .account {
+      position: fixed;
+      right: 12px;
+      bottom: 14px;
+      z-index: 13;
+      margin: 0;
+    }
+  }
+}

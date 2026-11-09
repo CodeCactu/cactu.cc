@@ -2,9 +2,9 @@ import { parse } from "yaml"
 import type { Plugin } from "vite"
 
 /*
- * Vite plugin: YAML files as modules, `import texts from "./auth.pl.yml"` gives the parsed data (untyped, see yaml.d.ts;
- * the translations' types come from translations/translations.ts). Bun's own `bun test` imports YAML natively.
- */
+  Vite plugin: YAML files as modules, `import texts from "./auth.pl.yml"` gives the parsed data (untyped, see yaml.d.ts;
+  the translations' types come from translations/translations.ts). Bun's own `bun test` imports YAML natively.
+*/
 
 const YAML_FILE = /\.ya?ml$/
 

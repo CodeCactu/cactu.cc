@@ -7,6 +7,7 @@
     "lint:fix": "bunx --bun oxlint --fix"
   },
   "devDependencies": {
+    "@playwright/mcp": "^0.0.84",
     "@stylistic/eslint-plugin": "^5.10.0",
     "@stylistic/eslint-plugin-js": "^4.4.1",
     "@typescript-eslint/utils": "^8.72.1",

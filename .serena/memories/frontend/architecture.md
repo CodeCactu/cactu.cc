@@ -7,7 +7,9 @@ Authoritative: `frontend/ARCHITECTURE.md` (read before writing frontend code). I
 - Every component is `.svelte` (esp. `controls/`, `flow/`); `.astro` only for pages (`index.astro`) and layouts.
   Components take everything via props (callbacks, snippets) so plain TS can `mount()` them (game logic, canvas engines).
 - Vertical slices `src/features/<slice>/` with `index.ts` as the only import surface for other slices; logic in `.ts` beside components; runes in `*.svelte.ts`.
-- Dependency direction pages -> layouts -> features -> lib. `src/lib/` = headless, general-purpose, no styling, no `@fet/`/`@/` imports (shareable like an npm package).
-- Base slices: `theme` (semantic tokens, fonts, character tint), `controls`, `flow`, `translation` (pl default; no hard-coded UI text), `backends/<api>` (loadX/queryX/saveX), `serverOnly`.
+- Dependency direction pages -> layouts -> features -> lib. `src/lib/` = headless, general-purpose, no styling, no `@fet/`/`@/` imports (shareable like an npm package); code made for Cactu's own look (e.g. `cellShapes`) is a feature even without styling. `lib/core` is only the basic helpers (colours are `lib/color`).
+- Base slices: `theme` (tokens in `tokens.ts` = single source of truth, written into `<head>` with the cascade layers by `createThemeStyle()`; fonts; character tint and its head script `createTintScript()`), `controls`, `flow`, `translation` (pl default; no hard-coded UI text), `backends/<api>` (loadX/queryX/saveX), `serverOnly`.
 - `config.ts` server-only (imports `@fet/serverOnly`), `config.client.ts` browser-safe (inlined via `config.astro`); env read only through `prepareConfig`.
+- Pluggable variants are objects in their own files, not string unions with if-chains (e.g. pixelWorld terrains, grounds, sparks).
+- Data matrices (pixel maps, dither tables, rect lists) are written one row per line, columns aligned.
 - Strategic programming (Ousterhout): deep modules, information hiding, define errors out of existence, design big pieces twice.

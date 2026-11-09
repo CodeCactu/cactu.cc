@@ -72,11 +72,12 @@ moved to its own npm package without changes.
   visual CSS; structural styles only where the behaviour needs them, e.g. `position` for a drag ghost).
 - Not allowed: colours, fonts, spacing, copy text, imports from features, knowledge of the backend.
 - Each folder in `lib/` is a module with an `index.ts`: `lib/core/` (functions, types), `lib/prepareConfig/`, and new ones
-  such as `lib/cellShapes/` or `lib/dragDrop/` (see `REDESIGN.md`).
+  such as `lib/color/` or `lib/dragDrop/` (see `REDESIGN.md`). Code written for Cactu's own look (like `cellShapes`, the
+  zones' outlines with the cactu letters' corners) is a feature, even when it has no styling.
 
 ## `features/`: vertical slices
 
-One folder per slice, named after what it is about (`auth`, `cast`, `pixelWorld`), not after a technical layer. Only code
+One folder per slice, named after what it is about (`auth`, `characters`, `pixelWorld`), not after a technical layer. Only code
 used by more than one page (or by the layouts) belongs here.
 
 ```
@@ -112,14 +113,18 @@ features/<slice>/
 | `backends/` | One folder per API (`backends/cactu/`): typed fetch functions and TanStack queries mapping the API, nothing else |
 | `serverOnly/` | Import it to make a module throw when bundled for the browser |
 
-The app's other slices (`auth`, `cast`, `pixelWorld`, ...) are listed in `REDESIGN.md`.
+The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `REDESIGN.md`.
 
 ### Styling
 
 - CSS Modules next to the component (`Thing.module.css`, imported as `classes`); class names `camelCase`, states as
   `isSomething`. Scoped names come from the Vite config.
-- Cascade layers declared once in the root layout: `reset, theme, lib, features, layout`. Feature CSS goes in `features`.
-- Tokens: primitives (`--palette-*`) only inside `theme/`; everything else uses semantic tokens (`--color-surface`,
+- The theme's tokens live in TypeScript (`theme/tokens.ts`), the single source of truth: `createThemeStyle()` writes them, the
+  cascade layers (`reset, theme, lib, features, layout`) and the tint's `@property` registrations into a `<style>` first
+  in the layout's `<head>` (first, as the bundle may otherwise put a component's layer before the layout's CSS). Feature CSS
+  goes in `features`.
+- CSS Modules rename class names only: element selectors (`svg`, `canvas`) need no `:global`.
+- Tokens: raw values (the palette) only inside `theme/tokens.ts`; everything else uses semantic tokens (`--color-surface`,
   `--color-text-soft`, `--glow`, `--radius-round`, `--gap-columns`, `--font-display`, ...). The per-character tokens are
   registered with `@property`, so they transition when the character changes.
 
@@ -134,7 +139,9 @@ The app's other slices (`auth`, `cast`, `pixelWorld`, ...) are listed in `REDESI
   routes and need no prefix.
 - The home page is `pages/index.astro`, at the root of `pages/`; its own code goes in `pages/_home/`, so it does not mix
   with the other routes.
-- Layouts own `<html>`, `<head>` (fonts, favicon, client config, the no-flash tint script) and the app shell.
+- Layouts own `<html>`, `<head>` (fonts, favicon, client config, the no-flash tint script) and the app's frame. Code used
+  only by a layout (the frame's components, their texts) sits beside its `index.astro`, as a page's own code does; a page
+  may import it (pages -> layouts).
 
 ## Configuration
 
