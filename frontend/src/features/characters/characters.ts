@@ -1,18 +1,18 @@
 import { createTranslator } from "@fet/translation"
 import { createPortrait } from "@fet/pixelWorld"
-import zabek from "./zabek"
 import unux from "./unux"
+import tomangelo from "./tomangelo"
 import svebran from "./svebran"
+import somka from "./somka"
 import selcior from "./selcior"
 import ranfisz from "./ranfisz"
+import pooshek from "./pooshek"
 import murshtin from "./murshtin"
-import mszak from "./mszak"
 import mergatic from "./mergatic"
+import mechutea from "./mechutea"
 import kubixii from "./kubixii"
 import klimax from "./klimax"
 import heartofmoe from "./heartofmoe"
-import goral from "./goral"
-import glutek from "./glutek"
 import evolveye from "./evolveye"
 import emajster from "./emajster"
 import blacky from "./blacky"
@@ -22,7 +22,7 @@ import translation from "./_translation"
 export type LockedCharacter = { number: number, unlockLevel: number }
 
 /** Every character by its id, each with everything about it (its folder's `index.ts`) */
-export const CHARACTERS = { evolveye, ranfisz, goral, mszak, zabek, glutek, klimax, svebran, kubixii, emajster, mergatic, unux, heartofmoe, selcior, blacky, murshtin }
+export const CHARACTERS = { evolveye, ranfisz, tomangelo, mechutea, pooshek, somka, klimax, svebran, kubixii, emajster, mergatic, unux, heartofmoe, selcior, blacky, murshtin }
 export type CharacterId = keyof typeof CHARACTERS
 
 export const CHARACTER_IDS = Object.keys( CHARACTERS ) as CharacterId[]
@@ -36,9 +36,9 @@ export async function getCharacterPortrait( id:CharacterId ) {
   return CHARACTERS[ id ].portrait ?? createPortrait( CHARACTERS[ id ].sheet )
 }
 
-/** A locked character's placeholder name, and what unlocks it */
-export function describeLocked({ number, unlockLevel }:LockedCharacter) {
-  return { name:t( `locked.name`, { number } ), note:t( `locked.note`, { level:unlockLevel } ) }
+/** A locked character's placeholder name */
+export function getLockedName({ number }:LockedCharacter) {
+  return t( `locked.name`, { number } )
 }
 
 export function isCharacterId( value:string | null ): value is CharacterId {

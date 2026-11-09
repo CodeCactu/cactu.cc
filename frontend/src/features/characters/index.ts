@@ -1,4 +1,4 @@
-export { CHARACTER_IDS, CHARACTERS, describeLocked, LOCKED_CHARACTERS, getCharacterPortrait } from "./characters"
+export { CHARACTER_IDS, CHARACTERS, getLockedName, LOCKED_CHARACTERS, getCharacterPortrait } from "./characters"
 export type { CharacterId, LockedCharacter } from "./characters"
 export type { Character } from "./types"
 export { CHARACTER_PARAM, SHOWN_CHARACTER_KEY, shownCharacter } from "./shownCharacter.svelte"

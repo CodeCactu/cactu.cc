@@ -1,11 +1,7 @@
-import { createTranslator } from "@fet/translation"
 import { createPuffs as puffs, createRollingGround as rollingGround } from "@fet/pixelWorld"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -23,9 +19,8 @@ const sheet = createStandInSheet({
   mouth: { y:20, type:`smile`, width:4 },
 })
 
-const glutek:Character = {
+const somka:Character = {
   name: `Somka`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#1f1428`,
@@ -85,4 +80,4 @@ const glutek:Character = {
   },
 }
 
-export default glutek
+export default somka

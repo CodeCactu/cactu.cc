@@ -1,12 +1,8 @@
-import { createTranslator } from "@fet/translation"
 import { createPeaks as peaks, createRollingGround as rollingGround } from "@fet/pixelWorld"
+import tomangelo from "../tomangelo"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
-import goral from "../goral"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -37,7 +33,6 @@ const sheet = createStandInSheet({
 
 const svebran:Character = {
   name: `Svebran`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#18161c`,
@@ -73,7 +68,7 @@ const svebran:Character = {
     ),
     walkers: [
       { sheet, startX:0.2, walkRange:[ 0, 1 ], speed:4 },
-      { sheet:goral.sheet, startX:0.55, walkRange:[ 0, 1 ], speed:5, phase:2 },
+      { sheet:tomangelo.sheet, startX:0.55, walkRange:[ 0, 1 ], speed:5, phase:2 },
       { sheet, startX:0.85, walkRange:[ 0, 1 ], speed:3, phase:1 },
     ],
     ground: rollingGround(),

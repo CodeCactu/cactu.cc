@@ -1,18 +1,13 @@
-import { createTranslator } from "@fet/translation"
 import { createPuffs as puffs } from "@fet/pixelWorld"
 import { createProps as props } from "../props"
 import sheetImage from "./spritesheet.png"
 import portrait from "./idle_right.png"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 const sheet = { width:35, height:35, source:sheetImage.src }
 
 const evolveye:Character = {
   name: `Evolveye`,
-  note: () => t( `note` ),
   sheet,
   portrait: portrait.src,
   world: {

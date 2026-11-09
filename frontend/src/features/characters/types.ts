@@ -5,13 +5,11 @@ import type { CharacterProp, PropName } from "./props"
 export type ScatteredProp = [name:PropName, count:number, options?:Partial<Prop>]
 
 /**
- * Everything about one character, in its own folder (`<id>/index.ts`, its description in `<id>/_translation/`): its name,
- * its sprite sheet and portrait, and its world at night
+ * Everything about one character, in its own folder named after it (`<id>/index.ts`): its name, its sprite sheet and
+ * portrait, and its world at night
  */
 export type Character = {
   name: string
-  /** A line about who the character is, in the page's language */
-  note: () => string
   sheet: Sheet
   /** Its still picture; without one, a frame of its sheet is drawn in the browser */
   portrait?: string

@@ -1,11 +1,7 @@
-import { createTranslator } from "@fet/translation"
 import { createDunes as dunes, createRollingGround as rollingGround } from "@fet/pixelWorld"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -25,7 +21,6 @@ const sheet = createStandInSheet({
 
 const mergatic:Character = {
   name: `Mergatic`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#17150f`,

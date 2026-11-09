@@ -1,18 +1,13 @@
-import { createTranslator } from "@fet/translation"
 import { createDunes as dunes, createRollingGround as rollingGround, emberSpark } from "@fet/pixelWorld"
 import { createProps as props } from "../props"
 import sheetImage from "./spritesheet.png"
 import portrait from "./idle_right.png"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 const sheet = { width:31, height:29, source:sheetImage.src }
 
 const ranfisz:Character = {
   name: `Ranfisz`,
-  note: () => t( `note` ),
   sheet,
   portrait: portrait.src,
   world: {

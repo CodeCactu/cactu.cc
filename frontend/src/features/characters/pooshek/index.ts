@@ -1,12 +1,8 @@
-import { createTranslator } from "@fet/translation"
 import { createMesa as mesa, createFlatGround as flatGround } from "@fet/pixelWorld"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
 import { liftAllToFloor, LIGHTNESS_FLOOR } from "../lightness"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -25,9 +21,8 @@ const sheet = createStandInSheet({
   mouth: { y:15, type:`line`, width:8 },
 })
 
-const zabek:Character = {
+const pooshek:Character = {
   name: `Pooshek`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#22161a`,
@@ -81,4 +76,4 @@ const zabek:Character = {
   },
 }
 
-export default zabek
+export default pooshek

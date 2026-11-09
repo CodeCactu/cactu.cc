@@ -1,11 +1,7 @@
-import { createTranslator } from "@fet/translation"
 import { createPeaks as peaks, createRollingGround as rollingGround, snowSpark } from "@fet/pixelWorld"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -19,9 +15,8 @@ const sheet = createStandInSheet({
   mouth: { y:21, type:`line`, width:4 },
 })
 
-const goral:Character = {
+const tomangelo:Character = {
   name: `Tomangelo`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#141a25`,
@@ -77,4 +72,4 @@ const goral:Character = {
   },
 }
 
-export default goral
+export default tomangelo

@@ -1,12 +1,8 @@
-import { createTranslator } from "@fet/translation"
 import { createMesa as mesa, createFlatGround as flatGround } from "@fet/pixelWorld"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
 import { liftAllToFloor, LIGHTNESS_FLOOR } from "../lightness"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -37,7 +33,6 @@ const sheet = createStandInSheet({
 
 const murshtin:Character = {
   name: `Murshtin`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#1c1416`,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CHARACTERS, describeLocked, getCharacterPortrait, type CharacterId, type LockedCharacter } from "@fet/characters"
+  import { CHARACTERS, getLockedName, getCharacterPortrait, type CharacterId, type LockedCharacter } from "@fet/characters"
   import classes from "./CharacterList.module.css"
 
   let { ids, locked, chosen, onSelect }:{
@@ -46,7 +46,7 @@
   {/each}
 
   {#each locked as character (character.number)}
-    {@const { name } = describeLocked( character )}
+    {@const name = getLockedName( character )}
     <li>
       <div class={[ classes.member, classes.isLocked ]}>
         <span class={[ classes.portrait, classes.isUnknown ]}>?</span>

@@ -1,13 +1,9 @@
-import { createTranslator } from "@fet/translation"
 import { createMesa as mesa, createFlatGround as flatGround } from "@fet/pixelWorld"
-import zabek from "../zabek"
 import { createStandInSheet } from "../standIn"
 import { createProps as props } from "../props"
+import pooshek from "../pooshek"
 import { liftAllToFloor, LIGHTNESS_FLOOR } from "../lightness"
-import translation from "./_translation"
 import type { Character } from "../types"
-
-const t = createTranslator( translation )
 
 /** A stand-in until its sprite sheet is drawn */
 const sheet = createStandInSheet({
@@ -36,7 +32,6 @@ const sheet = createStandInSheet({
 
 const klimax:Character = {
   name: `Klimax`,
-  note: () => t( `note` ),
   sheet,
   world: {
     base: `#141c14`,
@@ -72,7 +67,7 @@ const klimax:Character = {
     ),
     walkers: [
       { sheet, startX:0.2, walkRange:[ 0, 1 ], speed:5 },
-      { sheet:zabek.sheet, startX:0.6, walkRange:[ 0, 1 ], speed:6, phase:2 },
+      { sheet:pooshek.sheet, startX:0.6, walkRange:[ 0, 1 ], speed:6, phase:2 },
       { sheet, startX:0.85, walkRange:[ 0, 1 ], speed:4, phase:3 },
     ],
     ground: flatGround(),
