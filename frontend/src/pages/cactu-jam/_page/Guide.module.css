@@ -8,6 +8,18 @@
   anchor-name: --jam-guide;
 }
 
+/*
+  Under a game's card (anchored over it on wide screens) it fades away: the card's rounded corners would show its text. Not
+  `visibility: hidden`: an anchor that is hidden hides the card anchored to it too (`position-visibility: anchors-visible`)
+*/
+@media (min-width: 1241px) {
+  @supports (anchor-name: --jam-guide) {
+    .guide.isCovered {
+      opacity: 0;
+    }
+  }
+}
+
 .title {
   font: var( --font-cactu );
   font-size: 28px;

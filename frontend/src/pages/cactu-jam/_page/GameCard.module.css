@@ -35,21 +35,32 @@
   }
 }
 
+/* The thumbnail and the close button on top, the name and the author below at the card's full width, so a long name fits */
 .head {
   display: grid;
-  grid-template-columns: auto minmax( 0, 1fr ) auto;
+  grid-template:
+    "thumb close" auto
+    "title title" auto / minmax( 0, 1fr ) auto;
   align-items: start;
   gap: 14px;
 }
 
 .thumb {
+  grid-area: thumb;
   width: 88px;
   height: 88px;
+}
+
+.title {
+  grid-area: title;
+  min-width: 0;
 }
 
 .name {
   font-size: 20px;
   line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .author {
@@ -80,6 +91,7 @@
 .close {
   --icon-size: 18px;
 
+  grid-area: close;
   display: grid;
   place-items: center;
   width: 34px;

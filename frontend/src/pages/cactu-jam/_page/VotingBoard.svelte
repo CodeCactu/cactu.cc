@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount, tick } from "svelte"
-  import { createDragDrop, findSlotIndex, type Landing, type Point } from "@lib/dragDrop"
+  import { createDragDrop, findSlotIndex, measureLayoutBox, type Landing, type Point } from "@lib/dragDrop"
   import { createTranslator } from "@fet/translation"
+  import { getJamPhase } from "@fet/cactuJam"
   import { loadCactuJamUserComments, loadCactuJamUserVotes, saveCactuJamUserComment, saveCactuJamUserVotes, type CactuJamGame, type CactuJamUserComments } from "@fet/backends/cactu"
   import { auth } from "@fet/auth"
   import { findRating, getTierKey, measureProgress, placeGame, type Votes } from "./votes"
@@ -15,6 +16,9 @@
 
   /** A category's row */
   type TierPlace = { categoryId: string, rating: number }
+
+  /** The user's vote and comments, as loaded and then changed on this page */
+  type UserVote = { votes: Votes, comments: CactuJamUserComments }
 
   /** A game picked up: from the source list (`from` null) or from a category's row */
   type DragItem = { gameId: string, from: null | TierPlace }
@@ -33,12 +37,19 @@
    * The voting: the instruction, the source list of games and the categories' tables, with a game's card over the
    * instruction. A logged in user votes by dragging games between them, or with the card's buttons; every change is saved at
    * once. The drag rules: a game from the list is copied into a row, a game inside a category moves between its rows (never
-   * into another category), and a game dragged from a row back over the list leaves the category
+   * into another category), and a game dragged from a row back over the list leaves the category. `isVoting` is the server's
+   * view when the page was rendered (it may be cached); the board checks the clock again and closes at the deadline
    */
   let { games, categories, isVoting }:{ games: CactuJamGame[], categories: JamCategory[], isVoting: boolean } = $props()
 
   /** How long the comment waits for more typing before it is saved, in ms */
   const COMMENT_SAVE_DELAY = 800
+
+  /** Votes of no one: the tables of a guest, or before the vote has loaded */
+  const NO_VOTES:Votes = {}
+
+  /** `setTimeout` can't wait longer than 2³¹ − 1 ms (about 24.8 days) */
+  const MAX_TIMEOUT_MS = 2 ** 31 - 1
 
   /** The slot where a dragged game would land, among a row's games */
   const SLOT_ENTRY:TierEntry = { kind:`slot` }
@@ -52,9 +63,8 @@
   const categoryIds = $derived( categories.map( category => category.id ) )
   const gamesById = $derived( new Map( games.map( game => [ game.id, game ] ) ) )
 
-  let votes = $state<Votes>({})
-  let comments = $state<CactuJamUserComments>({})
-  let loadedVotes = $state<undefined | null | Promise<unknown> | true>()
+  let userVote = $state<undefined | null | Promise<unknown> | UserVote>()
+  let now = $state<null | number>( null )
   let openGameId = $state<null | string>( null )
   let drag = $state<null | Drag>( null )
   let hint = $state<null | { text: string, at: Point }>( null )
@@ -62,10 +72,13 @@
   let board = $state<HTMLElement>()
 
   let saving = Promise.resolve()
-  const commentTimeouts = new Map<string, number>()
+  const pendingComments = new Map<string, { timeout: number, comment: string }>()
 
+  const loaded = $derived( isLoaded( userVote ) ? userVote : null )
+  const votes = $derived( loaded?.votes ?? NO_VOTES )
+  const isVotingNow = $derived( now === null ? isVoting : getJamPhase( now ).isVoting )
   const progress = $derived( measureProgress( votes, categoryIds, gameIds ) )
-  const mode = $derived<GuideMode>( findMode( isVoting, auth.session, loadedVotes ) )
+  const mode = $derived<GuideMode>( findMode( isVotingNow, auth.session, userVote, auth.isUnreachable ) )
   const canVote = $derived( mode === `voter` )
   const openGame = $derived( openGameId ? gamesById.get( openGameId ) ?? null : null )
 
@@ -74,20 +87,14 @@
     let isCurrent = true
 
     if (!auth.session) {
-      votes = {}
-      comments = {}
-      loadedVotes = undefined
+      userVote = undefined
       return
     }
 
-    loadedVotes = Promise.all([ loadCactuJamUserVotes(), loadCactuJamUserComments() ]).then( ([ userVotes, userComments ]) => {
-      if (!isCurrent) return
-
-      votes = userVotes
-      comments = userComments
-      loadedVotes = true
+    userVote = Promise.all([ loadCactuJamUserVotes(), loadCactuJamUserComments() ]).then( ([ votes, comments ]) => {
+      if (isCurrent) userVote = { votes, comments }
     }, () => {
-      if (isCurrent) loadedVotes = null
+      if (isCurrent) userVote = null
     } )
 
     return () => isCurrent = false
@@ -104,7 +111,18 @@
       classes: { ghost:classes.ghost, landing:classes.isLanding, landed:classes.isLanded },
     } )
 
-    return () => dragDrop.destroy()
+    // The page may be a cached copy: the clock decides, and the board closes when the deadline passes while it is open
+    const { msLeft } = getJamPhase()
+    const deadlineTimeout = msLeft > 0 && msLeft < MAX_TIMEOUT_MS ? window.setTimeout( () => now = Date.now(), msLeft ) : 0
+
+    now = Date.now()
+    addEventListener( `pagehide`, flushComments )
+
+    return () => {
+      dragDrop.destroy()
+      clearTimeout( deadlineTimeout )
+      removeEventListener( `pagehide`, flushComments )
+    }
   } )
 
   /** The games voted into a row, left to right (only the list's games) */
@@ -168,7 +186,7 @@
     }
 
     const tiles = [ ...tier!.querySelectorAll<HTMLElement>( `[data-game]` ) ]
-    const index = findSlotIndex( tiles.map( tile => tile.getBoundingClientRect() ), pointer )
+    const index = findSlotIndex( tiles.map( measureLayoutBox ), pointer )
 
     updateDrag({ over:`tier`, blocked:null, slot:{ ...place, beforeId:tiles[ index ]?.dataset.game ?? null } })
     hint = null
@@ -215,9 +233,11 @@
 
   /** The votes change: shown at once, saved in order */
   function changeVotes( changed:Votes ) {
-    votes = changed
+    if (!loaded) return
 
-    const snapshot = $state.snapshot( votes )
+    loaded.votes = changed
+
+    const snapshot = $state.snapshot( loaded.votes )
 
     saving = saving.then( () => saveCactuJamUserVotes( snapshot ) ).then( markSaved, markFailed )
   }
@@ -233,15 +253,26 @@
   /** The comment is saved once the typing pauses, every game's on its own */
   function changeComment( comment:string ) {
     const gameId = openGameId
-    if (!gameId) return
+    if (!gameId || !loaded) return
 
-    comments[ gameId ] = comment
+    loaded.comments[ gameId ] = comment
 
-    clearTimeout( commentTimeouts.get( gameId ) )
-    commentTimeouts.set( gameId, window.setTimeout( () => {
-      commentTimeouts.delete( gameId )
-      saveCactuJamUserComment( gameId, comment ).then( markSaved, markFailed )
-    }, COMMENT_SAVE_DELAY ) )
+    clearTimeout( pendingComments.get( gameId )?.timeout )
+    pendingComments.set( gameId, { comment, timeout:window.setTimeout( () => saveComment( gameId ), COMMENT_SAVE_DELAY ) } )
+  }
+
+  function saveComment( gameId:string, isPageClosing = false ) {
+    const pending = pendingComments.get( gameId )
+    if (!pending) return
+
+    clearTimeout( pending.timeout )
+    pendingComments.delete( gameId )
+    saveCactuJamUserComment( gameId, pending.comment, { keepalive:isPageClosing } ).then( markSaved, markFailed )
+  }
+
+  /** Leaving the page, the comments still waiting for the typing to pause are sent at once */
+  function flushComments() {
+    for (const gameId of pendingComments.keys()) saveComment( gameId, true )
   }
 
   /** A click on a game opens its card; on the open game, closes it */
@@ -249,9 +280,24 @@
     openGameId = openGameId === gameId ? null : gameId
   }
 
-  /** Escape closes the card, unless it cancelled a drag */
+  /**
+   * A click outside the card closes it. A click on a game is left to the game's button (it opens that game's card instead),
+   * and the click ending a drag never gets here (the drag engine swallows it). The click's path is read as it was dispatched,
+   * as the clicked element may be re-rendered by then
+   */
+  function closeOnOutsideClick( event:MouseEvent ) {
+    if (!openGameId) return
+
+    const isInside = event.composedPath().some( element => element instanceof Element && element.matches( `[data-game], [data-game-card]` ) )
+    if (!isInside) openGameId = null
+  }
+
+  /** Escape closes the card, unless it cancelled a drag; in the comment it only leaves the field (a second one closes) */
   function closeOnEscape( event:KeyboardEvent ) {
-    if (event.key === `Escape` && !event.defaultPrevented) openGameId = null
+    if (event.key !== `Escape` || event.defaultPrevented) return
+    if (event.target instanceof HTMLTextAreaElement) return event.target.blur()
+
+    openGameId = null
   }
 
   function markSaved() {
@@ -262,12 +308,17 @@
     saveStatus = `failed`
   }
 
-  function findMode( isVotingNow:boolean, session:typeof auth.session, loaded:typeof loadedVotes ): GuideMode {
-    if (!isVotingNow) return `ended`
+  function findMode( isOpen:boolean, session:typeof auth.session, vote:typeof userVote, isUnreachable:boolean ): GuideMode {
+    if (!isOpen) return `ended`
     if (session === null) return `guest`
-    if (loaded === null) return `failed`
+    if (vote === null || isUnreachable) return `failed`
 
-    return session && loaded === true ? `voter` : `loading`
+    return session && isLoaded( vote ) ? `voter` : `loading`
+  }
+
+  // A type predicate can't be inferred here (`instanceof Promise` doesn't narrow `Promise<unknown>` out of the union)
+  function isLoaded( vote:typeof userVote ): vote is UserVote {
+    return vote !== undefined && vote !== null && !(vote instanceof Promise)
   }
 
   function readTierPlace( element:null | Element ) {
@@ -281,9 +332,10 @@
 </script>
 
 <svelte:window onkeydown={closeOnEscape} />
+<svelte:document onclick={closeOnOutsideClick} />
 
 <div class={[ classes.voting, drag && classes.isDragging ]} bind:this={board}>
-  <Guide {mode} {progress} categoryCount={categories.length} {saveStatus} />
+  <Guide {mode} {progress} categoryCount={categories.length} {saveStatus} isCovered={Boolean( openGame )} />
 
   <SourceList
     {games}
@@ -317,7 +369,7 @@
     {categories}
     {votes}
     {mode}
-    comment={openGameId ? comments[ openGameId ] ?? `` : ``}
+    comment={openGameId ? loaded?.comments[ openGameId ] ?? `` : ``}
     onRate={rate}
     onComment={changeComment}
     onClose={() => openGameId = null}

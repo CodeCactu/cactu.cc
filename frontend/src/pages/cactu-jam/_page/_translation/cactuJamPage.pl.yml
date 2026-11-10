@@ -55,6 +55,7 @@ phrases:
   saved: Zapisano o {{time}}
   saveFailed: Nie udało się zapisać zmiany. Spróbuj ponownie
   loadFailed: Nie udało się wczytać Twojego głosu. Odśwież stronę, aby spróbować ponownie.
+  boardUnavailable: Nie udało się wczytać gier tej edycji. Odśwież stronę za chwilę.
   loginNote: Aby oceniać, musisz być zalogowany.
   loginNoteMore: Gry i ich opisy możesz przeglądać bez konta.
   cardLogin: Zaloguj się, aby ocenić tę grę i zostawić komentarz.

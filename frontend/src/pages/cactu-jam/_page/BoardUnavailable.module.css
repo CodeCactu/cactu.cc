@@ -1,0 +1,16 @@
+.note {
+  max-width: 62ch;
+  margin: 56px 36px 120px var( --content-inset );
+  padding: 16px 18px;
+  border-radius: var( --radius-round );
+  background: color-mix( in oklab, var( --color-negative ) 12%, var( --color-void ) );
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .note {
+    margin: 28px 16px 120px;
+  }
+}

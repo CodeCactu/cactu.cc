@@ -37,7 +37,7 @@
       {@const categories = ratedIn[ game.id ] ?? []}
       <li
         class={[ classes.row, categories.length === categoryIds.length && classes.isDone, game.id === openGameId && classes.isOpen ]}
-        title={t( `phrases.ratedIn`, { count:categories.length, total:categoryIds.length } )}
+        title={canVote ? t( `phrases.ratedIn`, { count:categories.length, total:categoryIds.length } ) : undefined}
         data-game={game.id}
       >
         <button class={[ classes.button, canVote && classes.isDraggable ]} type="button" aria-label={t( `actions.openGame`, { name:game.name } )} onclick={() => onOpen( game.id )}>

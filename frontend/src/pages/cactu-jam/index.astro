@@ -9,18 +9,18 @@ import VotingBoard from "./_page/VotingBoard.svelte"
 import JamTitle from "./_page/JamTitle.svelte"
 import JamHeader from "./_page/JamHeader.svelte"
 import EditionTerms from "./_page/EditionTerms.svelte"
+import BoardUnavailable from "./_page/BoardUnavailable.svelte"
 
 const t = createTranslator( translation )
 
-Astro.cache.set({
-  maxAge: 60 * 30,
-  swr: 60 * 60,
-})
+// Without the backend the page still shows the jam, with a note in place of the voting: not cached, so the next visit tries again
+const voting = await Promise.all([ loadCactuJamGames(), loadCactuJamCategories() ]).then(
+  ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
+  () => null,
+)
 
-const [ games, categories ] = await Promise.all([
-  loadCactuJamGames(),
-  loadCactuJamCategories(),
-])
+if (voting) Astro.cache.set({ maxAge:60 * 30, swr:60 * 60 })
+else Astro.response.status = 503
 
 const phase = getJamPhase()
 
@@ -38,5 +38,7 @@ const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-
 
   <EditionTerms edition={EDITION} />
 
-  <VotingBoard client:load {games} categories={describeCategories( categories )} isVoting={phase.isVoting} />
+  {voting
+    ? <VotingBoard client:load games={voting.games} categories={voting.categories} isVoting={phase.isVoting} />
+    : <BoardUnavailable />}
 </AppLayout>

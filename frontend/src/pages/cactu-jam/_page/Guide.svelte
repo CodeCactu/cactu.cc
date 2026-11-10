@@ -21,11 +21,13 @@
    * The instruction, and below it how far the vote is (every change is saved at once, and this says so), or why there is no
    * voting. A game's card opens over it (it is the card's anchor)
    */
-  let { mode, progress, categoryCount, saveStatus }:{
+  let { mode, progress, categoryCount, saveStatus, isCovered }:{
     mode: GuideMode
     progress: Progress
     categoryCount: number
     saveStatus: SaveStatus
+    /** A game's card lies over it */
+    isCovered: boolean
   } = $props()
 
   const STEPS = [ `open`, `drag`, `remove`, `complete` ] as const
@@ -36,7 +38,7 @@
   const saved = $derived( typeof saveStatus === `object` && saveStatus ? saveStatus.savedAt.toLocaleTimeString( defaultLanguage, { hour:`2-digit`, minute:`2-digit` } ) : null )
 </script>
 
-<aside class={classes.guide} aria-labelledby="{id}-title">
+<aside class={[ classes.guide, isCovered && classes.isCovered ]} aria-labelledby="{id}-title">
   <h2 class={classes.title} id="{id}-title">{t( `headings.guide` )}</h2>
 
   <ol class={classes.steps}>
@@ -79,7 +81,7 @@
   {:else if mode === `guest`}
     <section class={classes.note}>
       <p><b>{t( `phrases.loginNote` )}</b> {t( `phrases.loginNoteMore` )}</p>
-      <a class={classes.button} href={auth.getDiscordIntegrationLink()}>{t( `actions.login` )}</a>
+      <a class={classes.button} href={auth.getDiscordIntegrationLink()} onclick={() => auth.rememberReturn()}>{t( `actions.login` )}</a>
     </section>
   {:else if mode === `ended`}
     <p class={classes.note}>{t( `phrases.votingEndedNote` )}</p>

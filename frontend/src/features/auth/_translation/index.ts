@@ -5,6 +5,8 @@ import type { Translation } from "@fet/translation"
 export type AuthTranslation = {
   labels: {
     guest: string
+    account: string
+    unavailable: string
   }
   actions: {
     login: string
@@ -12,6 +14,7 @@ export type AuthTranslation = {
   }
   phrases: {
     loading: string
+    unreachable: string
   }
 }
 

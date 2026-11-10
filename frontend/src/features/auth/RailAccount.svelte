@@ -41,11 +41,17 @@
     <span class={classes.label}>{t( `actions.logout` )}</span>
   </button>
 {:else if auth.session === null}
-  <a class={[ classes.userPanel, placement ]} href={auth.getDiscordIntegrationLink()} data-frame="account">
+  <a class={[ classes.userPanel, placement ]} href={auth.getDiscordIntegrationLink()} onclick={() => auth.rememberReturn()} data-frame="account">
     {@render avatar()}
     <b class={classes.name}>{t( `labels.guest` )}</b>
     <span class={classes.label}>{t( `actions.login` )}</span>
   </a>
+{:else if auth.isUnreachable}
+  <span class={[ classes.userPanel, placement ]} title={t( `phrases.unreachable` )} data-frame="account">
+    {@render avatar()}
+    <b class={classes.name}>{t( `labels.account` )}</b>
+    <span class={classes.label}>{t( `labels.unavailable` )}</span>
+  </span>
 {:else}
   <span class={[ classes.userPanel, placement ]} aria-busy="true" data-frame="account">
     {@render avatar()}

@@ -36,14 +36,25 @@ export default class Session {
     return Session.#data
   }
 
+  /**
+   * The session the cookie stands for: its data, or null when the backend says there is none. When the backend can't be
+   * reached (no answer, or a server error) it rejects instead: the user may well be logged in, so that is not "no session".
+   * A rejected check is not kept, so the next call asks again
+   */
   static get() {
     if (!Session.checkExistance()) return null
     if (Session.checkIsInitialised()) return Session.#data
 
     Session.#data = fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions/@my`, { credentials:`include` } )
-      .then<SessionRes>( res => res.json() )
+      .then<SessionRes>( res => {
+        if (res.status >= 500) throw new Error( `Cactu backend: the session check failed with ${res.status}` )
+        return res.json()
+      } )
       .then( data => `code` in data ? null : data )
-      .catch( () => null )
+      .catch( (error:unknown) => {
+        Session.#data = undefined
+        throw error
+      } )
 
     return Session.#data
   }

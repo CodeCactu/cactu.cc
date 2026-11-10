@@ -116,6 +116,21 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    tested). Votes are saved on every change (in order), comments 0.8 s after typing stops. After the voting deadline the
    board is read-only. Not done: the "Panel" header (dropped for now), stand-in thumbnails (a game without one shows its
    first letter), the footer.
+   Review (2026-11-10), fixed the same day: the board checks the deadline in the browser too (a cached page closes at it,
+   also while open); without the backend the page shows a note in place of the voting (503, not cached); comments still
+   waiting are sent on `pagehide` (`keepalive`); on phones a vertical swipe over tiles scrolls (`pan-y`); login comes back
+   to the page it started from (`auth.rememberReturn`); Escape in the comment only leaves it; the slot is measured without
+   the slide's transform (`measureLayoutBox`); the vote's loading state follows the convention; no "rated in" tooltips for
+   guests; a press outside the thumbnail centres the ghost under the pointer; the instruction fades under the card (not
+   `visibility: hidden`: a hidden anchor hides the anchored card too); the card's name runs the card's full width.
+   Still open:
+   - The backend rejects late votes and comments (403 `{ code:VOTING_ENDED }`) once `CACTU_VOTING_ENDS_AT` is set in its
+     environment: set it with each edition, next to the frontend's `edition.ts`.
+   - Tests cover only the pure parts; the logged-in flows need the MSW + Playwright suite (mocks behind a build-time flag,
+     loaded by dynamic `import()`, so the production build never contains them).
+   - Repeated code to consider: the logo stepping in `heroShape.ts`/`bandShape.ts`, the label and cactu-heading text styles
+     (8× and 12×), the cell corner radius (7×) and the lifted night background (3×) as tokens.
+
 8. **Cleanup.** Remove the legacy code below; update `ARCHITECTURE.md` and the Serena memories.
 
 ## Data the backend does not serve yet

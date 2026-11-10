@@ -68,6 +68,7 @@ export type CactuJamPageTranslation = {
     saved: string
     saveFailed: string
     loadFailed: string
+    boardUnavailable: string
     loginNote: string
     loginNoteMore: string
     cardLogin: string

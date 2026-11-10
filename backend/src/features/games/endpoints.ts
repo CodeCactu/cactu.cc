@@ -4,6 +4,7 @@ import { getTrueColor } from "@lib/logger"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
 import { User } from "@fet/auth/user"
+import config from "@/config"
 import { getUserVotes, saveVotes } from "./votes"
 import { getUserComments, saveComment } from "./comments"
 import { categories } from "./categories"
@@ -32,6 +33,8 @@ const updateScheme = z.object({
 })
 
 export async function updateMyGamesVotesEndpoint( req:Bun.BunRequest, user:User ) {
+  if (isVotingOver()) return Response.json( { code:`VOTING_ENDED` }, { status:403 } )
+
   const body = await req.json()
   const parsedVotes = updateScheme.safeParse( body )
   if (!parsedVotes.success) return Response.json( { code:`BAD_REQUEST` }, { status:400 } )
@@ -54,6 +57,8 @@ const updateCommentScheme = z.object({
 })
 
 export async function updateMyGameCommentEndpoint( req:Bun.BunRequest, user:User ) {
+  if (isVotingOver()) return Response.json( { code:`VOTING_ENDED` }, { status:403 } )
+
   const body = await req.json()
   const parsed = updateCommentScheme.safeParse( body )
   if (!parsed.success) return Response.json( { code:`BAD_REQUEST` }, { status:400 } )
@@ -78,6 +83,11 @@ export async function getUploadedResource( req:Bun.BunRequest<`/uploads/games/:g
   if (!file) return Response.json( { code:`NOT_FOUND` }, { status:404 } )
 
   return new Response( file )
+}
+
+/** Votes and comments are taken only until the voting's end (`CACTU_VOTING_ENDS_AT`), if one is set */
+function isVotingOver() {
+  return config.votingEndsAt !== null && Date.now() > config.votingEndsAt.getTime()
 }
 
 function formatVotes( votes:Record<string, Record<string, string[]>> ) {

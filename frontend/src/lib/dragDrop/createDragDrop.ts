@@ -83,12 +83,12 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
     drag.scrollFrame = requestAnimationFrame( nextTime => scroll( nextTime, time ) )
   }
 
-  const start = (event:PointerEvent, { picked }:Press<Item>) => {
+  const start = (event:PointerEvent, { picked, start:pressedAt }:Press<Item>) => {
     const rect = picked.picture.getBoundingClientRect()
     const ghost = createGhost( picked.picture, rect, options.classes?.ghost )
     const pointer = { x:event.clientX, y:event.clientY }
 
-    drag = { item:picked.item, pointerId:event.pointerId, pointer, offset:{ x:pointer.x - rect.left, y:pointer.y - rect.top }, ghost, scrollFrame:0 }
+    drag = { item:picked.item, pointerId:event.pointerId, pointer, offset:measureGrip( rect, pressedAt ), ghost, scrollFrame:0 }
     press = null
 
     setDraggingCursor( true )
@@ -189,6 +189,17 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
       drag = null
     },
   }
+}
+
+/**
+ * Where the ghost hangs from the pointer: pressed on the picture, by the point that was pressed; pressed elsewhere on the item
+ * (its name, its pills), by the picture's middle, so the ghost is under the pointer, not far beside it
+ */
+function measureGrip( rect:DOMRect, pressedAt:Point ): Point {
+  const isOnPicture = pressedAt.x >= rect.left && pressedAt.x <= rect.right && pressedAt.y >= rect.top && pressedAt.y <= rect.bottom
+  if (!isOnPicture) return { x:rect.width / 2, y:rect.height / 2 }
+
+  return { x:pressedAt.x - rect.left, y:pressedAt.y - rect.top }
 }
 
 /** A copy of the picture, as large as it, lying over the page at its place; it never catches the pointer */

@@ -11,7 +11,7 @@
 
   /**
    * A game's card, open while `game` is given: over the instruction (anchored to it), or as a sheet on narrow screens. It
-   * stays open while dragging, so a game can be read while it is rated. It votes too: a row of ratings for every category,
+   * stays open while dragging, so a game can be read while it is rated; a click outside it closes it (VotingBoard). It votes too: a row of ratings for every category,
    * lowest to highest like the tables' rows read, a way to vote without dragging (and with a keyboard); a pressed rating
    * pressed again takes the vote back
    */
@@ -40,12 +40,12 @@
   } )
 </script>
 
-<article class={classes.card} popover="manual" aria-labelledby="{id}-title" bind:this={card}>
+<article class={classes.card} popover="manual" aria-labelledby="{id}-title" data-game-card bind:this={card}>
   {#if game}
     <header class={classes.head}>
       <GameThumb {game} class={classes.thumb} />
 
-      <div>
+      <div class={classes.title}>
         <h3 class={classes.name} id="{id}-title">{game.name}</h3>
         <p class={classes.author}>
           {#if game.author.avatarUri}

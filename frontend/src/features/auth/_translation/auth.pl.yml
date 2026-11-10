@@ -1,7 +1,10 @@
 labels:
   guest: Gość
+  account: Konto
+  unavailable: Chwilowa przerwa
 actions:
   login: Zaloguj się
   logout: Wyloguj
 phrases:
   loading: Wczytywanie konta
+  unreachable: Konto jest chwilowo niedostępne. Spróbujemy ponownie za moment, nic nie musisz robić.

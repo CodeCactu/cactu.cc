@@ -218,4 +218,9 @@
     width: 54px;
     height: 54px;
   }
+
+  /* A swipe up or down over the tables scrolls the page; a sideways move picks the game up */
+  .button.isDraggable {
+    touch-action: pan-y;
+  }
 }
