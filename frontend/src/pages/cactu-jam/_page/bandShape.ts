@@ -29,6 +29,7 @@ export function createBandShape( width:number, height:number, clearance:BandClea
   const { title } = clearance
 
   // Around the full logo the void steps in diagonally: a block wider above its last row, its width on it, a block less below
+  // (that row is straight too, so the pocket's bottom never crumbles out past the logo)
   const brandMin = countBlocks( clearance.brandRight + BRAND_CLEARANCE )
   const brandLastRow = Math.floor( (clearance.brandBottom - 1) / BLOCK_SIZE )
   const titleRows = title ? { from:Math.floor( title.top / BLOCK_SIZE ), to:Math.ceil( title.bottom / BLOCK_SIZE ) - 1 } : null
@@ -40,7 +41,7 @@ export function createBandShape( width:number, height:number, clearance:BandClea
     const isBelowBrand = row === brandLastRow + 1
     const isBesideTitle = Boolean( titleRows && row >= titleRows.from )
     const isNearTitle = Boolean( titleRows && row >= titleRows.from - 1 && row <= titleRows.to + 1 )
-    const isStraight = isBesideBrand || isBesideTitle || isNearTitle
+    const isStraight = isBesideBrand || isBelowBrand || isBesideTitle || isNearTitle
     const base = isBesideBrand ? brandMin + Math.max( 0, brandLastRow - 1 - row )
       : isBelowBrand ? brandMin - 1
         : isBesideTitle ? countBlocks( title!.right )

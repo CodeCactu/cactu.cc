@@ -39,10 +39,22 @@
       target.height = innerHeight * ratio
     }
 
+    // A finger isn't followed between touches: on touch there are only a spell's dots (no plain trail), and a stroke ends when
+    // the finger lifts, so the next touch never draws a line from where the last one ended
+    let isStrokeEnded = false
+
+    const endTouchStroke = (event:PointerEvent) => {
+      if (event.pointerType === `touch`) isStrokeEnded = true
+    }
+
     const addDots = (event:PointerEvent) => {
+      if (event.pointerType === `touch` && !spell.isCasting) return
+
       const now = performance.now()
-      const last = dots[ 0 ]
+      const last = isStrokeEnded ? undefined : dots[ 0 ]
       const faintness = spell.isCasting ? 0 : measureFaintness( now )
+
+      isStrokeEnded = false
 
       isCharged ||= spell.isCasting
       startDrawing()
@@ -133,12 +145,16 @@
     resize()
     addEventListener( `resize`, resize )
     addEventListener( `pointermove`, addDots )
+    addEventListener( `pointerup`, endTouchStroke )
+    addEventListener( `pointercancel`, endTouchStroke )
 
     return () => {
       isRunning = false
       cancelAnimationFrame( frameId )
       removeEventListener( `resize`, resize )
       removeEventListener( `pointermove`, addDots )
+      removeEventListener( `pointerup`, endTouchStroke )
+      removeEventListener( `pointercancel`, endTouchStroke )
     }
   } )
 </script>

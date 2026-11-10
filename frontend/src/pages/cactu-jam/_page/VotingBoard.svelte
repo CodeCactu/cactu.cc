@@ -109,6 +109,7 @@
       onMove: moveDrag,
       onEnd: endDrag,
       classes: { ghost:classes.ghost, landing:classes.isLanding, landed:classes.isLanded },
+      getScrollArea: () => ({ top:0, bottom:strip.matches ? findStripTop() : innerHeight }),
     } )
 
     // The page may be a cached copy: the clock decides, and the board closes when the deadline passes while it is open
@@ -128,6 +129,11 @@
   /** The games voted into a row, left to right (only the list's games) */
   function listPlaced( categoryId:string, rating:number ) {
     return (votes[ categoryId ]?.[ getTierKey( rating ) ] ?? []).map( id => gamesById.get( id ) ).filter( game => game !== undefined )
+  }
+
+  /** On narrow screens the games strip (with the tab bar below it) covers the window's bottom: the page shows above its top */
+  function findStripTop() {
+    return board?.querySelector( `[data-source]` )?.getBoundingClientRect().top ?? innerHeight
   }
 
   /** A row's places as shown: its games without the one being dragged out of it, and the slot where it would land */

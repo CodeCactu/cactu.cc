@@ -18,6 +18,9 @@ export type Landing = null | { element: HTMLElement, isFading?: boolean }
  * - `onEnd`: the drag ended, dropped or cancelled (Escape, a lost pointer); returns where the ghost lands, after the caller
  *   has rendered the result.
  * - `classes`: the ghost's look, the ghost while it lands, and the target it lands on while the ghost is on its way.
+ * - `getScrollArea`: the part of the window that shows the page, in px from its top (by default all of it). Something fixed
+ *   over the window's bottom (a tab bar, a strip) ends it: the page scrolls near the area's edges, and not while the
+ *   pointer is over what covers it.
  */
 export type DragOptions<Item> = {
   pick: (target:Element) => null | Picked<Item>
@@ -26,10 +29,15 @@ export type DragOptions<Item> = {
   onMove: (item:Item, under:null | Element, pointer:Point) => void
   onEnd: (item:Item, isDropped:boolean) => Landing | Promise<Landing>
   classes?: { ghost?: string, landing?: string, landed?: string }
+  getScrollArea?: () => { top: number, bottom: number }
 }
 
-type Press<Item> = { picked: Picked<Item>, pointerId: number, start: Point }
-type Drag<Item> = { item: Item, pointerId: number, pointer: Point, offset: Point, ghost: HTMLElement, scrollFrame: number }
+type Press<Item> = { picked: Picked<Item>, pointerId: number, start: Point, pointer: Point }
+/**
+ * `canScroll`: which edges may scroll the page yet (an edge waits until the pointer has been clear of its zone, see `scroll`);
+ * `inZoneSince`: when the pointer entered an edge's zone (null while outside them)
+ */
+type Drag<Item> = { item: Item, pointerId: number, pointer: Point, offset: Point, ghost: HTMLElement, scrollFrame: number, canScroll: { up: boolean, down: boolean }, inZoneSince: null | number }
 
 /** How far the pointer moves before a press becomes a drag, in px */
 const START_DISTANCE = 6
@@ -38,10 +46,12 @@ const LANDING_MS = 240
 const LANDING_EASING = `cubic-bezier( 0.2, 0.8, 0.2, 1 )`
 
 /**
- * Dragging this close to the window's top or bottom edge (px) scrolls the page, up to `speed` px a second at the very edge,
- * whatever the screen's frame rate; a frame counts for at most `maxFrameMs` (after a stall the page doesn't jump)
+ * Dragging this close to the scroll area's top or bottom edge (px; by default the window's) scrolls the page, up to `speed`
+ * px a second at the very edge, whatever the screen's frame rate. It starts only after the pointer has stayed in the zone
+ * for `delayMs`, so passing through it (on the way to a drop target beside the edge, like a list along the bottom) never
+ * moves the page. A frame counts for at most `maxFrameMs` (after a stall the page doesn't jump)
  */
-const AUTOSCROLL = { edge:90, speed:1100, maxFrameMs:50 }
+const AUTOSCROLL = { edge:90, speed:1100, delayMs:350, maxFrameMs:50 }
 
 /**
  * Pointer dragging inside `root`: a press past a few px picks the item up, a copy of its picture (the ghost) follows the
@@ -64,18 +74,33 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
 
   // Near the window's top or bottom edge the page scrolls, faster the closer the pointer is, by the time since the last
   // frame, and what lies under the pointer is checked again
+  // An edge scrolls only once the pointer has been clear of its zone during the drag: an item picked up near an edge (from a
+  // strip along the bottom) is carried away from it without the page moving under it
   const scroll = (time:number, previousTime:number) => {
     if (!drag) return
 
     const { y } = drag.pointer
-    const towardsTop = AUTOSCROLL.edge - y
-    const towardsBottom = y - (innerHeight - AUTOSCROLL.edge)
-    const speed = towardsTop > 0 ? -towardsTop / AUTOSCROLL.edge : towardsBottom > 0 ? towardsBottom / AUTOSCROLL.edge : 0
+    const area = measureScrollArea()
+    const isInArea = y >= area.top && y <= area.bottom
+    const towardsTop = area.top + AUTOSCROLL.edge - y
+    const towardsBottom = y - (area.bottom - AUTOSCROLL.edge)
+
+    if (towardsTop <= 0) drag.canScroll.up = true
+    if (towardsBottom <= 0) drag.canScroll.down = true
+
+    const speed = !isInArea ? 0
+      : towardsTop > 0 && drag.canScroll.up ? -towardsTop / AUTOSCROLL.edge
+        : towardsBottom > 0 && drag.canScroll.down ? towardsBottom / AUTOSCROLL.edge : 0
     const seconds = Math.min( AUTOSCROLL.maxFrameMs, time - previousTime ) / 1000
+
+    if (!speed) drag.inZoneSince = null
+    else drag.inZoneSince ??= time
+
+    const hasWaited = drag.inZoneSince !== null && time - drag.inZoneSince >= AUTOSCROLL.delayMs
 
     // Instant: a page with `scroll-behavior: smooth` would start a smooth scroll every frame, each one cancelling the last,
     // so the page would barely move
-    if (speed) {
+    if (speed && hasWaited) {
       scrollBy({ top:speed * AUTOSCROLL.speed * seconds, behavior:`instant` })
       move( drag.pointer )
     }
@@ -83,16 +108,17 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
     drag.scrollFrame = requestAnimationFrame( nextTime => scroll( nextTime, time ) )
   }
 
-  const start = (event:PointerEvent, { picked, start:pressedAt }:Press<Item>) => {
+  const measureScrollArea = () => options.getScrollArea?.() ?? { top:0, bottom:innerHeight }
+
+  const start = ({ picked, pointerId, start:pressedAt, pointer }:Press<Item>) => {
     const rect = picked.picture.getBoundingClientRect()
     const ghost = createGhost( picked.picture, rect, options.classes?.ghost )
-    const pointer = { x:event.clientX, y:event.clientY }
 
-    drag = { item:picked.item, pointerId:event.pointerId, pointer, offset:measureGrip( rect, pressedAt ), ghost, scrollFrame:0 }
+    drag = { item:picked.item, pointerId, pointer, offset:measureGrip( rect, pressedAt ), ghost, scrollFrame:0, canScroll:{ up:false, down:false }, inZoneSince:null }
     press = null
 
     setDraggingCursor( true )
-    document.documentElement.setPointerCapture( event.pointerId )
+    document.documentElement.setPointerCapture( pointerId )
     options.onStart?.( drag.item )
     move( pointer )
     drag.scrollFrame = requestAnimationFrame( time => scroll( time, time ) )
@@ -121,7 +147,9 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
     const picked = options.pick( event.target )
     if (!picked) return
 
-    press = { picked, pointerId:event.pointerId, start:{ x:event.clientX, y:event.clientY } }
+    const pressedAt = { x:event.clientX, y:event.clientY }
+
+    press = { picked, pointerId:event.pointerId, start:pressedAt, pointer:pressedAt }
   }
 
   const onPointerMove = (event:PointerEvent) => {
@@ -129,20 +157,32 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
     if (!press || press.pointerId !== event.pointerId) return
 
     const distance = { x:event.clientX - press.start.x, y:event.clientY - press.start.y }
+
+    press.pointer = { x:event.clientX, y:event.clientY }
     if (Math.hypot( distance.x, distance.y ) < START_DISTANCE) return
 
-    if (options.canStart && !options.canStart( press.picked.item, distance )) press = null
-    else start( event, press )
+    if (options.canStart && !options.canStart( press.picked.item, distance )) letGo()
+    else start( press )
   }
 
   const onPointerUp = (event:PointerEvent) => {
     if (drag?.pointerId === event.pointerId) return end( true )
-    press = null
+    letGo()
   }
 
   const onPointerCancel = () => {
-    press = null
+    letGo()
     end( false )
+  }
+
+  // A press that ends before it becomes a drag (released, or the browser took it for a scroll)
+  const letGo = () => {
+    press = null
+  }
+
+  // A long press on an item must not open the browser's menu for its picture
+  const onContextMenu = (event:Event) => {
+    if (press || drag) event.preventDefault()
   }
 
   // Escape cancels the drag; it is marked handled, so the page does not act on it too
@@ -170,6 +210,7 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
   document.addEventListener( `pointercancel`, onPointerCancel )
   document.addEventListener( `keydown`, onKeyDown )
   document.addEventListener( `click`, onClick, true )
+  root.addEventListener( `contextmenu`, onContextMenu )
 
   return {
     destroy() {
@@ -180,6 +221,8 @@ export function createDragDrop<Item>( root:HTMLElement, options:DragOptions<Item
       document.removeEventListener( `pointercancel`, onPointerCancel )
       document.removeEventListener( `keydown`, onKeyDown )
       document.removeEventListener( `click`, onClick, true )
+      root.removeEventListener( `contextmenu`, onContextMenu )
+      letGo()
 
       if (!drag) return
 

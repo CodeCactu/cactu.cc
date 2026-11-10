@@ -118,7 +118,10 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    first letter), the footer.
    Review (2026-11-10), fixed the same day: the board checks the deadline in the browser too (a cached page closes at it,
    also while open); without the backend the page shows a note in place of the voting (503, not cached); comments still
-   waiting are sent on `pagehide` (`keepalive`); on phones a vertical swipe over tiles scrolls (`pan-y`); login comes back
+   waiting are sent on `pagehide` (`keepalive`); on phones a game drags in any direction (tiles keep `touch-action: none`;
+   the page scrolls by swiping beside them), autoscroll stops at the games strip's top (`getScrollArea`), starts only
+   once the pointer has left an edge's zone (a game lifted out of the strip doesn't scroll the page) and only after it has
+   stayed in the zone for 350 ms (passing through it on the way to the strip never scrolls: removing comes first); login comes back
    to the page it started from (`auth.rememberReturn`); Escape in the comment only leaves it; the slot is measured without
    the slide's transform (`measureLayoutBox`); the vote's loading state follows the convention; no "rated in" tooltips for
    guests; a press outside the thumbnail centres the ghost under the pointer; the instruction fades under the card (not
