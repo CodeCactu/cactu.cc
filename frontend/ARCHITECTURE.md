@@ -139,15 +139,20 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
   routes and need no prefix.
 - The home page is `pages/index.astro`, at the root of `pages/`; its own code goes in `pages/_home/`, so it does not mix
   with the other routes.
-- Layouts own `<html>`, `<head>` (fonts, favicon, client config, the no-flash tint script) and the app's frame. Code used
-  only by a layout (the frame's components, their texts) sits beside its `index.astro`, as a page's own code does; a page
-  may import it (pages -> layouts).
+- Layouts own `<html>`, `<head>` (fonts, favicon, client config, the no-flash tint script, meta and Open Graph tags) and
+  the app's frame. Code used only by a layout (the frame's components, their texts) sits beside its `index.astro`, as a
+  page's own code does; a page may import it (pages -> layouts).
+- `AppLayout`: `<div class="page">` holds the rail and a `<main>` with the page's content only. Props: `title`,
+  `description`, and `drawsCharacter` (the home page: a new random character on every load unless one is chosen in the
+  URL; other pages show the session's). A page adds to `<head>` through the `head` slot (`<style slot="head" …>`).
+- The page's `<h1>` is rendered on the server (in the page's `index.astro`), even when the rest is `client:only`.
 
 ## Configuration
 
 - `config.ts`: server-only values; it imports `@fet/serverOnly`, so bundling it for the browser fails loudly.
 - `config.client.ts`: values the browser may see; `config.astro` writes them into the page as `window.clientConfig`.
 - Both use `prepareConfig` (`lib/prepareConfig`). Read env vars nowhere else.
+- Client values: `BACKEND_ORIGIN`, `DISCORD_CLIENT_ID` (public; defaults to Cactu's Discord app).
 
 ## Translation
 
@@ -174,7 +179,8 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 
 - `features/backends/cactu/` mirrors the backend API (`backend/src/features/*/endpoints.ts`): one file per resource,
   exporting `loadX` (plain fetch, usable on the server), `queryX` (TanStack query for the client) and `saveX`.
-- `fetchCactu( urn, init )` prefixes `clientConfig.BACKEND_ORIGIN`; credentialed calls pass `credentials:"include"`.
+- `fetchCactu( urn, init )` prefixes `clientConfig.BACKEND_ORIGIN`; credentialed calls pass `credentials:"include"`; an
+  error response rejects (with the method, URL and status) instead of being read as data.
 - Data the backend does not serve yet lives where it is used (a feature if several pages need it, otherwise the page), in
   one clearly named file (e.g. `features/cactuJam/edition.ts`), so moving it to an endpoint later changes one place.
 
@@ -184,7 +190,9 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
   production runs `bun dist/server/entry.mjs`
   (see `Dockerfile`).
 - Scripts call Astro through Bun's runtime (`bunx --bun astro dev`), not Node.
-- Tests use `bun test` (`*.test.ts` next to the code).
+- Tests use `bun test` (`*.test.ts` next to the code). Type tests use `expectTypeOf` from `bun:test` (the file starts
+  with `/// <reference types="bun" />`, as Astro's tsconfig loads only its own types); they are checked only by
+  `bun test --check` or `bun run check`, a plain `bun test` passes them blindly (`lib/core/types/ObjectKeys.test.ts`).
 - `bun.lock` is the lockfile.
 - `overrides` in `package.json` pins `@emnapi/runtime` to the 1.x that `@astrojs/check`'s wasm `astro2tsx` needs (rolldown's
   optional wasm binding would otherwise hoist a 2.0 beta and crash `astro check`); drop it once the two agree.

@@ -1,43 +1,22 @@
-# Astro Starter Kit: Minimal
+# Cactu frontend
 
-```sh
-bun create astro@latest -- --template minimal
-```
+The Cactu community site: Astro (server output) with Svelte 5 islands, TypeScript strict, run with Bun. UI text is Polish.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- How the code is split and the rules for new code: [`ARCHITECTURE.md`](ARCHITECTURE.md)
+- The redesign in progress (porting `project/demo/v3`), step by step: [`REDESIGN.md`](REDESIGN.md)
 
-## 🚀 Project Structure
+## Commands
 
-Inside of your Astro project, you'll see the following folders and files:
+Run from this folder (lint runs from the repository root).
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+| Command | Does |
+| --- | --- |
+| `bun install` | Installs the dependencies |
+| `bun run dev` | Starts the dev server (port 3000) |
+| `bun run build` | Builds the server into `dist/` (run with `bun dist/server/entry.mjs`) |
+| `bun run check` | Generates the translation types, then `astro check` and `svelte-check` |
+| `bun test --check` | Type-checks the tests, then runs them (type tests need `--check`) |
+| `bun run translations:collect` / `translations:update` | Exchanges the texts with POEditor (`translations/`) |
+| `bun run lint` (from the root) | Oxlint with the project's code style (`lint:fix` to fix) |
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Configuration comes from `.env` (`BACKEND_ORIGIN`, optionally `DISCORD_CLIENT_ID`); see `src/config.client.ts`.

@@ -45,7 +45,7 @@ globals. Port each part into typed modules with small interfaces, keeping the be
 | `icons/` | Icon components (move `src/icons/` here) | `shell.js` (`ICONS`) |
 | `brand/` | The logo pieces (wordmark, signet, full logo), folding on scroll, the cactus avatar drawing | `brand.svg`, `brand-word.svg`, `signet.svg`, `shell.js` (`foldBrandOnScroll`), `world.js` (`drawCactusAvatar`) |
 | `characters/` | The characters: ids, names, sprite sheets (imported as assets), scenes, sky art, trail sparks; the shown character as a rune (`shownCharacter.svelte.ts`: URL param, else random on the home page and kept for the session, links keep it) | `cast.js`, `shell.js` (`SKY_ART`, `TRAIL_SPARKS`, `shownCharacter`, `keepCharacterInLinks`), `project/characters/` |
-| `pixelWorld/` | The canvas engine (`createPixelWorld( canvas, scene ) → { destroy }`), its layers as internal modules, sprite loading, the pixel trail and sparks, plates; `PixelWorld.svelte` mounting it | `world.js`, `shell.js` (`worldOptions`, `createSkyArt`, `trailRamp`) |
+| `pixelWorld/` | The canvas engine (`createPixelWorld( canvas, scene ) → { destroy }`, paused while off screen), its layers as internal modules, sprite loading, the pixel trail and sparks, the pointer's spells (`spell.ts`: a press draws a strong stroke that bursts on release, a click is a shockwave, the trail is faint for a second after it), plates; the page's component mounts it on its own canvas | `world.js`, `shell.js` (`worldOptions`, `createSkyArt`, `trailRamp`) |
 | `zones/` | `Zone.svelte`: a field whose shape comes from a function prop (cells → path), clipped content, the inner shadow, rebuilt on resize | `curves.js` (`prepareShapeSvg`), `main.js` (`watchField`, `buildField`), `jam.js` (`watchBand`, `buildBand`) |
 | `layouts/AppLayout/` (beside the layout, not a feature) | The app frame: `Rail`, `MainNav`, `AccountSlot`, `BrandHead`, the tab bar of narrow screens, `VoidTrail` (smooth pointer trail) | `shell.js` (`startShell`, `startTrail`), `style.css` |
 | `auth/` | Session, the auth rune, the rail's account (avatar, name, level, login through Discord) | existing `features/auth/` + `style.css` (`.railAccount`) |
@@ -85,18 +85,18 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    Done for the home page: `features/cellShapes` (tracing, rounded paths, `createCellsPath`; Cactu's own, so a feature; the
    sliver removal is left out until a shape needs it), `lib/color`, `seeded` and `shuffle` in `lib/core/functions/random.ts`. `dragDrop` comes with step 7.
 4. [x] **Characters and worlds.** `characters/` (data typed, sprites imported), `pixelWorld/` (engine split into layer modules, one
-   public `createPixelWorld`), `PixelWorld.svelte`.
+   public `createPixelWorld`; no `PixelWorld.svelte`: the hero mounts it on its own canvas).
 5. [x] **Frame.** `zones/`, `brand/`, the frame beside `AppLayout`, `auth` account, `AppLayout`; navigation keeps `?character=`; the void trail.
    Decide whether to keep `ClientRouter` view transitions (the rail and trail canvas could persist across pages).
 6. [x] **Home.** `pages/_home/`: the hero, the roster; the now chip from `features/cactuJam`; replaces `CactuBanner` and the old
    layout on `/`.
    Done (steps 2, 4–6): `theme/` (tokens, base, `applyTint`; fonts through Astro's font API in `astro.config.mjs`), `icons/`,
-   `brand/`, `characters/` (a folder per character with everything about it, its text included, joined in one `CHARACTERS`
-   map; shared props, stand-in drawing, `createWorldScene`, `getTint`, the `shownCharacter` rune),
+   `brand/`, `characters/` (a folder per character, named after it, with everything about it, joined in one `CHARACTERS`
+   map; no descriptions; shared props, stand-in drawing, `createWorldScene`, `getTint`, the `shownCharacter` rune),
    `pixelWorld/` (`createPixelWorld` with its layers as modules; terrains, grounds and sparks are objects in their own
    files, picked by the scenes), the frame beside `layouts/AppLayout/` (`Rail`, `MainNav`, `BrandHead`, `VoidTrail`,
    `measureFrameClearance`), `auth`'s `RailAccount`, `layouts/AppLayout/`, and the home page (`pages/_home/`: `Hero`,
-   `heroShape.ts`, `CastList`). Decisions: `ClientRouter` dropped; the cascade layers are declared in an inline `<style>`
+   `heroShape.ts`, `CharacterList`). Decisions: `ClientRouter` dropped; the cascade layers are declared in an inline `<style>`
    first in `<head>` (the bundle may put a component's layer first otherwise); the hero is `client:only` (the characters are
    shuffled per visit); `zones/` was not made, the hero's shape lives with the page until a second zone appears. Not yet:
    the now chip and CactuJam as a live page (they come with step 7 and the edition's data), the account's level and XP (no

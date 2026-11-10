@@ -12,6 +12,9 @@ User-enforced style (also in `eslint-config-eye`, run by Oxlint through the root
 - Loading state encoding: `undefined` = not initialized, `null` = no data, `Promise` = loading, value = loaded (see `authRune.svelte.ts`).
 - Descriptive names (no abbreviations except ctx, i, etc.). File order: imports, types, constants, main export, helpers.
 - Code grouped into small blank-line-separated sections; comment directly above the group.
+- Comments: on code -> `//` lines (never `/* */`); standalone (file header, section title, followed by an empty line) -> `/* */`; describing a top-level declaration (function, constant, type, component props) -> JSDoc `/** */`. No HTML comments in templates (Astro ships them to the page).
+- Function names imperative (`createGrid`, `measureDistance`); a file is named after its main export; named exports (default only where the framework needs it: components, generated `_translation`).
+- Type literals in TS types keep lint's spacing `{ name: string }` (Oxlint enforces it), unlike value objects `{ a:1 }`.
 
 Project patterns:
 - Feature-folder organisation (`src/features/<name>/`), imports via `@fet/`, `@lib/`, `@/` aliases.
