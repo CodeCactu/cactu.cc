@@ -38,7 +38,7 @@ export async function getCharacterPortrait( id:CharacterId ) {
 
 /** A locked character's placeholder name */
 export function getLockedName({ number }:LockedCharacter) {
-  return t( `locked.name`, { number } )
+  return t( `labels.lockedName`, { number } )
 }
 
 export function isCharacterId( value:string | null ): value is CharacterId {

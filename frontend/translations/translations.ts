@@ -27,8 +27,9 @@ type TranslationFile = { path: string, fileName: string, name: string, language:
  * slices inside it too (`@fet/characters` is the characters' slice and every character's)
  */
 const GROUPS:Record<string, string[]> = {
-  general: [ `@fet/auth`, `@fet/characters`, `@/layouts/AppLayout` ],
-  home: [ `@/pages/_home` ],
+  general: [ `@fet/auth`, `@fet/characters`, `@fet/cactuJam`, `@/layouts/AppLayout` ],
+  home: [ `@/pages/_page` ],
+  cactuJam: [ `@/pages/cactu-jam/_page` ],
 }
 
 const ALIASES:Record<string, string> = { "@lib/":`src/lib/`, "@fet/":`src/features/`, "@/":`src/` }

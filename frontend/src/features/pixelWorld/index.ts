@@ -1,4 +1,6 @@
 export { createPixelWorld } from "./createPixelWorld"
+export { keepWithin } from "./keepWithin"
+export { default as WorldCanvas } from "./WorldCanvas.svelte"
 export { measureFaintness, measureSpellAge, spell, type SpellMark } from "./spell"
 export { createFlatGround, createRollingGround } from "./grounds"
 export { emberSpark, fireflySpark, snowSpark, twinkleSpark } from "./sparks"

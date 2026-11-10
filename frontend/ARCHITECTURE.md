@@ -132,13 +132,13 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 
 - A page's `index.astro` loads its data on the server (`await loadThings()` in the frontmatter), sets caching with
   `Astro.cache.set(...)` and composes the page from features and its own components.
-- Code meant only for that page (components, their styles, logic, data, texts) sits beside its `index.astro`, under the same
-  rules as a slice (texts in `_translation/`): `.svelte` components, `.module.css` styles, logic in `.ts`. A larger page groups it in subfolders.
-- Astro turns every `.astro`, `.md`, `.ts` and `.js` file in `pages/` into a route. Page code that is not a route is
-  therefore named with a leading `_` (`_boardRules.ts`) or kept in a `_` folder; `.svelte` and `.css` files are never
-  routes and need no prefix.
-- The home page is `pages/index.astro`, at the root of `pages/`; its own code goes in `pages/_home/`, so it does not mix
-  with the other routes.
+- Code meant only for that page (components, their styles, logic, data, texts) goes in a `_page/` folder beside its
+  `index.astro`, every page the same, under the same rules as a slice (texts in `_page/_translation/`): `.svelte`
+  components, `.module.css` styles, logic in `.ts`. A larger page groups it in subfolders of `_page/`.
+- Why a `_` folder: Astro turns every `.astro`, `.md`, `.ts` and `.js` file in `pages/` into a route and warns about any
+  other file there; a folder starting with `_` is neither, so the files in `_page/` need no prefix of their own.
+- The home page is `pages/index.astro`, at the root of `pages/`, with its code in `pages/_page/`; CactuJam is
+  `pages/cactu-jam/index.astro` with `pages/cactu-jam/_page/`.
 - Layouts own `<html>`, `<head>` (fonts, favicon, client config, the no-flash tint script, meta and Open Graph tags) and
   the app's frame. Code used only by a layout (the frame's components, their texts) sits beside its `index.astro`, as a
   page's own code does; a page may import it (pages -> layouts).
@@ -162,6 +162,10 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 - The files have the shape POEditor imports and exports (checked by importing one): nested keys, `{{name}}` placeholders,
   and a plural as a key holding its CLDR forms (`gameCount: { one, few, many, other }` in Polish; `other` required), the
   form chosen by the `count` parameter. No language root key (`pl:`).
+- Keys are grouped by the kind of text, with the same category names in every slice (each uses only the ones it needs):
+  `meta` (a page's title and description), `nav`, `headings`, `labels` (short labels, counts, field names), `actions`
+  (buttons and links), `phrases` (sentences, messages, states, hints). Texts about the domain keep their own group (the
+  jam page's `categories`). The files hold texts only, no comments.
   No i18n library: `Intl.PluralRules` and `Intl.NumberFormat` do the language rules.
 - `bun run translations:generate` (also run by `bun run check`) writes `_translation/index.ts` beside the YAML files: their
   texts in every language and one type for all languages, from the default language's file. Generated: do not edit,

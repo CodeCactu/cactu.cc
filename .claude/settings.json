@@ -6,6 +6,10 @@
         "hooks": [ { "type": "command", "command": "serena-hooks remind --client=claude-code" } ]
       },
       {
+        "matcher": "Read|Write|Edit|Bash|PowerShell",
+        "hooks": [ { "type": "command", "command": "bun \"$CLAUDE_PROJECT_DIR/.claude/hooks/serenaGuard.ts\"" } ]
+      },
+      {
         "matcher": "mcp__serena__*",
         "hooks": [ { "type": "command", "command": "serena-hooks auto-approve --client=claude-code" } ]
       }

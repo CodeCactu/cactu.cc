@@ -3,14 +3,17 @@ import pl from "./appLayout.pl.yml"
 import type { Translation } from "@fet/translation"
 
 export type AppLayoutTranslation = {
-  navigation: string
-  pagesHeading: string
-  soonHeading: string
-  pages: {
-    home: string
-    cactuJam: string
-    wiki: string
-    minecraft: string
+  nav: {
+    label: string
+    pagesHeading: string
+    soonHeading: string
+    live: string
+    pages: {
+      home: string
+      cactuJam: string
+      wiki: string
+      minecraft: string
+    }
   }
 }
 

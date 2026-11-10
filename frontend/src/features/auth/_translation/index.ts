@@ -3,10 +3,14 @@ import pl from "./auth.pl.yml"
 import type { Translation } from "@fet/translation"
 
 export type AuthTranslation = {
-  account: {
+  labels: {
     guest: string
+  }
+  actions: {
     login: string
     logout: string
+  }
+  phrases: {
     loading: string
   }
 }

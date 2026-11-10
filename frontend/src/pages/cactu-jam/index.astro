@@ -1,0 +1,42 @@
+---
+import { createTranslator } from "@fet/translation"
+import { EDITION, getJamPhase } from "@fet/cactuJam"
+import { loadCactuJamCategories, loadCactuJamGames } from "@fet/backends/cactu"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import { describeCategories } from "./_page/categories"
+import translation from "./_page/_translation"
+import VotingBoard from "./_page/VotingBoard.svelte"
+import JamTitle from "./_page/JamTitle.svelte"
+import JamHeader from "./_page/JamHeader.svelte"
+import EditionTerms from "./_page/EditionTerms.svelte"
+
+const t = createTranslator( translation )
+
+Astro.cache.set({
+  maxAge: 60 * 30,
+  swr: 60 * 60,
+})
+
+const [ games, categories ] = await Promise.all([
+  loadCactuJamGames(),
+  loadCactuJamCategories(),
+])
+
+const phase = getJamPhase()
+
+// The navigation starts a little below the full logo (there is no hero to start at the bottom of): 156 px from the top,
+// less the rail's top (24 px) and the signet's box (79 px). The content keeps the same gap from the rail as its columns keep
+// from each other, measured from the rail's widest thing: the account, whose edge reaches 5 px past the rail's
+const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-inset:calc( var( --column-gap ) + 5px ) }`
+---
+<AppLayout title={t( `meta.title`, { number:EDITION.number } )} description={t( `meta.description`, { number:EDITION.number } )}>
+  <style slot="head" id="cactuJam" is:inline set:html={pageStyle}></style>
+
+  <JamHeader client:load>
+    <JamTitle number={EDITION.number} {phase} votingEndsAt={EDITION.votingEndsAt} />
+  </JamHeader>
+
+  <EditionTerms edition={EDITION} />
+
+  <VotingBoard client:load {games} categories={describeCategories( categories )} isVoting={phase.isVoting} />
+</AppLayout>

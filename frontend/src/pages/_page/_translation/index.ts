@@ -3,9 +3,16 @@ import pl from "./home.pl.yml"
 import type { Translation } from "@fet/translation"
 
 export type HomeTranslation = {
-  title: string
-  description: string
-  charactersTitle: string
+  meta: {
+    title: string
+    description: string
+  }
+  headings: {
+    characters: string
+  }
+  phrases: {
+    nowChip: string
+  }
 }
 
 export default { pl } as Translation<HomeTranslation>

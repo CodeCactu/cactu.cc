@@ -1,0 +1,110 @@
+meta:
+  title: "CactuJam #{{number}} · Cactu"
+  description: "CactuJam #{{number}}: zagraj w gry z edycji, oceń je i zostaw autorom komentarz"
+headings:
+  terms: Zasady edycji
+  guide: instrukcja
+  games: gry
+labels:
+  theme: Temat
+  extraThemes: Tematy dodatkowe
+  duration: Czas trwania
+  hours: "{{count}} h"
+  assets: Assety
+  progress: Twój głos
+  missingRatings:
+    one: "{{count}} oceny"
+    few: "{{count}} ocen"
+    many: "{{count}} ocen"
+    other: "{{count}} oceny"
+  missingCategories:
+    one: "{{count}} kategorii"
+    few: "{{count}} kategoriach"
+    many: "{{count}} kategoriach"
+    other: "{{count}} kategorii"
+  gameCount:
+    one: "{{count}} gra"
+    few: "{{count}} gry"
+    many: "{{count}} gier"
+    other: "{{count}} gry"
+  rated: gier ocenionych
+  lowerRated: ← niżej oceniane
+  higherRated: wyżej oceniane →
+  tier: "{{category}}, ocena {{rating}}"
+  yourRatings: Twoje oceny
+  comment: Komentarz dla autora
+  commentPlaceholder: Co Ci się podobało, co poprawić?
+actions:
+  openGame: "{{name}}: opis i oceny"
+  login: Zaloguj się przez Discord
+  closeCard: Zamknij opis
+phrases:
+  votingLeft: Głosowanie trwa jeszcze
+  deadline: Głosowanie do {{date}}
+  votingEnded: Głosowanie zakończone
+  votingEndedNote: Głosowanie zakończone. Gry i ich opisy wciąż możesz przeglądać.
+  extraThemesNote: przynajmniej jeden do wyboru
+  steps:
+    open: Kliknij grę, aby zobaczyć jej opis
+    drag: Przeciągaj gry z listy na wiersze kategorii; w wierszu im dalej w prawo, tym wyżej
+    remove: Przeciągnij grę z tabeli z powrotem na listę, aby cofnąć głos
+    complete: Rozdaj wszystkie gry we wszystkich kategoriach, aby głos był ważny
+  voteValid: Twój głos jest ważny. Możesz go zmieniać do końca głosowania.
+  voteMissing: Do ważnego głosu brakuje {{ratings}} w {{categories}}.
+  autosave: Każda zmiana zapisuje się sama
+  saved: Zapisano o {{time}}
+  saveFailed: Nie udało się zapisać zmiany. Spróbuj ponownie
+  loadFailed: Nie udało się wczytać Twojego głosu. Odśwież stronę, aby spróbować ponownie.
+  loginNote: Aby oceniać, musisz być zalogowany.
+  loginNoteMore: Gry i ich opisy możesz przeglądać bez konta.
+  cardLogin: Zaloguj się, aby ocenić tę grę i zostawić komentarz.
+  noDescription: Autor nie dodał opisu.
+  ratedIn: Oceniona w {{count}} z {{total}} kategorii
+  dropToRemove: Upuść, aby cofnąć głos
+  emptyTier: Przeciągnij tutaj grę z listy
+  sameCategory: Tylko w tej samej kategorii
+  alreadyRated: Ta gra już jest w tej kategorii
+categories:
+  theme:
+    name: Temat
+    description: Zgodność z tematem, w tym tematami dodatkowymi
+    tiers:
+      t2: Temat został zaimplementowany w mechanikach dzieła, mechaniki są spójne z tematem a ich podmiana zupełnie by zmieniła produkt.
+      t1: Temat występuje przykładowo w tle, okala produkcję, gra jakoś nawiązuje do tematu.
+      t0: Temat nie jest dostrzegalny, lub jest niezwykle szczątkowy.
+  readability:
+    name: Czytelność
+    description: Czytelność i jasność zasad. Czy wiadomo co robić (jeśli błądzisz, czy wiesz o tym, że czegoś szukasz)
+    tiers:
+      t2: Nikt nic nie musi dopowiadać. Jeśli tak się dzieje, to tylko w sytuacji gdy z gry nie wynika, że powinno się do czegoś dojść samemu.
+      t1: Autor musi wyjaśnić drobne kwestie, ale poza prostymi dopowiedzeniami produkt względnie się tłumaczy.
+      t0: Niczego nie zrozumiałeś. Produkt niczego nie tłumaczy i bez pomocy autora nic nie zrobisz.
+  impressions:
+    name: Ogólne wrażenie
+    tiers:
+      t4: Chcesz więcej, nawet jeśli było coś nie tak, to nie ma to zestawienia z plusami. Bardzo przyjemna gra.
+      t3: Sympatyczna produkcja, wywołała przyjemne odczucia lub zachęciła do ponownej gry. Być może zagrałbyś w kontynuację lub wersję 2.0.
+      t2: "Nic dodać, nic ująć: wartość domyślna, zaznacz, jeśli nic szczególnie nie wpłynęło na Twoje wrażenia."
+      t1: Powiewa delikatną nudą, fajne, ale nie rób więcej.
+      t0: Monotonia, nuda, brak zaciekawienia odbiorcy, niechęć do przejścia całości lub przejście z trudem.
+  rules:
+    name: Zgodność z zasadami
+    tiers:
+      t2: "Produkcja zdaje się być w zgodzie z ustalonymi zasadami: wartość domyślna."
+      t1: Praca budzi wątpliwości pod kątem ustalonych zasad.
+      t0: Praca ewidentnie naruszyła zasady konkursu. Nadanie tej oceny to istotny zarzut, konieczny do zweryfikowania.
+  realisation:
+    name: Ogólna realizacja
+    description: Spójność produktu, dobrze dobrane wizualia
+    tiers:
+      t4: Wszystko świetnie ze sobą współgra, razem tworząc jedność.
+      t3: Dobrze dobrane elementy.
+      t2: "Nic dodać, nic ująć: wartość domyślna, zaznacz, jeśli nic szczególnie nie wpłynęło na Twoje wrażenia."
+      t1: Niektóre elementy do siebie nie pasują, całość nie współgra najlepiej.
+      t0: "Bez składu i ładu: mało co do siebie pasuje."
+  bonus:
+    name: Wyróżnienie
+    description: Okazja na docenienie lub wyróżnienie czyjejś pracy, możliwość przyznania osobistego bonusu
+    tiers:
+      t1: "Wyraz uznania dla danej produkcji. Można docenić grę lub autora za wykonaną pracę (zaleca się przydzielanie bonusów z oszczędnością: standardowo 1, góra 2 wyróżnienia)."
+      t0: Brak bonusu, wartość domyślna.

@@ -1,0 +1,25 @@
+@layer features {
+  .dot {
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var( --color-live );
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix( in oklab, var( --color-live ) 56%, transparent );
+    }
+
+    70%, 100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot {
+      animation: none;
+    }
+  }
+}

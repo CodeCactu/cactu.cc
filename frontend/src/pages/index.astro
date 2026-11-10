@@ -1,9 +1,9 @@
 ---
 import { createTranslator } from "@fet/translation"
 import AppLayout from "@/layouts/AppLayout/index.astro"
-import { createHeroStyle } from "./_home/heroStyle"
-import translation from "./_home/_translation"
-import Hero from "./_home/Hero.svelte"
+import { createHeroStyle } from "./_page/heroStyle"
+import translation from "./_page/_translation"
+import Hero from "./_page/Hero.svelte"
 
 const t = createTranslator( translation )
 
@@ -12,10 +12,10 @@ Astro.cache.set({
   swr: 60 * 60,
 })
 ---
-<AppLayout description={t( `description` )} drawsCharacter>
+<AppLayout description={t( `meta.description` )} drawsCharacter>
   <style slot="head" id="hero" is:inline set:html={createHeroStyle()}></style>
 
-  <h1 class="visuallyHidden">{t( `title` )}</h1>
+  <h1 class="visuallyHidden">{t( `meta.title` )}</h1>
 
   <Hero client:only="svelte" />
 </AppLayout>

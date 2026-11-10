@@ -1,0 +1,64 @@
+/*
+  What was known from the jam's start, in one quiet row above the tables: a label over each value, no surface around them.
+  The assets' rule is the long one, so it takes the rest of the row
+*/
+.terms {
+  padding: 72px 36px 0 var( --content-inset );
+}
+
+.list {
+  display: grid;
+  grid-template-columns: auto auto auto minmax( 0, 1fr );
+  align-items: start;
+  gap: 20px 48px;
+}
+
+.label {
+  margin-bottom: 8px;
+  color: var( --color-text-faint );
+  font: var( --font-label );
+  letter-spacing: var( --letter-spacing-label );
+  text-transform: uppercase;
+}
+
+.value {
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.value b {
+  color: var( --color-text );
+}
+
+.value time {
+  white-space: nowrap;
+}
+
+.note {
+  color: var( --color-text-faint );
+}
+
+.assets .value {
+  max-width: 64ch;
+}
+
+@media (max-width: 1240px) and (min-width: 821px) {
+  .list {
+    grid-template-columns: repeat( 3, auto );
+  }
+
+  .assets {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 820px) {
+  .terms {
+    padding: 28px 16px 0;
+  }
+
+  .list {
+    grid-template-columns: minmax( 0, 1fr );
+  }
+}

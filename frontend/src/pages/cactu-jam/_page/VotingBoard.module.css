@@ -1,0 +1,70 @@
+/* Three columns: the instruction (a game's card opens over it), the source list of games and the categories' tables */
+.voting {
+  display: grid;
+  grid-template-columns: 290px 216px minmax( 0, 1fr );
+  align-items: start;
+  gap: var( --column-gap );
+  padding: 56px 36px 120px var( --content-inset );
+}
+
+.categories {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  min-width: 0;
+}
+
+.voting.isDragging,
+.voting.isDragging * {
+  cursor: grabbing !important;
+}
+
+/* The game following the pointer (made by lib/dragDrop): lifted and a little tilted; it straightens when it lands */
+.ghost {
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  box-shadow: 0 14px 28px #000a, 0 0 0 2px var( --color-edge );
+  scale: 1.08;
+  rotate: -4deg;
+}
+
+.ghost.isLanding {
+  rotate: 0deg;
+  transition: rotate 0.2s;
+}
+
+/* The game the ghost lands on waits hidden until it is there */
+.isLanded {
+  visibility: hidden;
+}
+
+/* Under the dragged game, where it can't go: why */
+.hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1001;
+  margin: 40px 0 0 -40px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var( --color-negative );
+  color: white;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 1240px) and (min-width: 821px) {
+  .voting {
+    grid-template-columns: 216px minmax( 0, 1fr );
+  }
+}
+
+@media (max-width: 820px) {
+  .voting {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+    padding: 28px 16px 200px;
+  }
+}

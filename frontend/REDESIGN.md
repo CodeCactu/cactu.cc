@@ -60,8 +60,8 @@ Code used by one page only stays with that page (`ARCHITECTURE.md`, "Where code 
 
 | Page | Its own code | From the prototype |
 | --- | --- | --- |
-| `pages/index.astro`, code in `pages/_home/` | The hero shape around the logo, the rail and the cast panel; the cast panel with the roster; selecting a character | `main.js` (`createHeroShape`, `clearances`, `buildCastPanel`, `fillRoster`, `selectCharacter`) |
-| `pages/cactu-jam/index.astro`, code beside it | The band header (band shape, title pocket, the optional panel), the edition's terms, the voting board (source list, tier tables, game card, progress, saved state, comments) on `backends/cactu` and `auth`, the board's drag rules on `lib/dragDrop` | `jam.js`, `jam.css`, `jam.html` |
+| `pages/index.astro`, code in `pages/_page/` | The hero shape around the logo, the rail and the cast panel; the cast panel with the roster; selecting a character | `main.js` (`createHeroShape`, `clearances`, `buildCastPanel`, `fillRoster`, `selectCharacter`) |
+| `pages/cactu-jam/index.astro`, code in `pages/cactu-jam/_page/` | The band header (band shape, title pocket, the optional panel), the edition's terms, the voting board (source list, tier tables, game card, progress, saved state, comments) on `backends/cactu` and `auth`, the board's drag rules on `lib/dragDrop` | `jam.js`, `jam.css`, `jam.html` |
 
 If a piece of a page is later needed elsewhere (say the game card on a results page), it moves to a feature then.
 
@@ -85,25 +85,37 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    Done for the home page: `features/cellShapes` (tracing, rounded paths, `createCellsPath`; Cactu's own, so a feature; the
    sliver removal is left out until a shape needs it), `lib/color`, `seeded` and `shuffle` in `lib/core/functions/random.ts`. `dragDrop` comes with step 7.
 4. [x] **Characters and worlds.** `characters/` (data typed, sprites imported), `pixelWorld/` (engine split into layer modules, one
-   public `createPixelWorld`; no `PixelWorld.svelte`: the hero mounts it on its own canvas).
+   public `createPixelWorld`; no `PixelWorld.svelte`: the hero mounts it on its own canvas). Revised with the jam page (a second
+   world): `WorldCanvas.svelte` (a scene prop; fades between worlds, drops stale builds) and `keepWithin` live in `pixelWorld/`,
+   `observeSize` (rebuild on resize) in `lib/dom/`; each page keeps only its shape and its scene's layout.
 5. [x] **Frame.** `zones/`, `brand/`, the frame beside `AppLayout`, `auth` account, `AppLayout`; navigation keeps `?character=`; the void trail.
    Decide whether to keep `ClientRouter` view transitions (the rail and trail canvas could persist across pages).
-6. [x] **Home.** `pages/_home/`: the hero, the roster; the now chip from `features/cactuJam`; replaces `CactuBanner` and the old
+6. [x] **Home.** `pages/_page/`: the hero, the roster; the now chip from `features/cactuJam`; replaces `CactuBanner` and the old
    layout on `/`.
    Done (steps 2, 4–6): `theme/` (tokens, base, `applyTint`; fonts through Astro's font API in `astro.config.mjs`), `icons/`,
    `brand/`, `characters/` (a folder per character, named after it, with everything about it, joined in one `CHARACTERS`
    map; no descriptions; shared props, stand-in drawing, `createWorldScene`, `getTint`, the `shownCharacter` rune),
    `pixelWorld/` (`createPixelWorld` with its layers as modules; terrains, grounds and sparks are objects in their own
    files, picked by the scenes), the frame beside `layouts/AppLayout/` (`Rail`, `MainNav`, `BrandHead`, `VoidTrail`,
-   `measureFrameClearance`), `auth`'s `RailAccount`, `layouts/AppLayout/`, and the home page (`pages/_home/`: `Hero`,
+   `measureFrameClearance`), `auth`'s `RailAccount`, `layouts/AppLayout/`, and the home page (`pages/_page/`: `Hero`,
    `heroShape.ts`, `CharacterList`). Decisions: `ClientRouter` dropped; the cascade layers are declared in an inline `<style>`
    first in `<head>` (the bundle may put a component's layer first otherwise); the hero is `client:only` (the characters are
    shuffled per visit); `zones/` was not made, the hero's shape lives with the page until a second zone appears. Not yet:
    the now chip and CactuJam as a live page (they come with step 7 and the edition's data), the account's level and XP (no
    data in the backend), the footer.
-7. **CactuJam.** The page's own code beside `pages/cactu-jam/index.astro`: header, terms, board on the real API (games, categories, votes, comments, session); the drag
+7. [x] **CactuJam.** The page's own code beside `pages/cactu-jam/index.astro`: header, terms, board on the real API (games, categories, votes, comments, session); the drag
    rules from the prototype (copy from the list, move within a category only, drop on the list to remove); the anchored
    card; narrow screens (list as a bottom strip, card as a sheet). Replaces `tierLadder/` and `GamesTable.svelte`.
+   Done: `features/cactuJam/` (`edition.ts` with the prototype's stand-in values, `getJamPhase`), the navigation's live light
+   and path, the home page's now chip, `lib/dragDrop/` (`createDragDrop`: press threshold, ghost, pointer capture, edge
+   autoscroll, Escape, click suppression, landing; `findSlotIndex`; the rules stay with the page as callbacks; the reordering
+   is Svelte's `animate:flip`), `features/backends/cactu/index.ts`, and the page in `pages/cactu-jam/_page/` (every page's code is in its `_page/`
+   folder: Astro 7 warns about `.svelte` files directly in `pages/`): `JamHeader` + `bandShape.ts` (the band cut around
+   the logo and the title's pocket), `JamTitle`, `EditionTerms`, `VotingBoard` (votes, saving, drag rules), `Guide`,
+   `SourceList`, `CategoryTable`, `GameCard` (manual popover anchored to the guide), `GameThumb`, `votes.ts` (pure rules,
+   tested). Votes are saved on every change (in order), comments 0.8 s after typing stops. After the voting deadline the
+   board is read-only. Not done: the "Panel" header (dropped for now), stand-in thumbnails (a game without one shows its
+   first letter), the footer.
 8. **Cleanup.** Remove the legacy code below; update `ARCHITECTURE.md` and the Serena memories.
 
 ## Data the backend does not serve yet

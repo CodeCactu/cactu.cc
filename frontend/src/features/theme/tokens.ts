@@ -38,6 +38,16 @@ const TOKENS = {
   "color-line": `#ffffff10`,
   "color-night": `#2a2747`,
 
+  // What went well (a valid vote, a rated game, the main button) and what can't be done (a refused drop)
+  "color-positive": `#8fd14a`,
+  "color-positive-deep": `#5da234`,
+  "color-on-positive": `#14200a`,
+  "color-negative": `#ca5b35`,
+
+  // A quiet surface lying on the void, tinted by the character's light, and the edge of something lifted over the page
+  "color-card": `color-mix( in oklab, var( --color-void ) 84%, var( --glow ) )`,
+  "color-edge": `color-mix( in oklab, var( --glow ) 45%, var( --color-void ) )`,
+
   // The page's background: the void with the character's faint glows, fixed to the window, so anything lying over the page
   // can wear it and blend in
   "background-page": [
@@ -47,6 +57,7 @@ const TOKENS = {
   ].join( `, ` ),
 
   // Corners, like the cactu letters: wide outside and tight inside. Smooth things use the wide one
+  "radius-big": `24px`,
   "radius-round": `16px`,
   "radius-row": `12px`,
   "radius-tight": `7px`,

@@ -1,0 +1,6 @@
+labels:
+  daysLeft:
+    one: "{{count}} dzień"
+    few: "{{count}} dni"
+    many: "{{count}} dni"
+    other: "{{count}} dnia"

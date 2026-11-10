@@ -12,15 +12,6 @@
   margin-left: calc( var( --rail-width ) * -1 );
 }
 
-/* The world's canvas, placed and sized by createPixelWorld; it fades out while another world is built */
-.world {
-  transition: opacity 0.35s;
-}
-
-.world.isSwitching {
-  opacity: 0;
-}
-
 /*
   The character list: a plain column against the scene's straight right side, six blocks wide, a slightly lifted piece of night
   lying in the hero's hole, so the void bites into its bottom with the scene's and the hero ends in one ragged edge
@@ -45,6 +36,39 @@
   letter-spacing: var( --letter-spacing-cactu );
 }
 
+/* What is happening now: a smooth dark key next to the character list, with a dot that pulses like a live light */
+.nowChip {
+  position: absolute;
+  top: 52px;
+  right: calc( var( --panel-width ) + 40px );
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 23px;
+  background: color-mix( in oklab, var( --color-void ) 70%, var( --glow ) );
+  box-shadow: inset 0 0 0 3px var( --color-edge ), 0 5px 0 #00000060;
+  color: var( --color-text );
+  font-weight: 700;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.nowChip:hover {
+  translate: 0 -2px;
+}
+
+.nowArrow {
+  color: var( --color-live );
+  transition: translate 0.2s;
+}
+
+.nowChip:hover .nowArrow {
+  translate: 4px 0;
+}
+
 /*
   On narrow screens the character list is a band as wide as the screen along the hero's bottom, in the same rows scrolling sideways; the
   void's bites at the bottom cut into it like into the column
@@ -58,7 +82,8 @@
     padding: 12px 0 0;
   }
 
-  .charactersTitle {
+  .charactersTitle,
+  .nowChip {
     display: none;
   }
 }

@@ -1,2 +1,2 @@
-locked:
-  name: Postać {{number}}
+labels:
+  lockedName: Postać {{number}}

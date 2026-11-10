@@ -1,0 +1,11 @@
+@layer features {
+  /* Placed and sized by createPixelWorld; hidden until its world is built, and while another one replaces it */
+  .world {
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+
+  .world.isShown {
+    opacity: 1;
+  }
+}

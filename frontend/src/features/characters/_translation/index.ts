@@ -3,8 +3,8 @@ import pl from "./characters.pl.yml"
 import type { Translation } from "@fet/translation"
 
 export type CharactersTranslation = {
-  locked: {
-    name: string
+  labels: {
+    lockedName: string
   }
 }
 

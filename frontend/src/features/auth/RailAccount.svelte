@@ -38,19 +38,19 @@
   <button class={[ classes.userPanel, placement ]} type="button" onclick={() => auth.logout()} data-frame="account">
     {@render avatar()}
     <b class={classes.name}>{user.name}</b>
-    <span class={classes.label}>{t( `account.logout` )}</span>
+    <span class={classes.label}>{t( `actions.logout` )}</span>
   </button>
 {:else if auth.session === null}
   <a class={[ classes.userPanel, placement ]} href={auth.getDiscordIntegrationLink()} data-frame="account">
     {@render avatar()}
-    <b class={classes.name}>{t( `account.guest` )}</b>
-    <span class={classes.label}>{t( `account.login` )}</span>
+    <b class={classes.name}>{t( `labels.guest` )}</b>
+    <span class={classes.label}>{t( `actions.login` )}</span>
   </a>
 {:else}
   <span class={[ classes.userPanel, placement ]} aria-busy="true" data-frame="account">
     {@render avatar()}
-    <b class={[ classes.name, classes.placeholder ]} aria-hidden="true">{t( `account.guest` )}</b>
-    <span class={[ classes.label, classes.placeholder ]} aria-hidden="true">{t( `account.login` )}</span>
-    <span class="visuallyHidden">{t( `account.loading` )}</span>
+    <b class={[ classes.name, classes.placeholder ]} aria-hidden="true">{t( `labels.guest` )}</b>
+    <span class={[ classes.label, classes.placeholder ]} aria-hidden="true">{t( `actions.login` )}</span>
+    <span class="visuallyHidden">{t( `phrases.loading` )}</span>
   </span>
 {/if}
