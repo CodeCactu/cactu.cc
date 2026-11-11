@@ -3,7 +3,7 @@
   import translation from "./_translation"
   import classes from "./SourceList.module.css"
   import GameThumb from "./GameThumb.svelte"
-  import type { CactuJamGame } from "@fet/backends/cactu"
+  import type { CactuJamGame, GameId } from "@fet/backends/cactu"
 
   /**
    * The source list: every game once, with a pill for every category it is rated in. A game dragged from here is copied onto
@@ -15,11 +15,11 @@
     categoryIds: string[]
     /** For every game, the categories it is rated in */
     ratedIn: Record<string, string[]>
-    openGameId: null | string
+    openGameId: null | GameId
     canVote: boolean
     isDraggingPlaced: boolean
     isRemoving: boolean
-    onOpen: (gameId:string) => void
+    onOpen: (gameId:GameId) => void
   } = $props()
 
   const t = createTranslator( translation )

@@ -9,8 +9,8 @@ export const CHARACTER_PARAM = `character`
 export const SHOWN_CHARACTER_KEY = `cactu.shownCharacter`
 
 const isBrowser = typeof window !== `undefined`
-const chosenOnLoad = isBrowser ? parseCharacterId( new URLSearchParams( location.search ).get( CHARACTER_PARAM ) ) : null
-const drawnOnLoad = isBrowser ? parseCharacterId( document.documentElement.dataset.tint ?? null ) : null
+const chosenOnLoad = !isBrowser ? null : parseCharacterId( new URLSearchParams( location.search ).get( CHARACTER_PARAM ) )
+const drawnOnLoad = !isBrowser ? null : parseCharacterId( document.documentElement.dataset.tint ?? null )
 
 let chosenId = $state<CharacterId | null>( chosenOnLoad )
 

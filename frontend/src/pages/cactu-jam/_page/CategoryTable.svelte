@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import type { CactuJamGame } from "@fet/backends/cactu"
+  import type { CactuJamGame, GameId } from "@fet/backends/cactu"
 
   /** A place in a row as shown: a game, or the slot where a dragged game would land */
   export type TierEntry = { kind: `game`, game: CactuJamGame } | { kind: `slot` }
@@ -24,11 +24,11 @@
     entries: Record<number, TierEntry[]>
     gameCount: number
     ratedCount: number
-    openGameId: null | string
+    openGameId: null | GameId
     canVote: boolean
     over: null | number
     blocked: null | number
-    onOpen: (gameId:string) => void
+    onOpen: (gameId:GameId) => void
   } = $props()
 
   const FLIP = { duration:200, easing:cubicOut }

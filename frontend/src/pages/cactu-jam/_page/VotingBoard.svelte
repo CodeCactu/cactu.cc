@@ -3,7 +3,7 @@
   import { createDragDrop, findSlotIndex, measureLayoutBox, type Landing, type Point } from "@lib/dragDrop"
   import { createTranslator } from "@fet/translation"
   import { getJamPhase } from "@fet/cactuJam"
-  import { loadCactuJamUserComments, loadCactuJamUserVotes, saveCactuJamUserComment, saveCactuJamUserVotes, type CactuJamGame, type CactuJamUserComments, type CactuJamVotingOpenUntil } from "@fet/backends/cactu"
+  import { loadCactuJamUserComments, loadCactuJamUserVotes, saveCactuJamUserComment, saveCactuJamUserVotes, type CactuJamGame, type CactuJamUserComments, type CactuJamVotingOpenUntil, type GameId } from "@fet/backends/cactu"
   import { auth } from "@fet/auth"
   import { findRating, getTierKey, measureProgress, placeGame, type Votes } from "./votes"
   import translation from "./_translation"
@@ -21,27 +21,33 @@
   type UserVote = { votes: Votes, comments: CactuJamUserComments }
 
   /** A game picked up: from the source list (`from` null) or from a category's row */
-  type DragItem = { gameId: string, from: null | TierPlace }
+  type DragItem = { gameId: GameId, from: null | TierPlace }
 
   /**
    * The drag as the board shows it: the slot where the game would land (before the game `beforeId`, or at the row's end), and
    * what lies under it: a row that takes it, the list taking it back, or a row that refuses it
    */
   type Drag = DragItem & {
-    slot: null | (TierPlace & { beforeId: null | string })
+    slot: null | (TierPlace & { beforeId: null | GameId })
     over: null | `tier` | `source`
     blocked: null | TierPlace
   }
 
   /**
-   * The voting: the instruction, the source list of games and the categories' tables, with a game's card over the
+   * The voting in the jam `jamNumber`: the instruction, the source list of games and the categories' tables, with a game's card over the
    * instruction. A logged in user votes by dragging games between them, or with the card's buttons; every change is saved at
    * once. The drag rules: a game from the list is copied into a row, a game inside a category moves between its rows (never
    * into another category), and a game dragged from a row back over the list leaves the category. `isVoting` is the server's
    * view when the page was rendered (it may be cached); the board checks the clock against `votingOpenUntil` again and
    * closes at its deadline, if it has one
    */
-  let { games, categories, votingOpenUntil, isVoting }:{ games: CactuJamGame[], categories: JamCategory[], votingOpenUntil: CactuJamVotingOpenUntil, isVoting: boolean } = $props()
+  let { jamNumber, games, categories, votingOpenUntil, isVoting }:{
+    jamNumber: number
+    games: CactuJamGame[]
+    categories: JamCategory[]
+    votingOpenUntil: CactuJamVotingOpenUntil
+    isVoting: boolean
+  } = $props()
 
   /** How long the comment waits for more typing before it is saved, in ms */
   const COMMENT_SAVE_DELAY = 800
@@ -66,14 +72,14 @@
 
   let userVote = $state<undefined | null | Promise<unknown> | UserVote>()
   let now = $state<null | number>( null )
-  let openGameId = $state<null | string>( null )
+  let openGameId = $state<null | GameId>( null )
   let drag = $state<null | Drag>( null )
   let hint = $state<null | { text: string, at: Point }>( null )
   let saveStatus = $state<SaveStatus>( null )
   let board = $state<HTMLElement>()
 
   let saving = Promise.resolve()
-  const pendingComments = new Map<string, { timeout: number, comment: string }>()
+  const pendingComments = new Map<GameId, { timeout: number, comment: string }>()
 
   const loaded = $derived( isLoaded( userVote ) ? userVote : null )
   const votes = $derived( loaded?.votes ?? NO_VOTES )
@@ -92,7 +98,7 @@
       return
     }
 
-    userVote = Promise.all([ loadCactuJamUserVotes(), loadCactuJamUserComments() ]).then( ([ votes, comments ]) => {
+    userVote = Promise.all([ loadCactuJamUserVotes( jamNumber ), loadCactuJamUserComments( jamNumber ) ]).then( ([ votes, comments ]) => {
       if (isCurrent) userVote = { votes, comments }
     }, () => {
       if (isCurrent) userVote = null
@@ -153,14 +159,15 @@
   function pickGame( target:Element ) {
     const element = target.closest<HTMLElement>( `[data-game]` )
     const picture = element?.querySelector<HTMLElement>( `[data-picture]` )
-    if (!canVote || !element?.dataset.game || !picture) return null
+    const gameId = readGameId( element )
+    if (!canVote || !gameId || !picture) return null
 
-    return { item:{ gameId:element.dataset.game, from:readTierPlace( element.closest( `[data-tier]` ) ) }, picture }
+    return { item:{ gameId, from:readTierPlace( picture.closest( `[data-tier]` ) ) }, picture }
   }
 
   /** From the list a new slot opens where the game would land; from a row, its own place becomes the slot */
   function startDrag( item:DragItem ) {
-    const placed = item.from ? listPlaced( item.from.categoryId, item.from.rating ).map( game => game.id ) : []
+    const placed = !item.from ? [] : listPlaced( item.from.categoryId, item.from.rating ).map( game => game.id )
     const beforeId = placed[ placed.indexOf( item.gameId ) + 1 ] ?? null
 
     drag = { ...item, slot:item.from && { ...item.from, beforeId }, over:null, blocked:null }
@@ -195,7 +202,7 @@
     const tiles = [ ...tier!.querySelectorAll<HTMLElement>( `[data-game]` ) ]
     const index = findSlotIndex( tiles.map( measureLayoutBox ), pointer )
 
-    updateDrag({ over:`tier`, blocked:null, slot:{ ...place, beforeId:tiles[ index ]?.dataset.game ?? null } })
+    updateDrag({ over:`tier`, blocked:null, slot:{ ...place, beforeId:readGameId( tiles[ index ] ) } })
     hint = null
   }
 
@@ -230,7 +237,7 @@
   }
 
   /** Where the ghost goes: onto the game in its row, or, back in the list, into its thumbnail, fading */
-  function findLanding( gameId:string, place:null | TierPlace ): Landing {
+  function findLanding( gameId:GameId, place:null | TierPlace ): Landing {
     const game = CSS.escape( gameId )
     const tier = place ? `[data-tier][data-category="${CSS.escape( place.categoryId )}"][data-rating="${place.rating}"]` : `[data-source]`
     const element = board?.querySelector<HTMLElement>( `${tier} [data-game="${game}"] [data-picture]` )
@@ -246,7 +253,7 @@
 
     const snapshot = $state.snapshot( loaded.votes )
 
-    saving = saving.then( () => saveCactuJamUserVotes( snapshot ) ).then( markSaved, markFailed )
+    saving = saving.then( () => saveCactuJamUserVotes( jamNumber, snapshot ) ).then( markSaved, markFailed )
   }
 
   /** A click on the card's rating: the game gets it, or, pressed again, loses its vote in the category */
@@ -268,13 +275,13 @@
     pendingComments.set( gameId, { comment, timeout:window.setTimeout( () => saveComment( gameId ), COMMENT_SAVE_DELAY ) } )
   }
 
-  function saveComment( gameId:string, isPageClosing = false ) {
+  function saveComment( gameId:GameId, isPageClosing = false ) {
     const pending = pendingComments.get( gameId )
     if (!pending) return
 
     clearTimeout( pending.timeout )
     pendingComments.delete( gameId )
-    saveCactuJamUserComment( gameId, pending.comment, { keepalive:isPageClosing } ).then( markSaved, markFailed )
+    saveCactuJamUserComment( jamNumber, gameId, pending.comment, { keepalive:isPageClosing } ).then( markSaved, markFailed )
   }
 
   /** Leaving the page, the comments still waiting for the typing to pause are sent at once */
@@ -283,7 +290,7 @@
   }
 
   /** A click on a game opens its card; on the open game, closes it */
-  function toggleCard( gameId:string ) {
+  function toggleCard( gameId:GameId ) {
     openGameId = openGameId === gameId ? null : gameId
   }
 
@@ -326,6 +333,11 @@
   // A type predicate can't be inferred here (`instanceof Promise` doesn't narrow `Promise<unknown>` out of the union)
   function isLoaded( vote:typeof userVote ): vote is UserVote {
     return vote !== undefined && vote !== null && !(vote instanceof Promise)
+  }
+
+  /** The id of the game a tile or row shows (its `data-game`), or null for anything else */
+  function readGameId( element:null | undefined | HTMLElement ) {
+    return (element?.dataset.game ?? null) as null | GameId
   }
 
   function readTierPlace( element:null | Element ) {

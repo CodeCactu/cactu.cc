@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte"
   import { createTranslator } from "@fet/translation"
+  import { clientConfig } from "@/config.client"
   import defaultAvatar from "./default-avatar.svg?url"
   import { auth } from "./authRune.svelte"
   import translation from "./_translation"
@@ -12,7 +13,7 @@
   const t = createTranslator( translation )
 
   const user = $derived( auth.session?.user )
-  const avatarUrl = $derived( user ? `https://cdn.discordapp.com/avatars/${user.discordId}/${user.avatarHash}.png?size=128` : defaultAvatar )
+  const avatarUrl = $derived( user?.avatarUri ? clientConfig.BACKEND_ORIGIN + user.avatarUri : defaultAvatar )
 
   // Coming back from Discord's login the URL holds its code: it becomes a session, and leaves the URL
   onMount( () => {

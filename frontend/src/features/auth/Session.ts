@@ -2,9 +2,9 @@ import { getCookie } from "@lib/core/functions"
 import { clientConfig } from "@/config.client"
 
 type RawUser = {
+  id: number
   name: string
-  discordId: string
-  avatarHash: string
+  avatarUri: null | string
 }
 
 export type SessionData = { expiresAt: number, user: RawUser }

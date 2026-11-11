@@ -53,6 +53,13 @@ export type CactuJamPageTranslation = {
     login: string
     closeCard: string
   }
+  gameLinks: {
+    download: string
+    downloadWindows: string
+    downloadLinux: string
+    downloadMac: string
+    play: string
+  }
   phrases: {
     votingLeft: string
     deadline: string

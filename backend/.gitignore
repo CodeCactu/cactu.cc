@@ -1,7 +1,13 @@
 node_modules/
-
-*.sqlite
 .env
-db.sqlite
-uploads/games/*/*
-!uploads/games/*/about.json
+
+# The database (also a pulled copy at the root) and its backups
+data/
+*.sqlite
+
+# Uploaded and synced files: thumbnails, avatars
+uploads/
+
+# Private tools (deployment, the server's address) and the current jam's thumbnail sources
+tools/_*
+tools/thumbnails/

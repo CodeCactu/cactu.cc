@@ -1,5 +1,5 @@
 export { loadCactuJamCategories, type CactuJamCategory } from "./cactuJamCategory"
-export { loadCactuJamUserComments, saveCactuJamUserComment, queryCactuJamComments, type CactuJamUserComments, type GameId } from "./cactuJamComments"
-export { loadCactuJamEdition, type CactuJamEdition, type CactuJamVotingOpenUntil } from "./cactuJamEdition"
-export { loadCactuJamGames, queryCactuJamGames, type CactuJamGame, type CactuJamGameAuthor } from "./cactuJamGame"
+export { loadCactuJamUserComments, saveCactuJamUserComment, queryCactuJamComments, type CactuJamUserComments } from "./cactuJamComments"
+export { loadCactuJamEdition, type CactuJamEdition, type CactuJamNumber, type CactuJamVotingOpenUntil } from "./cactuJamEdition"
+export { loadCactuJamGames, queryCactuJamGames, type CactuJamGame, type CactuJamGameAuthor, type CactuJamGameLink, type GameId } from "./cactuJamGame"
 export { loadCactuJamUserVotes, saveCactuJamUserVotes, queryCactuJamVotes, type CactuJamUserVotes, type VotesInCategory } from "./cactuJamVotes"

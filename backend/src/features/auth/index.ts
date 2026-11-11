@@ -53,12 +53,13 @@ export function withAuth( handler:(req:Bun.BunRequest, user:User) => Response | 
 
 /**
  * Lets through only admins, passing the handler who acts: another backend or a script with the admin secret
- * (`Authorization: Bearer <CACTU_ADMIN_SECRET>`), or a logged-in user listed in `CACTU_ADMIN_IDS`. A wrong secret is refused
+ * (`Authorization: Bearer <CACTU_ADMIN_SECRET>`), or a logged-in user whose Discord account is listed in `CACTU_ADMIN_IDS`. A wrong secret is refused
  * outright, without falling back to the session
  */
 export function withAdmin( handler:(req:Bun.BunRequest, adminName:string) => Response | Promise<Response> ) {
   const handleUser = withAuth( (req, user) => {
-    if (!config.CACTU_ADMIN_IDS?.includes( user.id )) return getApiError( `FORBIDDEN`, 403 )
+    const discordId = user.integrations.discord?.id
+    if (!discordId || !config.CACTU_ADMIN_IDS?.includes( discordId )) return getApiError( `FORBIDDEN`, 403 )
     return handler( req, user.name )
   } )
 

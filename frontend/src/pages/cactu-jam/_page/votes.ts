@@ -1,4 +1,4 @@
-import type { CactuJamUserVotes } from "@fet/backends/cactu"
+import type { CactuJamUserVotes, GameId } from "@fet/backends/cactu"
 
 /*
   The rules of the vote, the same as on the old site: every game once in the source list and at most once in every category;
@@ -14,7 +14,7 @@ export function getTierKey( rating:number ) {
 }
 
 /** The game's rating in the category, or null when it is not rated there */
-export function findRating( votes:Votes, categoryId:string, gameId:string ) {
+export function findRating( votes:Votes, categoryId:string, gameId:GameId ) {
   const entry = Object.entries( votes[ categoryId ] ?? {} ).find( ([ , gameIds ]) => gameIds.includes( gameId ) )
   return entry ? Number( entry[ 0 ].slice( 1 ) ) : null
 }
@@ -23,7 +23,7 @@ export function findRating( votes:Votes, categoryId:string, gameId:string ) {
  * The votes with the game put into the category's tier before the game `beforeId` (at the tier's end with null), or, with
  * `rating` null, taken out of the category. Wherever it was in the category before, it is not anymore
  */
-export function placeGame( votes:Votes, gameId:string, categoryId:string, rating:null | number, beforeId:null | string = null ): Votes {
+export function placeGame( votes:Votes, gameId:GameId, categoryId:string, rating:null | number, beforeId:null | GameId = null ): Votes {
   const category = Object.fromEntries( Object.entries( votes[ categoryId ] ?? {} ).map( ([ tier, gameIds ]) => [ tier, gameIds.filter( id => id !== gameId ) ] ) )
   if (rating === null) return { ...votes, [ categoryId ]:category }
 
@@ -40,7 +40,7 @@ export function placeGame( votes:Votes, gameId:string, categoryId:string, rating
  * How far the vote is, counting only the games of the list: in every category, for every game (the categories it is rated in),
  * and in all
  */
-export function measureProgress( votes:Votes, categoryIds:string[], gameIds:string[] ) {
+export function measureProgress( votes:Votes, categoryIds:string[], gameIds:GameId[] ) {
   const known = new Set( gameIds )
   const rated = Object.fromEntries( categoryIds.map( categoryId => [ categoryId, new Set( Object.values( votes[ categoryId ] ?? {} ).flat().filter( id => known.has( id ) ) ) ] ) )
 

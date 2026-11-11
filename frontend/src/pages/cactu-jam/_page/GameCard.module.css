@@ -118,6 +118,39 @@
   font-style: italic;
 }
 
+.gameLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+
+.gameLink {
+  --icon-size: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  background: var( --color-positive );
+  box-shadow: 0 4px 0 var( --color-positive-deep );
+  color: var( --color-on-positive );
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.gameLink:hover {
+  translate: 0 -2px;
+}
+
+.gameLink:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var( --color-positive-deep );
+}
+
 .label {
   color: var( --color-text-faint );
   font: var( --font-label );

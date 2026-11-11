@@ -1,53 +1,25 @@
 import db from "@/db"
 
-/**
- * Until when the edition's games are voted on: `true` open with no end set, `false` not open (closed, or not started), or a
- * date: open until then
- */
+/** `true`: open with no end set, `false`: not open, a date: open until then */
 export type VotingOpenUntil = boolean | Date
 
-/** An edition of CactuJam: what the games are made for, when, with what, and whether they are voted on */
 export type Edition = {
-  /** The edition's number ("CactuJam #5"); the highest one is the running edition. Saving a number again replaces it */
   number: number
-
-  /** The main theme the games are made for; the theme category of the votes judges by it */
   theme: string
-
-  /** Additional themes, of which the authors pick at least one; may be empty */
   extraThemes: string[]
-
-  /** When the jam starts: the theme is revealed and making the games begins */
   startsAt: Date
-
-  /** When making the games ends; always after `startsAt` */
   endsAt: Date
-
-  /** The rules for the games' assets: own work, licences, crediting the authors, AI */
   assets: string
-
-  /** Requirements every game of the edition has to meet (e.g. "runs in the browser"); may be empty */
   gameTraits: string[]
-
-  /** Free text about the edition, shown above its terms (line breaks kept); null when there is none */
   description: null | string
-
-  /** Whether votes and comments are taken; it also decides the voting's status shown on the site */
   votingOpenUntil: VotingOpenUntil
 }
 
-/**
- * An edition as the `jamEditions` table stores it: dates as ISO strings in UTC, lists and `votingOpenUntil` as JSON. The table
- * also keeps `updatedAt`, set by the database on every save (for checking edits; it is not selected, so the API does not serve it)
- */
 type SerializedEdition = Omit<Edition, `extraThemes` | `startsAt` | `endsAt` | `gameTraits` | `votingOpenUntil`> & {
-  /** JSON array of strings */
   extraThemesJson: string
   startsAt: string
   endsAt: string
-  /** JSON array of strings */
   gameTraitsJson: string
-  /** JSON `true`, `false` or an ISO date string */
   votingOpenUntilJson: string
 }
 
@@ -66,12 +38,12 @@ db.run( `
   )
 ` )
 
-const getCurrentEditionQuery = db.prepare( `
-  SELECT number, theme, extraThemesJson, startsAt, endsAt, assets, gameTraitsJson, description, votingOpenUntilJson
-  FROM jamEditions
-  ORDER BY number DESC
-  LIMIT 1
-` )
+/** The columns an edition is read from (not `updatedAt`, which the API does not serve) */
+const EDITION_COLUMNS = `number, theme, extraThemesJson, startsAt, endsAt, assets, gameTraitsJson, description, votingOpenUntilJson`
+
+const getCurrentEditionQuery = db.prepare( `SELECT ${EDITION_COLUMNS} FROM jamEditions ORDER BY number DESC LIMIT 1` )
+const getEditionQuery = db.prepare( `SELECT ${EDITION_COLUMNS} FROM jamEditions WHERE number = ?` )
+const getAllEditionsQuery = db.prepare( `SELECT ${EDITION_COLUMNS} FROM jamEditions ORDER BY number` )
 const saveEditionQuery = db.prepare( `
   INSERT INTO jamEditions (number, theme, extraThemesJson, startsAt, endsAt, assets, gameTraitsJson, description, votingOpenUntilJson)
   VALUES ($number, $theme, $extraThemesJson, $startsAt, $endsAt, $assets, $gameTraitsJson, $description, $votingOpenUntilJson)
@@ -95,7 +67,20 @@ export function getCurrentEdition() {
   return deserializeEdition( serialized )
 }
 
-/** Saves an edition, replacing the one with the same number */
+export function getEdition( number:number ) {
+  const serialized = getEditionQuery.get( number ) as SerializedEdition | null
+  if (!serialized) return null
+
+  return deserializeEdition( serialized )
+}
+
+/** Ordered by number */
+export function getAllEditions() {
+  const serializedEditions = getAllEditionsQuery.all() as SerializedEdition[]
+
+  return serializedEditions.map( deserializeEdition )
+}
+
 export function saveEdition( edition:Edition ) {
   saveEditionQuery.run({
     $number: edition.number,
@@ -110,9 +95,8 @@ export function saveEdition( edition:Edition ) {
   })
 }
 
-/** Whether votes and comments are taken at `now`: only while the running edition's voting is open */
-export function isVotingOpen( now = Date.now() ) {
-  const votingOpenUntil = getCurrentEdition()?.votingOpenUntil ?? false
+export function isVotingOpen( edition:Edition, now = Date.now() ) {
+  const { votingOpenUntil } = edition
   if (typeof votingOpenUntil === `boolean`) return votingOpenUntil
 
   return now < votingOpenUntil.getTime()

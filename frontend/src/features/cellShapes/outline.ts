@@ -47,7 +47,7 @@ export function traceCells( isInside:IsInside, from:Point, to:Point ) {
       const list = edges.get( key )!
 
       // Where two loops touch at a corner, keep turning right, so each loop stays one simple shape
-      const index = previous && list.length > 1 ? Math.max( 0, list.findIndex( edge => calculateCrossProduct( previous!, edge ) > 0 ) ) : 0
+      const index = !previous || list.length <= 1 ? 0 : Math.max( 0, list.findIndex( edge => calculateCrossProduct( previous!, edge ) > 0 ) )
       const [ edge ] = list.splice( index, 1 ) as [Edge]
       if (!list.length) edges.delete( key )
 

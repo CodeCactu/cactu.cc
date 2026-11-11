@@ -1,0 +1,178 @@
+import { promises as fs } from "node:fs"
+import { createImageFileName, type CompressedImage } from "@lib/images"
+import { createAvatarUri } from "@fet/auth/user"
+import db from "@/db"
+
+export type GameId = string & { readonly [ gameIdBrand ]: true }
+declare const gameIdBrand:unique symbol
+
+export type JamGame = {
+  /** Given by the database, never reused (not even after a deletion) */
+  id: number
+  editionNumber: number
+  /** Unique within its edition */
+  slug: string
+  createdAt: Date
+  authorUserId: number
+  name: string
+  description: null | string
+  links: [ GameLink, ...GameLink[] ]
+  /** In `THUMBNAILS_PATH` */
+  thumbnailFile: null | string
+}
+
+export type GameToSave = Pick<JamGame, `slug` | `authorUserId` | `name` | `description` | `links`>
+
+export type GameLink = { kind: GameLinkKind, uri: string }
+
+type SerializedGameWithAuthor = Omit<JamGame, `links` | `createdAt`> & {
+  linksJson: string
+  createdAt: string
+  authorName: string
+  authorAvatarFile: null | string
+}
+
+/**
+ * What a game's link can lead to: a download (for any system, or for one), or the game played in the browser. A new kind is
+ * one more entry here and its button's text in the frontend's translation (`gameLinks.<kind>`; without one it says "Pobierz")
+ */
+export const GAME_LINK_KINDS = [ `download`, `downloadWindows`, `downloadLinux`, `downloadMac`, `play` ] as const
+export type GameLinkKind = typeof GAME_LINK_KINDS[ number ]
+
+export const GAME_SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
+const THUMBNAILS_PATH = `./uploads/games/thumbnails`
+
+db.run( `
+  CREATE TABLE IF NOT EXISTS jamGames (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    createdAt        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedAt        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    editionNumber    INTEGER NOT NULL,
+    slug             TEXT NOT NULL,
+    authorUserId     INTEGER NOT NULL,
+    name             TEXT NOT NULL,
+    description      TEXT,
+    linksJson        TEXT NOT NULL,
+    thumbnailFile    TEXT,
+    UNIQUE (editionNumber, slug)
+  )
+` )
+
+const getEditionGamesQuery = db.prepare( `
+  SELECT g.*, u.name AS authorName, u.avatarFile AS authorAvatarFile
+  FROM jamGames g
+  JOIN users u ON u.id = g.authorUserId
+  WHERE g.editionNumber = ?
+  ORDER BY g.createdAt, g.id
+` )
+const getThumbnailFileQuery = db.prepare( `SELECT id, thumbnailFile FROM jamGames WHERE editionNumber = $editionNumber AND slug = $slug` )
+const setThumbnailFileQuery = db.prepare( `UPDATE jamGames SET thumbnailFile = $thumbnailFile, updatedAt = CURRENT_TIMESTAMP WHERE id = $id` )
+const getEditionSlugsQuery = db.prepare( `SELECT slug, thumbnailFile FROM jamGames WHERE editionNumber = ?` )
+const deleteGameQuery = db.prepare( `DELETE FROM jamGames WHERE editionNumber = $editionNumber AND slug = $slug` )
+
+// A game saved again (the same slug in the same edition) is updated, keeping its id and its thumbnail; only a new one is
+// inserted (an upsert would take an id from the sequence on every save, so the ids would grow with every run)
+const updateGameQuery = db.prepare( `
+  UPDATE jamGames SET
+    updatedAt    = CURRENT_TIMESTAMP,
+    authorUserId = $authorUserId,
+    name         = $name,
+    description  = $description,
+    linksJson    = $linksJson
+  WHERE editionNumber = $editionNumber AND slug = $slug
+  RETURNING id
+` )
+const insertGameQuery = db.prepare( `
+  INSERT INTO jamGames (editionNumber, slug, authorUserId, name, description, linksJson)
+  VALUES ($editionNumber, $slug, $authorUserId, $name, $description, $linksJson)
+  RETURNING id
+` )
+
+/** In the order they were added; games added together keep their list's order */
+export function getEditionGames( editionNumber:number ) {
+  const games = getEditionGamesQuery.all( editionNumber ) as SerializedGameWithAuthor[]
+
+  return games.map( presentGame )
+}
+
+/**
+ * Makes the edition's games what `games` lists: a listed game is saved over by its slug (keeping its id, thumbnail and
+ * `createdAt`), a new one is added (in the list's order), a game missing from the list is deleted with its thumbnail (its
+ * votes and comments stay). All of it, or nothing. Gives the saved games' ids by slug, and the deleted games' slugs
+ */
+export async function saveEditionGames( editionNumber:number, games:GameToSave[] ) {
+  const listedSlugs = new Set( games.map( game => game.slug ) )
+  const deletedGames = (getEditionSlugsQuery.all( editionNumber ) as Pick<JamGame, `slug` | `thumbnailFile`>[]).filter( game => !listedSlugs.has( game.slug ) )
+  const ids:Record<string, number> = {}
+
+  const save = db.transaction( () => {
+    for (const game of games) {
+      const params = {
+        $editionNumber: editionNumber,
+        $slug: game.slug,
+        $authorUserId: game.authorUserId,
+        $name: game.name,
+        $description: game.description,
+        $linksJson: JSON.stringify( game.links ),
+      }
+      const saved = (updateGameQuery.get( params ) ?? insertGameQuery.get( params )) as Pick<JamGame, `id`>
+
+      ids[ game.slug ] = saved.id
+    }
+
+    for (const { slug } of deletedGames) deleteGameQuery.run({ $editionNumber:editionNumber, $slug:slug })
+  } )
+
+  save()
+  for (const { thumbnailFile } of deletedGames) await deleteThumbnailFile( thumbnailFile )
+
+  return { ids, deletedSlugs:deletedGames.map( game => game.slug ) }
+}
+
+/**
+ * Replaces the thumbnail of a game of the edition (the old file is deleted); false when the edition has no such game. The same
+ * image saved again changes nothing: the file is named by its content
+ */
+export async function saveGameThumbnail( editionNumber:number, slug:string, image:CompressedImage ) {
+  const game = getThumbnailFileQuery.get({ $editionNumber:editionNumber, $slug:slug }) as Pick<JamGame, `id` | `thumbnailFile`> | null
+  if (!game) return false
+
+  const thumbnailFile = createImageFileName( game.id, image )
+  if (thumbnailFile === game.thumbnailFile) return true
+
+  await Bun.write( `${THUMBNAILS_PATH}/${thumbnailFile}`, image.bytes )
+  setThumbnailFileQuery.run({ $id:game.id, $thumbnailFile:thumbnailFile })
+  await deleteThumbnailFile( game.thumbnailFile )
+
+  return true
+}
+
+export async function getGameThumbnail( editionNumber:number, slug:string ) {
+  const game = getThumbnailFileQuery.get({ $editionNumber:editionNumber, $slug:slug }) as Pick<JamGame, `thumbnailFile`> | null
+  if (!game?.thumbnailFile) return null
+
+  const file = Bun.file( `${THUMBNAILS_PATH}/${game.thumbnailFile}` )
+  if (!await file.exists()) return null
+
+  return file
+}
+
+function presentGame( game:SerializedGameWithAuthor ) {
+  return {
+    id: `${game.id}` as GameId,
+    slug: game.slug,
+    name: game.name,
+    description: game.description,
+    links: JSON.parse( game.linksJson ) as JamGame[`links`],
+    author: { id:game.authorUserId, name:game.authorName, avatarUri:createAvatarUri( game.authorUserId, game.authorAvatarFile ) },
+    // The file is named by its content, so a new thumbnail gets a new address and each one can be cached for good
+    thumbnailUri: game.thumbnailFile && `/api/gamejams/${game.editionNumber}/games/${game.slug}/thumbnail?v=${game.thumbnailFile}`,
+  }
+}
+
+async function deleteThumbnailFile( thumbnailFile:null | string ) {
+  if (!thumbnailFile) return
+
+  await fs.rm( `${THUMBNAILS_PATH}/${thumbnailFile}`, { force:true } )
+}

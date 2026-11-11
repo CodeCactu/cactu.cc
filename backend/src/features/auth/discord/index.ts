@@ -19,13 +19,13 @@ export default async function createSessionWithDiscordEndpoint( req:Bun.BunReque
   const discordUser = await authorizeByDiscord( req.headers.get( `origin` ) ?? ``, body.data.code )
   if (discordUser instanceof Response) return discordUser
 
-  const user = await User.getOrCreate( discordUser.id, discordUser.global_name || discordUser.username, discordUser.avatar )
+  const user = await User.syncWithDiscord({ id:discordUser.id, name:discordUser.global_name || discordUser.username, avatarHash:discordUser.avatar })
   const session = await Session.create( user.id )
 
   logAuth(
     { value:`+ `, color:logColorPositive },
     `User logged in (`,
-    { value:user.id, color:logColorDimmed },
+    { value:`#${user.id}`, color:logColorDimmed },
     ` | `,
     { value:user.name, color:logColorInfo },
     `)`,

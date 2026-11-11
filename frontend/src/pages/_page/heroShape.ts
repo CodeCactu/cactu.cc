@@ -90,7 +90,7 @@ function cutLeftEdge( grid:BlockGrid, clearance:HeroClearance, rail:NonNullable<
     const middle = (row + 0.5) * block
     const curve = interpolateCurve( profile, middle ) / block
     const fromBottom = blockRows - row - 0.5
-    const rounding = fromBottom < corner ? Math.round( corner - Math.sqrt( corner ** 2 - (corner - fromBottom) ** 2 ) ) : 0
+    const rounding = fromBottom >= corner ? 0 : Math.round( corner - Math.sqrt( corner ** 2 - (corner - fromBottom) ** 2 ) )
     const isOnRise = middle > neckY && middle < navTop
     const shifts = isOnRise ? [ -1, 0, 0 ] : [ -1, 0, 0, 1 ]
     const shift = shifts[ Math.floor( random() * shifts.length ) ]!

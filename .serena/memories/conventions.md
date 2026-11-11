@@ -6,12 +6,14 @@ User-enforced style (also in `eslint-config-eye`, run by Oxlint through the root
 - Param types without space after colon: `fn( req:Bun.BunRequest )`.
 - Strings: template literals by default (also for imports' non-path strings, keys, CSS values); double quotes only where impossible.
 - Guards one line, no braces: `if (!x) return`, placed directly under the variable they check; blank line between groups.
+- Ternaries: when the first branch is long (or multi-line) and the second short, negate the condition so the short one comes first: `!edition ? null : await load( … )`, `fromBottom >= corner ? 0 : Math.round( … )`.
 - Lambdas: `x => ...` without parens for a single plain param; `(a, b) =>` with no inner spaces.
 - `type` over `interface`; `function` declarations over const arrows; no nested named functions (use a function variable inside).
 - No `void` operator; no return type annotations unless required.
 - Loading state encoding: `undefined` = not initialized, `null` = no data, `Promise` = loading, value = loaded (see `authRune.svelte.ts`).
 - Descriptive names (no abbreviations except ctx, i, etc.). File order: imports, types, constants, main export, helpers.
 - Code grouped into small blank-line-separated sections; comment directly above the group.
+- Comments only for what the name and type don't say (a rule, a reason, a unit, a non-obvious contract like "at least one"). No comments restating a field or function (`slug`, `editionNumber`, "The user's votes in the jam"); an id's purpose belongs in its type name (branded `GameId`), not a comment. Notes about a list's order go on the function that returns it, not on the item type.
 - Comments: on code -> `//` lines (never `/* */`); standalone (file header, section title, followed by an empty line) -> `/* */`; describing a top-level declaration (function, constant, type, component props) -> JSDoc `/** */`. No HTML comments in templates (Astro ships them to the page).
 - Function names imperative (`createGrid`, `measureDistance`); a file is named after its main export; named exports (default only where the framework needs it: components, generated `_translation`).
 - Type literals in TS types keep lint's spacing `{ name: string }` (Oxlint enforces it), unlike value objects `{ a:1 }`.

@@ -39,8 +39,14 @@ labels:
   commentPlaceholder: Co Ci się podobało, co poprawić?
 actions:
   openGame: "{{name}}: opis i oceny"
-  login: Zaloguj się przez Discord
+  login: Zaloguj się
   closeCard: Zamknij opis
+gameLinks:
+  download: Pobierz
+  downloadWindows: Pobierz na Windows
+  downloadLinux: Pobierz na Linux
+  downloadMac: Pobierz na macOS
+  play: Zagraj w przeglądarce
 phrases:
   votingLeft: Głosowanie trwa jeszcze
   deadline: Głosowanie do {{date}}
@@ -60,7 +66,7 @@ phrases:
   saveFailed: Nie udało się zapisać zmiany. Spróbuj ponownie
   loadFailed: Nie udało się wczytać Twojego głosu. Odśwież stronę, aby spróbować ponownie.
   boardUnavailable: Nie udało się wczytać edycji ani jej gier. Odśwież stronę za chwilę.
-  noEdition: Kolejna edycja nie została jeszcze ogłoszona. Zajrzyj na Discorda Cactu.
+  noEdition: Kolejna edycja nie została jeszcze ogłoszona. Zajrzyj tu wkrótce.
   loginNote: Aby oceniać, musisz być zalogowany.
   loginNoteMore: Gry i ich opisy możesz przeglądać bez konta.
   cardLogin: Zaloguj się, aby ocenić tę grę i zostawić komentarz.

@@ -13,15 +13,13 @@ import BoardUnavailable from "./_page/BoardUnavailable.svelte"
 
 const t = createTranslator( translation )
 
-// The edition and its games load together; a part the backend did not give is null, and the edition is undefined when it
-// failed (null: none announced yet)
-const [ edition, voting ] = await Promise.all([
-  loadCactuJamEdition().catch( () => undefined ),
-  Promise.all([ loadCactuJamGames(), loadCactuJamCategories() ]).then(
-    ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
-    () => null,
-  ),
-])
+// The running jam, then its games: a part the backend did not give is null, and the edition is undefined when it failed
+// (null: none announced yet, so no games to ask for)
+const edition = await loadCactuJamEdition().catch( () => undefined )
+const voting = !edition ? null : await Promise.all([ loadCactuJamGames( edition.number ), loadCactuJamCategories( edition.number ) ]).then(
+  ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
+  () => null,
+)
 
 // Without the backend the page still shows the jam, with a note in place of what failed: not cached, so the next visit
 // tries again. With no edition announced the page is cached briefly, to show the next one soon after it is saved
@@ -50,6 +48,6 @@ const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-
   {edition && <EditionTerms {edition} />}
 
   {edition && voting && phase
-    ? <VotingBoard client:load games={voting.games} categories={voting.categories} votingOpenUntil={edition.votingOpenUntil} isVoting={phase.isVoting} />
+    ? <VotingBoard client:load jamNumber={edition.number} games={voting.games} categories={voting.categories} votingOpenUntil={edition.votingOpenUntil} isVoting={phase.isVoting} />
     : <BoardUnavailable isAnnounced={edition !== null} />}
 </AppLayout>

@@ -30,7 +30,6 @@
   let shape = $state.raw<HeroShape>()
   let scene = $state.raw<WorldScene>()
 
-  // The chip shows only while the running edition is voted on: not while it loads, nor without the backend
   const jam = $derived( jamEdition.loaded && { number:jamEdition.loaded.number, phase:getJamPhase( jamEdition.loaded.votingOpenUntil ) } )
 
   onMount( () => {

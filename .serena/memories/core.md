@@ -10,7 +10,7 @@ Monorepo, no root package.json; each module installs/runs separately.
   `demo/` (static HTML prototypes of the home page redesign), `references/` (screenshots). Details: `mem:project/demo`.
 
 ## Invariants
-- Files/dirs prefixed `_` are private and gitignored (e.g. `backend/_release.sh`, `backend/_calcVotes.ts`); don't commit or rely on them.
+- Files/dirs prefixed `_` at the root, a module's root or `backend/tools/` are private and gitignored (e.g. `backend/tools/_release.sh`, `backend/tools/_pull-db.sh`); don't commit or rely on them. The public backend tools are `backend/tools/saveGamejam.ts` and `calcVotes.ts`.
   Exception: `frontend/src/pages/**/_utils/` (Astro ignores `_` dirs as routes; these are tracked).
 - `.env` files exist in both modules; never print/commit them.
 - Path aliases in both modules: `@fet/*` -> `src/features/*`, `@lib/*` -> `src/lib/*`, `@/*` -> `src/*`.
