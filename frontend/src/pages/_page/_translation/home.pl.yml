@@ -5,3 +5,4 @@ headings:
   characters: Postacie
 phrases:
   nowChip: "Trwa CactuJam #{{number}}: głosowanie jeszcze {{timeLeft}}"
+  nowChipOpen: "Trwa CactuJam #{{number}}: głosowanie otwarte"

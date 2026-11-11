@@ -3,7 +3,7 @@
   import { createDragDrop, findSlotIndex, measureLayoutBox, type Landing, type Point } from "@lib/dragDrop"
   import { createTranslator } from "@fet/translation"
   import { getJamPhase } from "@fet/cactuJam"
-  import { loadCactuJamUserComments, loadCactuJamUserVotes, saveCactuJamUserComment, saveCactuJamUserVotes, type CactuJamGame, type CactuJamUserComments } from "@fet/backends/cactu"
+  import { loadCactuJamUserComments, loadCactuJamUserVotes, saveCactuJamUserComment, saveCactuJamUserVotes, type CactuJamGame, type CactuJamUserComments, type CactuJamVotingOpenUntil } from "@fet/backends/cactu"
   import { auth } from "@fet/auth"
   import { findRating, getTierKey, measureProgress, placeGame, type Votes } from "./votes"
   import translation from "./_translation"
@@ -38,9 +38,10 @@
    * instruction. A logged in user votes by dragging games between them, or with the card's buttons; every change is saved at
    * once. The drag rules: a game from the list is copied into a row, a game inside a category moves between its rows (never
    * into another category), and a game dragged from a row back over the list leaves the category. `isVoting` is the server's
-   * view when the page was rendered (it may be cached); the board checks the clock again and closes at the deadline
+   * view when the page was rendered (it may be cached); the board checks the clock against `votingOpenUntil` again and
+   * closes at its deadline, if it has one
    */
-  let { games, categories, isVoting }:{ games: CactuJamGame[], categories: JamCategory[], isVoting: boolean } = $props()
+  let { games, categories, votingOpenUntil, isVoting }:{ games: CactuJamGame[], categories: JamCategory[], votingOpenUntil: CactuJamVotingOpenUntil, isVoting: boolean } = $props()
 
   /** How long the comment waits for more typing before it is saved, in ms */
   const COMMENT_SAVE_DELAY = 800
@@ -76,7 +77,7 @@
 
   const loaded = $derived( isLoaded( userVote ) ? userVote : null )
   const votes = $derived( loaded?.votes ?? NO_VOTES )
-  const isVotingNow = $derived( now === null ? isVoting : getJamPhase( now ).isVoting )
+  const isVotingNow = $derived( now === null ? isVoting : getJamPhase( votingOpenUntil, now ).isVoting )
   const progress = $derived( measureProgress( votes, categoryIds, gameIds ) )
   const mode = $derived<GuideMode>( findMode( isVotingNow, auth.session, userVote, auth.isUnreachable ) )
   const canVote = $derived( mode === `voter` )
@@ -113,8 +114,8 @@
     } )
 
     // The page may be a cached copy: the clock decides, and the board closes when the deadline passes while it is open
-    const { msLeft } = getJamPhase()
-    const deadlineTimeout = msLeft > 0 && msLeft < MAX_TIMEOUT_MS ? window.setTimeout( () => now = Date.now(), msLeft ) : 0
+    const { msLeft } = getJamPhase( votingOpenUntil )
+    const deadlineTimeout = msLeft !== null && msLeft > 0 && msLeft < MAX_TIMEOUT_MS ? window.setTimeout( () => now = Date.now(), msLeft ) : 0
 
     now = Date.now()
     addEventListener( `pagehide`, flushComments )

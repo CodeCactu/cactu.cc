@@ -12,6 +12,7 @@ export type HomeTranslation = {
   }
   phrases: {
     nowChip: string
+    nowChipOpen: string
   }
 }
 

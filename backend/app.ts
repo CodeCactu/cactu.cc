@@ -1,8 +1,8 @@
 import { checkCors, withCors, withCorsHeaders } from "@fet/server"
 import logInfo from "@fet/loggers/logInfo"
-import { getGamesCategoriesEndpoint, getGamesEndpoint, getMyGamesCommentsEndpoint, getMyGamesVotesEndpoint, getUploadedResource, updateMyGameCommentEndpoint, updateMyGamesVotesEndpoint } from "@fet/games/endpoints"
+import { getCurrentEditionEndpoint, getGamesCategoriesEndpoint, getGamesEndpoint, getMyGamesCommentsEndpoint, getMyGamesVotesEndpoint, getUploadedResource, updateEditionEndpoint, updateMyGameCommentEndpoint, updateMyGamesVotesEndpoint } from "@fet/games/endpoints"
 import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
-import { withAuth } from "@fet/auth"
+import { withAdmin, withAuth } from "@fet/auth"
 
 const server = Bun.serve({
   port: 3001,
@@ -22,6 +22,12 @@ const server = Bun.serve({
     },
     "/api/games/categories": {
       GET: withCors( getGamesCategoriesEndpoint ),
+    },
+    "/api/games/editions/@current": {
+      GET: withCors( getCurrentEditionEndpoint ),
+    },
+    "/api/games/editions/:number": {
+      PUT: withCors( withAdmin( updateEditionEndpoint ) ),
     },
     "/api/games/votes/@my": {
       GET: withCors( withAuth( getMyGamesVotesEndpoint ) ),

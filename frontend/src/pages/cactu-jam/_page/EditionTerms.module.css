@@ -6,6 +6,15 @@
   padding: 72px 36px 0 var( --content-inset );
 }
 
+.description {
+  max-width: 72ch;
+  margin: 0 0 28px;
+  color: var( --color-text-soft );
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
 .list {
   display: grid;
   grid-template-columns: auto auto auto minmax( 0, 1fr );
@@ -39,8 +48,29 @@
   color: var( --color-text-faint );
 }
 
+/* Without extra themes the assets still take the row's last, widest column */
+.assets {
+  grid-column: -2;
+}
+
 .assets .value {
   max-width: 64ch;
+}
+
+/* The games' traits are a list of their own, under the whole row */
+.traits {
+  grid-column: 1 / -1;
+}
+
+.traitList {
+  max-width: 72ch;
+  margin: 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+
+.traitList li + li {
+  margin-top: 4px;
 }
 
 @media (max-width: 1240px) and (min-width: 821px) {

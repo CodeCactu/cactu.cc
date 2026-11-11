@@ -127,8 +127,8 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    guests; a press outside the thumbnail centres the ghost under the pointer; the instruction fades under the card (not
    `visibility: hidden`: a hidden anchor hides the anchored card too); the card's name runs the card's full width.
    Still open:
-   - The backend rejects late votes and comments (403 `{ code:VOTING_ENDED }`) once `CACTU_VOTING_ENDS_AT` is set in its
-     environment: set it with each edition, next to the frontend's `edition.ts`.
+   - The backend rejects votes and comments (403 `{ code:VOTING_ENDED }`) unless the running edition's `votingOpenUntil` is open
+     (see "The edition" below).
    - Tests cover only the pure parts; the logged-in flows need the MSW + Playwright suite (mocks behind a build-time flag,
      loaded by dynamic `import()`, so the production build never contains them).
    - Repeated code to consider: the logo stepping in `heroShape.ts`/`bandShape.ts`, the label and cactu-heading text styles
@@ -136,14 +136,20 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
 
 8. **Cleanup.** Remove the legacy code below; update `ARCHITECTURE.md` and the Serena memories.
 
+## The edition
+
+Served by the backend: `GET /api/games/editions/@current` gives `{ edition }` (the highest number, or null before the first),
+`PUT /api/games/editions/:number` saves one (an admin: `Authorization: Bearer <CACTU_ADMIN_SECRET>` from another backend or
+script, e.g. `backend/_saveEdition.ts`, or a logged-in user listed in `CACTU_ADMIN_IDS`). Fields: `number`, `theme`,
+`extraThemes` (may be empty), `startsAt`, `endsAt`, `assets`, `gameTraits` (may be empty), `description` (null or text),
+`votingOpenUntil` (`true` open with no end, `false` closed, or an ISO date: open until then; stored as `votingOpenUntilJson`). Dates are ISO with an offset, e.g.
+`2026-11-15T23:59:00+01:00`. The backend takes votes and comments only while `votingOpenUntil` is open (no edition: closed).
+The jam page loads it on the server (backend down: 503, plain title, a note; none announced: a neutral note); the
+navigation's live light and the home page's chip load it in the browser (`jamEdition` in `features/cactuJam`) and show
+nothing without it.
+
 ## Data the backend does not serve yet
 
-Kept in `features/cactuJam/edition.ts` (used by both pages) until an endpoint exists:
-
-- The edition: number, theme, extra themes (at least one required), duration, the assets rule, the voting deadline. The
-  real values come from the edition's announcement on Discord; the prototype's are made up, as are its games and authors
-  (the real ones come from `/api/games`). Real jam data is not committed: in code it comes from the backend, or from a
-  file filled in at release time.
 - Category labels, descriptions and the text of every rating, per category id (`theme`, `readability`, `impressions`,
   `realisation`, `rules`, `bonus`); the backend serves only `name` and `highestValue`. They are used by the jam page only,
   so they stay with it (its texts in the translation dictionary); today they are in `pages/cactu-jam/_utils/GamesTable.svelte`.

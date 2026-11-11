@@ -1,6 +1,8 @@
 meta:
   title: "CactuJam #{{number}} · Cactu"
   description: "CactuJam #{{number}}: zagraj w gry z edycji, oceń je i zostaw autorom komentarz"
+  titleWithoutEdition: CactuJam · Cactu
+  descriptionWithoutEdition: "CactuJam: game jam społeczności Cactu"
 headings:
   terms: Zasady edycji
   guide: instrukcja
@@ -11,6 +13,7 @@ labels:
   duration: Czas trwania
   hours: "{{count}} h"
   assets: Assety
+  gameTraits: Cechy gier
   progress: Twój głos
   missingRatings:
     one: "{{count}} oceny"
@@ -41,6 +44,7 @@ actions:
 phrases:
   votingLeft: Głosowanie trwa jeszcze
   deadline: Głosowanie do {{date}}
+  votingOpen: Głosowanie trwa
   votingEnded: Głosowanie zakończone
   votingEndedNote: Głosowanie zakończone. Gry i ich opisy wciąż możesz przeglądać.
   extraThemesNote: przynajmniej jeden do wyboru
@@ -55,7 +59,8 @@ phrases:
   saved: Zapisano o {{time}}
   saveFailed: Nie udało się zapisać zmiany. Spróbuj ponownie
   loadFailed: Nie udało się wczytać Twojego głosu. Odśwież stronę, aby spróbować ponownie.
-  boardUnavailable: Nie udało się wczytać gier tej edycji. Odśwież stronę za chwilę.
+  boardUnavailable: Nie udało się wczytać edycji ani jej gier. Odśwież stronę za chwilę.
+  noEdition: Kolejna edycja nie została jeszcze ogłoszona. Zajrzyj na Discorda Cactu.
   loginNote: Aby oceniać, musisz być zalogowany.
   loginNoteMore: Gry i ich opisy możesz przeglądać bez konta.
   cardLogin: Zaloguj się, aby ocenić tę grę i zostawić komentarz.

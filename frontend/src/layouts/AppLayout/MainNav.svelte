@@ -1,8 +1,9 @@
 <script lang="ts">
+  import { onMount } from "svelte"
   import { createTranslator } from "@fet/translation"
   import { Icon, LiveDot, type IconName } from "@fet/icons"
   import { shownCharacter } from "@fet/characters"
-  import { getJamPhase } from "@fet/cactuJam"
+  import { getJamPhase, jamEdition } from "@fet/cactuJam"
   import translation, { type AppLayoutTranslation } from "./_translation"
   import classes from "./MainNav.module.css"
 
@@ -17,15 +18,21 @@
   const t = createTranslator( translation )
   const id = $props.id()
 
-  const NAV_PAGES:NavPage[] = [
+  // The jam is live while its edition is voted on; the light stays off until the browser has asked the backend, and when it
+  // could not
+  const isJamLive = $derived( jamEdition.loaded ? getJamPhase( jamEdition.loaded.votingOpenUntil ).isVoting : false )
+
+  const navPages = $derived<NavPage[]>([
     { name:`home`, icon:`home`, path:`/` },
-    { name:`cactuJam`, icon:`gamepad`, path:`/cactu-jam`, isLive:getJamPhase().isVoting },
+    { name:`cactuJam`, icon:`gamepad`, path:`/cactu-jam`, isLive:isJamLive },
     { name:`wiki`, icon:`book` },
     { name:`minecraft`, icon:`cube` },
-  ]
+  ])
 
-  const openPages = NAV_PAGES.filter( page => page.path )
-  const soonPages = NAV_PAGES.filter( page => !page.path )
+  const openPages = $derived( navPages.filter( page => page.path ) )
+  const soonPages = $derived( navPages.filter( page => !page.path ) )
+
+  onMount( () => jamEdition.load() )
 </script>
 
 <nav class={classes.mainNav} aria-label={t( `nav.label` )} data-frame="nav">

@@ -6,6 +6,8 @@ export type CactuJamPageTranslation = {
   meta: {
     title: string
     description: string
+    titleWithoutEdition: string
+    descriptionWithoutEdition: string
   }
   headings: {
     terms: string
@@ -18,6 +20,7 @@ export type CactuJamPageTranslation = {
     duration: string
     hours: string
     assets: string
+    gameTraits: string
     progress: string
     missingRatings: {
       one: string
@@ -53,6 +56,7 @@ export type CactuJamPageTranslation = {
   phrases: {
     votingLeft: string
     deadline: string
+    votingOpen: string
     votingEnded: string
     votingEndedNote: string
     extraThemesNote: string
@@ -69,6 +73,7 @@ export type CactuJamPageTranslation = {
     saveFailed: string
     loadFailed: string
     boardUnavailable: string
+    noEdition: string
     loginNote: string
     loginNoteMore: string
     cardLogin: string

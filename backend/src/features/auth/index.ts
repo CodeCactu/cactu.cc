@@ -1,4 +1,6 @@
+import { createHash, timingSafeEqual } from "node:crypto"
 import { getApiError } from "@fet/server"
+import config from "@/config"
 import { User } from "./user"
 import { Session } from "./session"
 import logAuth from "./logAuth"
@@ -47,4 +49,43 @@ export function withAuth( handler:(req:Bun.BunRequest, user:User) => Response | 
 
     return res
   }
+}
+
+/**
+ * Lets through only admins, passing the handler who acts: another backend or a script with the admin secret
+ * (`Authorization: Bearer <CACTU_ADMIN_SECRET>`), or a logged-in user listed in `CACTU_ADMIN_IDS`. A wrong secret is refused
+ * outright, without falling back to the session
+ */
+export function withAdmin( handler:(req:Bun.BunRequest, adminName:string) => Response | Promise<Response> ) {
+  const handleUser = withAuth( (req, user) => {
+    if (!config.CACTU_ADMIN_IDS?.includes( user.id )) return getApiError( `FORBIDDEN`, 403 )
+    return handler( req, user.name )
+  } )
+
+  return async(req:Bun.BunRequest) => {
+    const secret = getBearerToken( req )
+    if (secret === null) return handleUser( req )
+    if (!isAdminSecret( secret )) return getApiError( `UNAUTHORIZED`, 401 )
+
+    return handler( req, `backend` )
+  }
+}
+
+function getBearerToken( req:Bun.BunRequest ) {
+  const authorization = req.headers.get( `authorization` )
+  if (!authorization?.startsWith( `Bearer ` )) return null
+
+  return authorization.slice( `Bearer `.length ).trim()
+}
+
+/** Compares in constant time (of the hashes, so also for secrets of another length), not to leak the secret by timing */
+function isAdminSecret( secret:string ) {
+  const adminSecret = config.CACTU_ADMIN_SECRET
+  if (!adminSecret) return false
+
+  return timingSafeEqual( hashSecret( secret ), hashSecret( adminSecret ) )
+}
+
+function hashSecret( secret:string ) {
+  return createHash( `sha256` ).update( secret ).digest()
 }

@@ -38,7 +38,7 @@ export default async function createSessionWithDiscordEndpoint( req:Bun.BunReque
 }
 
 export async function authorizeByDiscord( redirectUri:string, code:string ) {
-  const discordUser = await loadDiscordUserOAuth( config.clientId, config.clientSecret, code, redirectUri )
+  const discordUser = await loadDiscordUserOAuth( config.CACTU_CLIENT_ID, config.CACTU_CLIENT_SECRET, code, redirectUri )
 
   if (`code` in discordUser) {
     logAuth( `Cannot log in`, [ { discordResponse:discordUser } ] )

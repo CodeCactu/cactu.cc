@@ -1,7 +1,7 @@
 ---
 import { createTranslator } from "@fet/translation"
-import { EDITION, getJamPhase } from "@fet/cactuJam"
-import { loadCactuJamCategories, loadCactuJamGames } from "@fet/backends/cactu"
+import { getJamPhase } from "@fet/cactuJam"
+import { loadCactuJamCategories, loadCactuJamEdition, loadCactuJamGames } from "@fet/backends/cactu"
 import AppLayout from "@/layouts/AppLayout/index.astro"
 import { describeCategories } from "./_page/categories"
 import translation from "./_page/_translation"
@@ -13,32 +13,43 @@ import BoardUnavailable from "./_page/BoardUnavailable.svelte"
 
 const t = createTranslator( translation )
 
-// Without the backend the page still shows the jam, with a note in place of the voting: not cached, so the next visit tries again
-const voting = await Promise.all([ loadCactuJamGames(), loadCactuJamCategories() ]).then(
-  ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
-  () => null,
-)
+// The edition and its games load together; a part the backend did not give is null, and the edition is undefined when it
+// failed (null: none announced yet)
+const [ edition, voting ] = await Promise.all([
+  loadCactuJamEdition().catch( () => undefined ),
+  Promise.all([ loadCactuJamGames(), loadCactuJamCategories() ]).then(
+    ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
+    () => null,
+  ),
+])
 
-if (voting) Astro.cache.set({ maxAge:60 * 30, swr:60 * 60 })
-else Astro.response.status = 503
+// Without the backend the page still shows the jam, with a note in place of what failed: not cached, so the next visit
+// tries again. With no edition announced the page is cached briefly, to show the next one soon after it is saved
+const isUnavailable = edition === undefined || (edition !== null && !voting)
 
-const phase = getJamPhase()
+if (isUnavailable) Astro.response.status = 503
+else if (edition === null) Astro.cache.set({ maxAge:60 * 5, swr:60 * 5 })
+else Astro.cache.set({ maxAge:60 * 30, swr:60 * 60 })
+
+const phase = edition ? getJamPhase( edition.votingOpenUntil ) : undefined
+const title = edition ? t( `meta.title`, { number:edition.number } ) : t( `meta.titleWithoutEdition` )
+const description = edition ? t( `meta.description`, { number:edition.number } ) : t( `meta.descriptionWithoutEdition` )
 
 // The navigation starts a little below the full logo (there is no hero to start at the bottom of): 156 px from the top,
 // less the rail's top (24 px) and the signet's box (79 px). The content keeps the same gap from the rail as its columns keep
 // from each other, measured from the rail's widest thing: the account, whose edge reaches 5 px past the rail's
 const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-inset:calc( var( --column-gap ) + 5px ) }`
 ---
-<AppLayout title={t( `meta.title`, { number:EDITION.number } )} description={t( `meta.description`, { number:EDITION.number } )}>
+<AppLayout {title} {description}>
   <style slot="head" id="cactuJam" is:inline set:html={pageStyle}></style>
 
   <JamHeader client:load>
-    <JamTitle number={EDITION.number} {phase} votingEndsAt={EDITION.votingEndsAt} />
+    <JamTitle number={edition?.number} {phase} />
   </JamHeader>
 
-  <EditionTerms edition={EDITION} />
+  {edition && <EditionTerms {edition} />}
 
-  {voting
-    ? <VotingBoard client:load games={voting.games} categories={voting.categories} isVoting={phase.isVoting} />
-    : <BoardUnavailable />}
+  {edition && voting && phase
+    ? <VotingBoard client:load games={voting.games} categories={voting.categories} votingOpenUntil={edition.votingOpenUntil} isVoting={phase.isVoting} />
+    : <BoardUnavailable isAnnounced={edition !== null} />}
 </AppLayout>

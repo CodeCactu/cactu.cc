@@ -1,11 +1,12 @@
 import { promises as fs } from "node:fs"
 import z from "zod"
 import { getTrueColor } from "@lib/logger"
+import { getApiError } from "@fet/server"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
 import { User } from "@fet/auth/user"
-import config from "@/config"
 import { getUserVotes, saveVotes } from "./votes"
+import { getCurrentEdition, isVotingOpen, saveEdition } from "./edition"
 import { getUserComments, saveComment } from "./comments"
 import { categories } from "./categories"
 import { Game } from "./Game"
@@ -16,6 +17,39 @@ export async function getGamesEndpoint() {
 
 export async function getGamesCategoriesEndpoint() {
   return Response.json({ categories })
+}
+
+export async function getCurrentEditionEndpoint() {
+  return Response.json({ edition:getCurrentEdition() })
+}
+
+const datetimeScheme = z.iso.datetime({ offset:true }).transform( value => new Date( value ) )
+const editionScheme = z.object({
+  theme: z.string().trim().min( 1 ),
+  extraThemes: z.array( z.string().trim().min( 1 ) ).default([]),
+  startsAt: datetimeScheme,
+  endsAt: datetimeScheme,
+  assets: z.string().trim().min( 1 ),
+  gameTraits: z.array( z.string().trim().min( 1 ) ).default([]),
+  description: z.string().trim().min( 1 ).nullable().default( null ),
+  votingOpenUntil: z.union([ z.boolean(), datetimeScheme ]),
+}).refine( edition => edition.startsAt < edition.endsAt )
+
+/** Creates or replaces the edition `:number`; only admins may (`withAdmin`) */
+export async function updateEditionEndpoint( req:Bun.BunRequest, adminName:string ) {
+  const number = Number( req.params.number )
+  if (!Number.isInteger( number ) || number < 1) return getApiError( `BAD_REQUEST`, 400 )
+
+  const body = await req.json().catch( () => null )
+  const parsed = editionScheme.safeParse( body )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400 )
+
+  const edition = { number, ...parsed.data }
+
+  saveEdition( edition )
+  logInfo( `Admin `, { value:adminName, color:logColorInfo }, ` saved CactuJam edition #${number}` )
+
+  return Response.json({ edition })
 }
 
 export async function getMyGamesVotesEndpoint( _:Bun.BunRequest, user:User ) {
@@ -85,9 +119,9 @@ export async function getUploadedResource( req:Bun.BunRequest<`/uploads/games/:g
   return new Response( file )
 }
 
-/** Votes and comments are taken only until the voting's end (`CACTU_VOTING_ENDS_AT`), if one is set */
+/** Votes and comments are taken only while the running edition's voting is open */
 function isVotingOver() {
-  return config.votingEndsAt !== null && Date.now() > config.votingEndsAt.getTime()
+  return !isVotingOpen()
 }
 
 function formatVotes( votes:Record<string, Record<string, string[]>> ) {

@@ -3,13 +3,14 @@
   import { formatDate } from "./dates"
   import translation from "./_translation"
   import classes from "./EditionTerms.module.css"
-  import type { Edition } from "@fet/cactuJam"
+  import type { CactuJamEdition } from "@fet/backends/cactu"
 
   /**
    * The edition's terms, known from the jam's start (its announcement): what the games were made for, when and with what.
-   * The voter judges by them (the theme category, the assets in the realisation), so they lie just above the tables
+   * The voter judges by them (the theme category, the assets in the realisation), so they lie just above the tables. The
+   * description, the extra themes and the games' traits show only when the edition has them
    */
-  let { edition }:{ edition: Edition } = $props()
+  let { edition }:{ edition: CactuJamEdition } = $props()
 
   const HOUR_MS = 60 * 60 * 1000
 
@@ -19,19 +20,23 @@
 </script>
 
 <section class={classes.terms} aria-label={t( `headings.terms` )}>
+  {#if edition.description}<p class={classes.description}>{edition.description}</p>{/if}
+
   <dl class={classes.list}>
     <div>
       <dt class={classes.label}>{t( `labels.theme` )}</dt>
       <dd class={classes.value}><b>{edition.theme}</b></dd>
     </div>
 
-    <div>
-      <dt class={classes.label}>{t( `labels.extraThemes` )}</dt>
-      <dd class={classes.value}>
-        {#each edition.extraThemes as theme, index (theme)}{index ? `, ` : ``}<b>{theme}</b>{/each}
-        <span class={classes.note}>· {t( `phrases.extraThemesNote` )}</span>
-      </dd>
-    </div>
+    {#if edition.extraThemes.length}
+      <div>
+        <dt class={classes.label}>{t( `labels.extraThemes` )}</dt>
+        <dd class={classes.value}>
+          {#each edition.extraThemes as theme, index (theme)}{index ? `, ` : ``}<b>{theme}</b>{/each}
+          <span class={classes.note}>· {t( `phrases.extraThemesNote` )}</span>
+        </dd>
+      </div>
+    {/if}
 
     <div>
       <dt class={classes.label}>{t( `labels.duration` )}</dt>
@@ -44,7 +49,18 @@
 
     <div class={classes.assets}>
       <dt class={classes.label}>{t( `labels.assets` )}</dt>
-      <dd class={classes.value}>{edition.assetsRule}</dd>
+      <dd class={classes.value}>{edition.assets}</dd>
     </div>
+
+    {#if edition.gameTraits.length}
+      <div class={classes.traits}>
+        <dt class={classes.label}>{t( `labels.gameTraits` )}</dt>
+        <dd class={classes.value}>
+          <ul class={classes.traitList}>
+            {#each edition.gameTraits as trait (trait)}<li>{trait}</li>{/each}
+          </ul>
+        </dd>
+      </div>
+    {/if}
   </dl>
 </section>

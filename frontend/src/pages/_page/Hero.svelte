@@ -7,7 +7,7 @@
   import { LiveDot } from "@fet/icons"
   import { CHARACTER_IDS, LOCKED_CHARACTERS, shownCharacter, createWorldScene, type CharacterId } from "@fet/characters"
   import { BLOCK_SIZE, Hole } from "@fet/cellShapes"
-  import { EDITION, getJamPhase } from "@fet/cactuJam"
+  import { getJamPhase, jamEdition } from "@fet/cactuJam"
   import { measureFrameClearance } from "@/layouts/AppLayout/frameClearance"
   import { createHeroShape, type HeroShape } from "./heroShape"
   import translation from "./_translation"
@@ -18,7 +18,6 @@
   const HERO_PIXEL = 2
 
   const t = createTranslator( translation )
-  const jamPhase = getJamPhase()
 
   /**
    * A new order on every visit, with the shown character (chosen, or the session's random one) first, its world shown.
@@ -31,7 +30,13 @@
   let shape = $state.raw<HeroShape>()
   let scene = $state.raw<WorldScene>()
 
-  onMount( () => observeSize( hero!, buildHero ) )
+  // The chip shows only while the running edition is voted on: not while it loads, nor without the backend
+  const jam = $derived( jamEdition.loaded && { number:jamEdition.loaded.number, phase:getJamPhase( jamEdition.loaded.votingOpenUntil ) } )
+
+  onMount( () => {
+    jamEdition.load()
+    return observeSize( hero!, buildHero )
+  } )
 
   /** The hero's hole and the character list's column cut from the same blocks, and the world for it */
   function buildHero() {
@@ -96,10 +101,10 @@
     </aside>
   </Hole>
 
-  {#if jamPhase.isVoting}
+  {#if jam?.phase.isVoting}
     <a class={classes.nowChip} href={shownCharacter.linkTo( `/cactu-jam` )}>
       <LiveDot size={10} />
-      {t( `phrases.nowChip`, { number:EDITION.number, timeLeft:jamPhase.timeLeft } )}
+      {jam.phase.timeLeft ? t( `phrases.nowChip`, { number:jam.number, timeLeft:jam.phase.timeLeft } ) : t( `phrases.nowChipOpen`, { number:jam.number } )}
       <span class={classes.nowArrow} aria-hidden="true">→</span>
     </a>
   {/if}

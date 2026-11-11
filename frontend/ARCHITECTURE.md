@@ -186,7 +186,7 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 - `fetchCactu( urn, init )` prefixes `clientConfig.BACKEND_ORIGIN`; credentialed calls pass `credentials:"include"`; an
   error response rejects (with the method, URL and status) instead of being read as data.
 - Data the backend does not serve yet lives where it is used (a feature if several pages need it, otherwise the page), in
-  one clearly named file (e.g. `features/cactuJam/edition.ts`), so moving it to an endpoint later changes one place.
+  one clearly named file (e.g. `pages/cactu-jam/_page/categories.ts`), so moving it to an endpoint later changes one place.
 
 ## Bun
 
