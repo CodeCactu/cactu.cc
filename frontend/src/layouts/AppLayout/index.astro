@@ -2,6 +2,7 @@
 import { Font } from "astro:assets"
 import { createThemeStyle, createTintScript } from "@fet/theme"
 import { CHARACTER_IDS, CHARACTER_PARAM, SHOWN_CHARACTER_KEY, getTint } from "@fet/characters"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
 import ClientConfig from "@/config.astro"
 import VoidTrail from "./VoidTrail.svelte"
 import Rail from "./Rail.svelte"
@@ -14,6 +15,7 @@ type Props = { title?: string, description?: string, drawsCharacter?: boolean }
 const { title = `Cactu`, description, drawsCharacter = false } = Astro.props
 
 const tints = Object.fromEntries( CHARACTER_IDS.map( id => [ id, getTint( id ) ] ) )
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
 ---
 <html lang="pl">
   <head>
@@ -54,7 +56,7 @@ const tints = Object.fromEntries( CHARACTER_IDS.map( id => [ id, getTint( id ) ]
     <BrandHead client:load />
 
     <div class="page">
-      <Rail client:load currentPath={Astro.url.pathname} />
+      <Rail client:load currentPath={Astro.url.pathname} jamVotingOpenUntil={jamEdition?.votingOpenUntil ?? false} />
 
       <main>
         <slot />

@@ -28,6 +28,11 @@ const [ config ] = prepareConfig({
       return envValue
     },
   },
+  CACTU_FRONTEND_ORIGIN: {
+    description: `The frontend's origin (e.g. https://cactu.cc), told after a save to drop its cached pages (with CACTU_ADMIN_SECRET, which it must share); unset, the pages refresh only when their cache expires`,
+    rawValue: process.env.CACTU_FRONTEND_ORIGIN,
+    optional: true,
+  },
 })
 
 export default config

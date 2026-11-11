@@ -1,5 +1,6 @@
 ---
 import { createTranslator } from "@fet/translation"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
 import AppLayout from "@/layouts/AppLayout/index.astro"
 import { createHeroStyle } from "./_page/heroStyle"
 import translation from "./_page/_translation"
@@ -7,10 +8,9 @@ import Hero from "./_page/Hero.svelte"
 
 const t = createTranslator( translation )
 
-Astro.cache.set({
-  maxAge: 60 * 60 * 24,
-  swr: 60 * 60,
-})
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
+
+if (jamEdition !== undefined) Astro.cache.set({ maxAge:60 * 60 * 24, swr:60 * 60, tags:[ `gamejams` ] })
 ---
 <AppLayout description={t( `meta.description` )} drawsCharacter>
   <style slot="head" id="hero" is:inline set:html={createHeroStyle()}></style>

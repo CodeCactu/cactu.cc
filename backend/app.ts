@@ -1,6 +1,7 @@
 import { checkCors, withCors, withCorsHeaders } from "@fet/server"
 import logInfo from "@fet/loggers/logInfo"
 import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
+import { withFrontendCacheInvalidation } from "@fet/frontend"
 import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserAvatarEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
 import { withAdmin, withAuth } from "@fet/auth"
 
@@ -25,18 +26,18 @@ const server = Bun.serve({
     },
     "/api/gamejams/:number": {
       GET: withCors( getGamejamEndpoint ),
-      PUT: withCors( withAdmin( updateGamejamEndpoint ) ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGamejamEndpoint ) ) ),
     },
     "/api/gamejams/:number/categories": {
       GET: withCors( getGamejamCategoriesEndpoint ),
     },
     "/api/gamejams/:number/games": {
       GET: withCors( getGamejamGamesEndpoint ),
-      PUT: withCors( withAdmin( updateGamejamGamesEndpoint ) ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGamejamGamesEndpoint ) ) ),
     },
     "/api/gamejams/:number/games/:slug/thumbnail": {
       GET: withCors( getGameThumbnailEndpoint ),
-      PUT: withCors( withAdmin( updateGameThumbnailEndpoint ) ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGameThumbnailEndpoint ) ) ),
     },
     "/api/gamejams/:number/votes/@my": {
       GET: withCors( withAuth( getMyVotesEndpoint ) ),

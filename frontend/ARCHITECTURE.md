@@ -153,6 +153,9 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 - `config.client.ts`: values the browser may see; `config.astro` writes them into the page as `window.clientConfig`.
 - Both use `prepareConfig` (`lib/prepareConfig`). Read env vars nowhere else.
 - Client values: `BACKEND_ORIGIN`, `DISCORD_CLIENT_ID` (public; defaults to Cactu's Discord app).
+- Server values: `CACTU_ADMIN_SECRET` (optional, the backend's own), which lets the backend call `POST /api/cache/invalidate`
+  (`{ tags }`) after a save. Pages built from backend data tag their cache with the backend resource (`gamejams`); that is
+  every page, since the navigation's live light is rendered from the running jam (loaded with `{ renderRequest:Astro.request }`, so `fetchCactu` asks once per request).
 
 ## Translation
 
@@ -183,7 +186,7 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 
 - `features/backends/cactu/` mirrors the backend API (`backend/src/features/*/endpoints.ts`): one file per resource,
   exporting `loadX` (plain fetch, usable on the server), `queryX` (TanStack query for the client) and `saveX`.
-- `fetchCactu( urn, init )` prefixes `clientConfig.BACKEND_ORIGIN`; credentialed calls pass `credentials:"include"`; an
+- `fetchCactu( urn, init )` prefixes `clientConfig.BACKEND_ORIGIN`; with `init.renderRequest` (a server render's `Astro.request`) the same GET is sent once per request and its answer shared, so loaders that run on the server take `{ renderRequest }` (`LoadOptions`); credentialed calls pass `credentials:"include"`; an
   error response rejects (with the method, URL and status) instead of being read as data.
 - Data the backend does not serve yet lives where it is used (a feature if several pages need it, otherwise the page), in
   one clearly named file (e.g. `pages/cactu-jam/_page/categories.ts`), so moving it to an endpoint later changes one place.

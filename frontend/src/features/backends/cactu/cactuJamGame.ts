@@ -1,5 +1,5 @@
 import { queryClient } from "../queryClient"
-import fetchCactu from "./fetchCactu"
+import fetchCactu, { type LoadOptions } from "./fetchCactu"
 import type { CactuJamNumber } from "./cactuJamEdition"
 
 /** `kind` stays a string: a kind without a text yet still shows, as a download */
@@ -25,8 +25,8 @@ export type CactuJamGame = {
 }
 
 /** The games of the jam `jamNumber`, in the order they were added */
-export function loadCactuJamGames( jamNumber:CactuJamNumber ) {
-  return fetchCactu<{ games: CactuJamGame[] }>( createUrn( jamNumber ) ).then( r => r.games )
+export function loadCactuJamGames( jamNumber:CactuJamNumber, options?:LoadOptions ) {
+  return fetchCactu<{ games: CactuJamGame[] }>( createUrn( jamNumber ), options ).then( r => r.games )
 }
 
 export function queryCactuJamGames( jamNumber:CactuJamNumber ) {

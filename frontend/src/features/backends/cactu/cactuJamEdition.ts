@@ -1,4 +1,4 @@
-import fetchCactu from "./fetchCactu"
+import fetchCactu, { type LoadOptions } from "./fetchCactu"
 
 export type CactuJamNumber = number | `@current`
 
@@ -23,8 +23,8 @@ type SerializedCactuJamEdition = Omit<CactuJamEdition, `startsAt` | `endsAt` | `
   votingOpenUntil: boolean | string
 }
 
-export function loadCactuJamEdition( jamNumber:CactuJamNumber = `@current` ) {
-  return fetchCactu<{ gamejam: null | SerializedCactuJamEdition }>( createUrn( jamNumber ) ).then( r => r.gamejam && deserializeEdition( r.gamejam ) )
+export function loadCactuJamEdition( jamNumber:CactuJamNumber = `@current`, options?:LoadOptions ) {
+  return fetchCactu<{ gamejam: null | SerializedCactuJamEdition }>( createUrn( jamNumber ), options ).then( r => r.gamejam && deserializeEdition( r.gamejam ) )
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {

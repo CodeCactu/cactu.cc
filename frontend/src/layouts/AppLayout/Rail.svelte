@@ -4,8 +4,9 @@
   import { RailAccount } from "@fet/auth"
   import classes from "./Rail.module.css"
   import MainNav from "./MainNav.svelte"
+  import type { CactuJamVotingOpenUntil } from "@fet/backends/cactu"
 
-  let { currentPath }:{ currentPath: string } = $props()
+  let { currentPath, jamVotingOpenUntil }:{ currentPath: string, jamVotingOpenUntil: CactuJamVotingOpenUntil } = $props()
 
   let signetScale = $state( 1 )
 
@@ -43,6 +44,6 @@
     <img src={BRAND.signet.src} alt="" style:scale={signetScale} />
   </a>
 
-  <MainNav {currentPath} />
+  <MainNav {currentPath} {jamVotingOpenUntil} />
   <RailAccount class={classes.account} />
 </div>
