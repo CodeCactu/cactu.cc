@@ -1,0 +1,40 @@
+.name {
+  font: var( --font-cactu );
+  font-size: 58px;
+  letter-spacing: var( --letter-spacing-cactu );
+}
+
+/* The edition's sign, drawn: as tall as the letters' caps, standing on their baseline, in strokes as thick as theirs */
+.hash {
+  width: 0.52em;
+  height: 0.52em;
+  margin: 0 0.06em 0 0.22em;
+  vertical-align: 0.23em;
+  fill: none;
+  stroke: var( --color-live );
+  stroke-width: 2.3;
+  stroke-linecap: round;
+}
+
+/* Below the name, quiet: how long the voting lasts */
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var( --color-text-soft );
+  font-size: 15px;
+}
+
+.phase b {
+  color: var( --color-live );
+}
+
+@media (max-width: 820px) {
+  .name {
+    font-size: 40px;
+  }
+
+  .phase {
+    font-size: 14px;
+  }
+}

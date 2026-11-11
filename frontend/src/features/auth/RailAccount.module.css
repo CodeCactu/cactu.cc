@@ -1,0 +1,68 @@
+@layer features {
+  /*
+    The user's panel at the bottom of the rail:
+    the avatar, a pixel zone in a round frame, beside the name over a small label
+  */
+  .userPanel {
+    display: grid;
+    grid-template-columns: 40px auto;
+    column-gap: 12px;
+    align-items: center;
+    width: fit-content;
+    padding: 12px 0 0;
+    border-top: 1px solid var( --color-line );
+    text-align: left;
+    text-decoration: none;
+  }
+
+  .userPanel:hover .name {
+    color: var( --color-current );
+  }
+
+  .avatar {
+    grid-row: span 2;
+    display: block;
+    width: 40px;
+    height: 40px;
+    border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+    image-rendering: pixelated;
+  }
+
+  .name {
+    align-self: end;
+    font-size: 17px;
+    transition: color 0.15s;
+  }
+
+  .label {
+    align-self: start;
+    margin-top: 3px;
+    color: var( --color-text-faint );
+    font: var( --font-label );
+    font-size: 10px;
+    letter-spacing: var( --letter-spacing-label );
+    text-transform: uppercase;
+  }
+
+  /* A text still loading: a bar of its size, its letters hidden */
+  .placeholder {
+    justify-self: start;
+    border-radius: var( --radius-tight );
+    background: var( --color-line );
+    color: transparent;
+    user-select: none;
+  }
+
+  /* On narrow screens only the avatar shows, at the tab bar's right end */
+  @media (max-width: 820px) {
+    .userPanel {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+
+    .name, .label {
+      display: none;
+    }
+  }
+}

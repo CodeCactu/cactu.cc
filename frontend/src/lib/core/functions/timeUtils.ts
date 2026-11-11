@@ -55,9 +55,7 @@ export function isValidDatePattern( pattern:string ) {
 
 
 
-/*\
- * Calendar
-\*/
+/* Calendar */
 
 export type WeekDays<TDay> = [ TDay, TDay, TDay, TDay, TDay, TDay, TDay ]
 export type DayData = {

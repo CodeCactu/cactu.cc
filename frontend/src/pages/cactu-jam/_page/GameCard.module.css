@@ -1,0 +1,275 @@
+/*
+  Over the instruction (its anchor, Guide.module.css), as wide as it and at least as tall, so it reads as the instruction
+  turning into the game's page
+*/
+.card {
+  position-anchor: --jam-guide;
+  inset: auto;
+  top: anchor( top );
+  left: anchor( left );
+  width: anchor-size( width );
+  min-height: anchor-size( height );
+  max-height: calc( 100vh - 48px );
+  margin: 0;
+  padding: 22px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var( --radius-big ) var( --radius-big ) var( --radius-big ) var( --radius-tight );
+  background: color-mix( in oklab, var( --color-void ) 55%, var( --color-night ) );
+  box-shadow: inset 0 0 0 2px var( --color-edge ), 0 18px 40px #0009;
+  color: var( --color-text );
+  scrollbar-width: thin;
+}
+
+.card:popover-open {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: cardIn 0.18s ease-out;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* The thumbnail and the close button on top, the name and the author below at the card's full width, so a long name fits */
+.head {
+  display: grid;
+  grid-template:
+    "thumb close" auto
+    "title title" auto / minmax( 0, 1fr ) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.thumb {
+  grid-area: thumb;
+  width: 88px;
+  height: 88px;
+}
+
+.title {
+  grid-area: title;
+  min-width: 0;
+}
+
+.name {
+  font-size: 20px;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.author {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 9px 9px 9px 4px;
+  background: #ffffff0a;
+}
+
+.portrait.isLetter {
+  color: var( --color-text );
+  font: var( --font-cactu );
+  font-size: 15px;
+}
+
+.close {
+  --icon-size: 18px;
+
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var( --color-hover );
+  color: var( --color-text-soft );
+}
+
+.close:hover {
+  background: #ffffff16;
+  color: var( --color-text );
+}
+
+.text {
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.text.isEmpty {
+  color: var( --color-text-faint );
+  font-style: italic;
+}
+
+.gameLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+
+.gameLink {
+  --icon-size: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  background: var( --color-positive );
+  box-shadow: 0 4px 0 var( --color-positive-deep );
+  color: var( --color-on-positive );
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.gameLink:hover {
+  translate: 0 -2px;
+}
+
+.gameLink:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var( --color-positive-deep );
+}
+
+.label {
+  color: var( --color-text-faint );
+  font: var( --font-label );
+  letter-spacing: var( --letter-spacing-label );
+  text-transform: uppercase;
+}
+
+/* Voting without dragging: every category's ratings, lowest to highest */
+.votes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.voteList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.segments {
+  display: flex;
+  gap: 3px;
+}
+
+.segments button {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px 9px 9px 4px;
+  background: var( --color-hover );
+  color: var( --color-text-soft );
+  font: var( --font-cactu );
+  font-size: 15px;
+  transition: background 0.15s;
+}
+
+.segments button:hover {
+  background: #ffffff18;
+  color: var( --color-text );
+}
+
+.segments button[aria-pressed="true"] {
+  background: var( --color-positive );
+  color: var( --color-on-positive );
+}
+
+.comment {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comment textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: var( --radius-tight );
+  background: #00000040;
+  color: var( --color-text );
+  font: 15px / 1.45 var( --font-text-family );
+  resize: vertical;
+}
+
+.comment textarea:focus-visible {
+  outline: 2px solid var( --glow );
+  outline-offset: 0;
+}
+
+.login {
+  padding: 12px 14px;
+  border-radius: var( --radius-tight );
+  background: color-mix( in oklab, var( --color-live ) 9%, transparent );
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+/* Without anchor positioning, and where the instruction no longer sticks, the card is a panel at the window's right */
+@supports not (anchor-name: --jam-guide) {
+  .card {
+    inset: 24px 24px auto auto;
+    width: min( 380px, 100vw - 48px );
+    min-height: 0;
+  }
+}
+
+@media (max-width: 1240px) and (min-width: 821px) {
+  .card {
+    inset: 24px 24px auto auto;
+    width: min( 380px, 100vw - 48px );
+    min-height: 0;
+  }
+}
+
+/* On narrow screens: a sheet from the bottom */
+@media (max-width: 820px) {
+  .card {
+    inset: auto 0 0 0;
+    width: auto;
+    min-height: 0;
+    max-height: 84dvh;
+    border-radius: var( --radius-big ) var( --radius-big ) 0 0;
+  }
+
+  .card:popover-open {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:popover-open {
+    animation: none;
+  }
+}

@@ -1,0 +1,8 @@
+meta:
+  title: Cactu
+  description: "Cactu — społeczność twórców: CactuJam, CactuWiki i serwer Minecraft"
+headings:
+  characters: Postacie
+phrases:
+  nowChip: "Trwa CactuJam #{{number}}: głosowanie jeszcze {{timeLeft}}"
+  nowChipOpen: "Trwa CactuJam #{{number}}: głosowanie otwarte"

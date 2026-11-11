@@ -1,0 +1,32 @@
+@layer features {
+  .brandHead {
+    position: absolute;
+    left: 26px;
+    top: 24px;
+    z-index: 11;
+    display: block;
+  }
+
+  .wordmark {
+    display: block;
+  }
+
+  /* The cactus is the rail's signet on wide screens; narrow screens show this one, over the wordmark's box at its top left */
+  .signet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: none;
+  }
+
+  @media (max-width: 820px) {
+    .brandHead {
+      left: 20px;
+      top: 18px;
+    }
+
+    .signet {
+      display: block;
+    }
+  }
+}

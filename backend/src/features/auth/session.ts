@@ -1,18 +1,11 @@
 import crypto from "crypto"
 import db from "@/db"
 
-export type User = {
-  id: string
-  displayName: string
-  avatarHash: string
-  accentColor: null | string
-}
-
 db.run( `
   CREATE TABLE IF NOT EXISTS sessions (
     token       TEXT PRIMARY KEY,
     expiresAt   TEXT NOT NULL,
-    userId      TEXT NOT NULL
+    userId      INTEGER NOT NULL
   )
 ` )
 
@@ -42,10 +35,10 @@ export class Session {
 
   constructor(
     public token:string,
-    public userId:string,
+    public userId:number,
   ) {}
 
-  static async create( userId:string ) {
+  static async create( userId:number ) {
     const activeSession = Session.getByUser( userId )
     if (activeSession) return activeSession
 
@@ -58,16 +51,16 @@ export class Session {
   }
 
   static get( token:string ) {
-    const session = Session.#updateExpirationQuery.get( `+${Session.expirationTimeMinutes} minutes`, token ) as { userId: string } | null
+    const session = Session.#updateExpirationQuery.get( `+${Session.expirationTimeMinutes} minutes`, token ) as { userId: number } | null
     return session && new Session( token, session.userId )
   }
 
-  static getByUser( userId:string ) {
+  static getByUser( userId:number ) {
     const session = Session.#updateExpirationByUserQuery.get( `+${Session.expirationTimeMinutes} minutes`, userId ) as { token: string } | null
     return session && new Session( session.token, userId )
   }
 
-  static deleteByUser( id:string ) {
+  static deleteByUser( id:number ) {
     Session.#deletebyUserQuery.run( id )
   }
 

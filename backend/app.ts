@@ -1,8 +1,9 @@
 import { checkCors, withCors, withCorsHeaders } from "@fet/server"
 import logInfo from "@fet/loggers/logInfo"
-import { getGamesCategoriesEndpoint, getGamesEndpoint, getMyGamesCommentsEndpoint, getMyGamesVotesEndpoint, getUploadedResource, updateMyGameCommentEndpoint, updateMyGamesVotesEndpoint } from "@fet/games/endpoints"
-import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
-import { withAuth } from "@fet/auth"
+import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
+import { withFrontendCacheInvalidation } from "@fet/frontend"
+import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserAvatarEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
+import { withAdmin, withAuth } from "@fet/auth"
 
 const server = Bun.serve({
   port: 3001,
@@ -17,22 +18,34 @@ const server = Bun.serve({
       GET: withCors( withAuth( getUserSessionEndpoint ) ),
       DELETE: withCors( deleteUserSessionEndpoint ),
     },
-    "/api/games": {
-      GET: withCors( getGamesEndpoint ),
+    "/api/users/:id/avatar": {
+      GET: withCors( getUserAvatarEndpoint ),
     },
-    "/api/games/categories": {
-      GET: withCors( getGamesCategoriesEndpoint ),
+    "/api/gamejams": {
+      GET: withCors( withAdmin( getGamejamsEndpoint ) ),
     },
-    "/api/games/votes/@my": {
-      GET: withCors( withAuth( getMyGamesVotesEndpoint ) ),
-      PUT: withCors( withAuth( updateMyGamesVotesEndpoint ) ),
+    "/api/gamejams/:number": {
+      GET: withCors( getGamejamEndpoint ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGamejamEndpoint ) ) ),
     },
-    "/api/games/comments/@my": {
-      GET: withCors( withAuth( getMyGamesCommentsEndpoint ) ),
-      PUT: withCors( withAuth( updateMyGameCommentEndpoint ) ),
+    "/api/gamejams/:number/categories": {
+      GET: withCors( getGamejamCategoriesEndpoint ),
     },
-    "/uploads/games/:gameId/:filename": {
-      GET: withCors( getUploadedResource ),
+    "/api/gamejams/:number/games": {
+      GET: withCors( getGamejamGamesEndpoint ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGamejamGamesEndpoint ) ) ),
+    },
+    "/api/gamejams/:number/games/:slug/thumbnail": {
+      GET: withCors( getGameThumbnailEndpoint ),
+      PUT: withCors( withAdmin( withFrontendCacheInvalidation( [ `gamejams` ], updateGameThumbnailEndpoint ) ) ),
+    },
+    "/api/gamejams/:number/votes/@my": {
+      GET: withCors( withAuth( getMyVotesEndpoint ) ),
+      PUT: withCors( withAuth( updateMyVotesEndpoint ) ),
+    },
+    "/api/gamejams/:number/comments/@my": {
+      GET: withCors( withAuth( getMyCommentsEndpoint ) ),
+      PUT: withCors( withAuth( updateMyCommentEndpoint ) ),
     },
   },
 

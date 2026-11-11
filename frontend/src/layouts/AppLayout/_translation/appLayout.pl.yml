@@ -1,0 +1,10 @@
+nav:
+  label: Główne
+  pagesHeading: Strony
+  soonHeading: Wkrótce
+  live: trwa
+  pages:
+    home: Start
+    cactuJam: CactuJam
+    wiki: CactuWiki
+    minecraft: Minecraft

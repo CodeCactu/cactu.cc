@@ -1,3 +1,4 @@
+import { getApiError } from "@fet/server"
 import { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorNegative } from "@fet/loggers/log"
 import { authReq, getSessionDeletionHeadersInit } from "."
@@ -27,6 +28,19 @@ export function deleteUserSessionEndpoint( req:Bun.BunRequest ) {
   const res = Response.json( `` )
   for (const [ key, value ] of getSessionDeletionHeadersInit()) res.headers.append( key, value )
   return res
+}
+
+
+
+/** A user's avatar (WebP or AVIF). Its address changes with every new avatar (`avatarUri`), so it is cached for good */
+export async function getUserAvatarEndpoint( req:Bun.BunRequest<`/api/users/:id/avatar`> ) {
+  const id = Number( req.params.id )
+  if (!Number.isSafeInteger( id ) || id < 1) return getApiError( `NOT_FOUND`, 404 )
+
+  const file = await User.getAvatar( id )
+  if (!file) return getApiError( `NOT_FOUND`, 404 )
+
+  return new Response( file, { headers:{ "Cache-Control":`public, max-age=31536000, immutable` } } )
 }
 
 

@@ -1,0 +1,26 @@
+@layer features {
+  /*
+    Clipped to the hole's box: the world's canvas runs a few px past it for the parallax, and the page must not grow by
+    them (on phones that widens the layout viewport, which then pushes the bottom tab bar below the screen)
+  */
+  .content {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+
+  /* Over the content, under what lies over it (the hero's character list), and never in the pointer's way */
+  .shadow {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    filter: drop-shadow( 3px 4px 8px #0000003a );
+    pointer-events: none;
+  }
+
+  .void {
+    position: absolute;
+    inset: 0;
+    background: #000;
+  }
+}

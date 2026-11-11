@@ -1,0 +1,66 @@
+---
+import { Font } from "astro:assets"
+import { createThemeStyle, createTintScript } from "@fet/theme"
+import { CHARACTER_IDS, CHARACTER_PARAM, SHOWN_CHARACTER_KEY, getTint } from "@fet/characters"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
+import ClientConfig from "@/config.astro"
+import VoidTrail from "./VoidTrail.svelte"
+import Rail from "./Rail.svelte"
+import BrandHead from "./BrandHead.svelte"
+import "./AppLayout.css"
+
+/** `drawsCharacter`: without one chosen in the URL, the page shows a new random character on every load (the home page) */
+type Props = { title?: string, description?: string, drawsCharacter?: boolean }
+
+const { title = `Cactu`, description, drawsCharacter = false } = Astro.props
+
+const tints = Object.fromEntries( CHARACTER_IDS.map( id => [ id, getTint( id ) ] ) )
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
+---
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style id="theme" is:inline set:html={createThemeStyle()}></style>
+
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="theme-color" content="#09090f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content="Cactu" />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={new URL( Astro.url.pathname, Astro.url )} />
+    <meta property="og:image" content={new URL( `/favicon-192.png`, Astro.url )} />
+
+    <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="/favicon-192.png" />
+
+    <Font cssVariable="--font-atkinson" preload />
+    <Font cssVariable="--font-jetbrains" preload />
+    <Font cssVariable="--font-cactu-family" preload />
+
+    <ClientConfig />
+
+    <script id="tint" is:inline set:html={createTintScript( tints, { param:CHARACTER_PARAM, storageKey:SHOWN_CHARACTER_KEY, isDrawnAnew:drawsCharacter } )}></script>
+
+    <slot name="head" />
+  </head>
+  <body>
+    <VoidTrail client:only="svelte" />
+    <BrandHead client:load />
+
+    <div class="page">
+      <Rail client:load currentPath={Astro.url.pathname} jamVotingOpenUntil={jamEdition?.votingOpenUntil ?? false} />
+
+      <main>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,5 +1,12 @@
 # Docker
 docker-compose.yml
 
-# Private files
-_*
+# Private files: `_` files at the root and at a module's root (backend/_release.sh); deeper `_` folders are code
+/_*
+/*/_*
+
+# Dependencies (the lint tools; each module has its own)
+/node_modules/
+
+# Screenshots and snapshots of the Playwright MCP server (its --output-dir in the local Claude Code config)
+/.playwright-mcp/

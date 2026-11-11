@@ -1,76 +1,55 @@
 ---
-import SquaresOverlayLayout from "@/layouts/SquaresOverlayLayout/index.astro"
-import classes from "./page.module.css"
-import GamesTable from "./_utils/GamesTable.svelte"
-import { loadCactuJamGames } from "@fet/backends/cactu/cactuJamGame"
-import TierLadderItem from "@fet/tierLadder/TierLadderItem.svelte"
-import { loadCactuJamCategories } from "@fet/backends/cactu/cactuJamCategory"
+import { createTranslator } from "@fet/translation"
+import { getJamPhase } from "@fet/cactuJam"
+import { loadCactuJamCategories, loadCactuJamEdition, loadCactuJamGames } from "@fet/backends/cactu"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import { describeCategories } from "./_page/categories"
+import translation from "./_page/_translation"
+import VotingBoard from "./_page/VotingBoard.svelte"
+import JamTitle from "./_page/JamTitle.svelte"
+import JamHeader from "./_page/JamHeader.svelte"
+import EditionTerms from "./_page/EditionTerms.svelte"
+import BoardUnavailable from "./_page/BoardUnavailable.svelte"
 
-Astro.cache.set({
-  maxAge: 60 * 60 * 24,
-  swr: 60 * 60,
-})
+const t = createTranslator( translation )
 
-const [ games, categories ] = await Promise.all([
-  loadCactuJamGames(),
-  loadCactuJamCategories(),
-])
+// The running jam, then its games: a part the backend did not give is null, and the edition is undefined when it failed
+// (null: none announced yet, so no games to ask for)
+const renderRequest = Astro.request
+const edition = await loadCactuJamEdition( `@current`, { renderRequest } ).catch( () => undefined )
+const voting = !edition ? null : await Promise.all([ loadCactuJamGames( edition.number, { renderRequest } ), loadCactuJamCategories( edition.number, { renderRequest } ) ]).then(
+  ([ games, categories ]) => ({ games, categories:describeCategories( categories ) }),
+  () => null,
+)
+
+// Without the backend the page still shows the jam, with a note in place of what failed: not cached, so the next visit
+// tries again. With no edition announced the page is cached briefly, to show the next one soon after it is saved.
+// Tagged `gamejams`: the backend drops it when it saves a jam, its games or a thumbnail
+const isUnavailable = edition === undefined || (edition !== null && !voting)
+
+if (isUnavailable) Astro.response.status = 503
+else if (edition === null) Astro.cache.set({ maxAge:60 * 5, swr:60 * 5, tags:[ `gamejams` ] })
+else Astro.cache.set({ maxAge:60 * 30, swr:60 * 60, tags:[ `gamejams` ] })
+
+const phase = edition ? getJamPhase( edition.votingOpenUntil ) : undefined
+const title = edition ? t( `meta.title`, { number:edition.number } ) : t( `meta.titleWithoutEdition` )
+const description = edition ? t( `meta.description`, { number:edition.number } ) : t( `meta.descriptionWithoutEdition` )
+
+// The navigation starts a little below the full logo (there is no hero to start at the bottom of): 156 px from the top,
+// less the rail's top (24 px) and the signet's box (79 px). The content keeps the same gap from the rail as its columns keep
+// from each other, measured from the rail's widest thing: the account, whose edge reaches 5 px past the rail's
+const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-inset:calc( var( --column-gap ) + 5px ) }`
 ---
-<SquaresOverlayLayout compact squaresSurfaceSize={20} squaresBodyClass={classes.gamesArea}>
-  <main>
-    <div class="prose">
-      <h1>
-        <span style="color:var( --color-green )">Cactu</span>
-        <span style="color:var( --color-yellow )">Jam</span>
-      </h1>
+<AppLayout {title} {description}>
+  <style slot="head" id="cactuJam" is:inline set:html={pageStyle}></style>
 
-      <GamesTable client:load games={games} categories={categories} />
-    </div>
-  </main>
+  <JamHeader client:load>
+    <JamTitle number={edition?.number} {phase} />
+  </JamHeader>
 
-  <Fragment slot="squares-body">
-    <section class={classes.preview}>
-      <div class="prose">
-        <h2>Instrukcja</h2>
+  {edition && <EditionTerms {edition} />}
 
-        <ul>
-          <li class="mobileHide">
-            Najedź kursorem na kafelek gry aby zobaczyć jej opis
-          </li>
-
-          <li>
-            Kliknij na kafelek z grą aby panel gry zachował widoczność
-          </li>
-
-          <li>
-            Przeciągaj gry z listy źródłowej na poszczególne wiersze kategorii
-          </li>
-
-          <li>
-            Przeciągnij grę z tabeli ocen nad listę źródłową aby usunąć dany głos
-          </li>
-
-          <li>
-            Rozdysponuj wszystkie gry we wszystkich kategoriach aby mieć ważny głos
-          </li>
-
-          <li>
-            Każda akcja jest automatycznie zapisywana
-          </li>
-
-          <li>
-            <b>Aby oceniać musisz być zalogowany</b>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class={classes.listArea} data-source-area>
-      <h3>Gry</h3>
-
-      <ol class={classes.list}>
-        {games.map( game => <TierLadderItem client:load assignment={game} />)}
-      </ol>
-    </section>
-  </Fragment>
-</SquaresOverlayLayout>
+  {edition && voting && phase
+    ? <VotingBoard client:load jamNumber={edition.number} games={voting.games} categories={voting.categories} votingOpenUntil={edition.votingOpenUntil} isVoting={phase.isVoting} />
+    : <BoardUnavailable isAnnounced={edition !== null} />}
+</AppLayout>

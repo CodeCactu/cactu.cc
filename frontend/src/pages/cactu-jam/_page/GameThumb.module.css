@@ -1,0 +1,26 @@
+.thumb {
+  display: block;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  background: #ffffff0a;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: color-mix( in oklab, var( --glow ) 22%, transparent );
+  color: var( --color-text );
+  font: var( --font-cactu );
+  font-size: 22px;
+}

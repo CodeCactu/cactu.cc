@@ -1,0 +1,224 @@
+/*
+  A category's table: its rows are quiet smooth surfaces, their rating in the cactu font, lit greener the higher it is. The
+  rows' corners round like the cactu letters: wide at the table's top and bottom, tight between the rows
+*/
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.title {
+  font: var( --font-cactu );
+  font-size: 30px;
+  letter-spacing: var( --letter-spacing-cactu );
+}
+
+.description {
+  max-width: 62ch;
+  margin-top: 6px;
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.label {
+  color: var( --color-text-faint );
+  font: var( --font-label );
+  letter-spacing: var( --letter-spacing-label );
+  text-transform: uppercase;
+}
+
+.count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.count b {
+  font-size: 18px;
+}
+
+.count .label {
+  font-size: 10px;
+}
+
+.category.isDone .count b {
+  color: var( --color-positive );
+}
+
+.category.isDone .count b::before {
+  content: "✓ ";
+}
+
+/* In a row, games further right are rated higher */
+.scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 16px 14px 8px 86px;
+  font-size: 10px;
+}
+
+.tiers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tier {
+  display: grid;
+  grid-template: "rating games" auto "rating text" auto / 72px minmax( 0, 1fr );
+  overflow: hidden;
+  border-radius: var( --radius-tight );
+  background: var( --color-card );
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.tier:first-child {
+  border-top-left-radius: var( --radius-big );
+  border-top-right-radius: var( --radius-big );
+}
+
+.tier:last-child {
+  border-bottom-left-radius: var( --radius-big );
+  border-bottom-right-radius: var( --radius-big );
+}
+
+/* Under a dragged game: a row that takes it lights up, a row that refuses it turns red */
+.tier.isOver {
+  background: color-mix( in oklab, var( --glow ) 14%, var( --color-card ) );
+  box-shadow: inset 0 0 0 2px color-mix( in oklab, var( --glow ) 60%, transparent );
+}
+
+.tier.isBlocked {
+  background: color-mix( in oklab, var( --color-negative ) 12%, var( --color-card ) );
+  box-shadow: inset 0 0 0 2px color-mix( in oklab, var( --color-negative ) 55%, transparent );
+}
+
+/* The rating: lit greener the higher it is */
+.rating {
+  grid-area: rating;
+  display: grid;
+  place-items: center;
+  background: #ffffff05;
+  color: color-mix( in oklab, var( --color-positive ) var( --tier-light ), var( --color-text-faint ) );
+  font: var( --font-cactu );
+  font-size: 34px;
+}
+
+.games {
+  grid-area: games;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  min-height: 88px;
+  padding: 12px 14px 8px;
+}
+
+.text {
+  grid-area: text;
+  padding: 0 14px 12px;
+  color: var( --color-text-faint );
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.empty {
+  align-self: center;
+  padding-left: 4px;
+  color: color-mix( in oklab, var( --color-text-faint ) 70%, transparent );
+  font-size: 13px;
+}
+
+/* A game in a table */
+.tile {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+
+.button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  box-shadow: 0 3px 0 #00000070;
+  transition: translate 0.2s;
+}
+
+/* A press on a game (also a long one, on touch) is the start of a drag: no text selection, no menu for its picture */
+.button.isDraggable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.button:hover {
+  translate: 0 -3px;
+}
+
+.button:focus-visible {
+  outline: 2px solid var( --glow );
+  outline-offset: 3px;
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+}
+
+.tile.isOpen .button {
+  outline: 2px solid var( --color-positive );
+  outline-offset: 3px;
+}
+
+/* Where the dragged game will land: an empty slot of its size */
+.tile.isSlot {
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  background: color-mix( in oklab, var( --glow ) 10%, transparent );
+  outline: 2px dashed color-mix( in oklab, var( --glow ) 70%, transparent );
+  outline-offset: -2px;
+}
+
+@media (max-width: 820px) {
+  .head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .count {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .scale {
+    margin-left: 58px;
+  }
+
+  .tier {
+    grid-template-columns: 48px minmax( 0, 1fr );
+  }
+
+  .rating {
+    font-size: 26px;
+  }
+
+  .games {
+    gap: 8px;
+    min-height: 74px;
+    padding: 10px;
+  }
+
+  .tile {
+    width: 54px;
+    height: 54px;
+  }
+}

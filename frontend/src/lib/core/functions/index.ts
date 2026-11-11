@@ -19,3 +19,4 @@ export * from "./stringUtils"
 export * from "./timeUtils"
 
 export { default as sleep } from "./sleep"
+export * from "./random"

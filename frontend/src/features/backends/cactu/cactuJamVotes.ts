@@ -1,23 +1,27 @@
 import { queryClient } from "../queryClient"
 import fetchCactu from "./fetchCactu"
+import type { GameId } from "./cactuJamGame"
+import type { CactuJamNumber } from "./cactuJamEdition"
 
 export type CategoryName = string
-export type VotesInCategory = Record<string, string[]>
+export type VotesInCategory = Record<string, GameId[]>
 export type CactuJamUserVotes = Record<CategoryName, VotesInCategory>
 
-const urn = `/api/games/votes/@my`
-
-export function loadCactuJamUserVotes() {
-  return fetchCactu<{ votes: CactuJamUserVotes }>( urn, { credentials:`include` } ).then( r => r.votes )
+export function loadCactuJamUserVotes( jamNumber:CactuJamNumber ) {
+  return fetchCactu<{ votes: CactuJamUserVotes }>( createUrn( jamNumber ), { credentials:`include` } ).then( r => r.votes )
 }
 
-export function saveCactuJamUserVotes( votes:CactuJamUserVotes ) {
-  return fetchCactu( urn, { method:`PUT`, body:{ votes }, credentials:`include` } )
+export function saveCactuJamUserVotes( jamNumber:CactuJamNumber, votes:CactuJamUserVotes ) {
+  return fetchCactu( createUrn( jamNumber ), { method:`PUT`, body:{ votes }, credentials:`include` } )
 }
 
-export function queryCactuJamVotes() {
+export function queryCactuJamVotes( jamNumber:CactuJamNumber ) {
   return queryClient.query({
-    queryKey: [ urn ],
-    queryFn: () => loadCactuJamUserVotes(),
+    queryKey: [ createUrn( jamNumber ) ],
+    queryFn: () => loadCactuJamUserVotes( jamNumber ),
   })
+}
+
+function createUrn( jamNumber:CactuJamNumber ) {
+  return `/api/gamejams/${jamNumber}/votes/@my`
 }

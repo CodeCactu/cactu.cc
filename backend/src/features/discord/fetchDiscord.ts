@@ -5,7 +5,7 @@ export default async function fetchDiscord<T>( url:string, init?:RequestInit ) {
 
   return fetch( uri, {
     headers: {
-      "Authorization": `Bot ${config.botToken}`,
+      "Authorization": `Bot ${config.CACTU_BOT_TOKEN}`,
       "Content-Type": `application/json`,
       ...init?.headers,
     },

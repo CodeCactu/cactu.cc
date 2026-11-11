@@ -1,15 +1,21 @@
 ---
-import SquaresOverlayLayout from "@/layouts/SquaresOverlayLayout/index.astro";
-import CactuBanner from "./_utils/CactuBanner/index.astro"
-import "./page.css"
+import { createTranslator } from "@fet/translation"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import { createHeroStyle } from "./_page/heroStyle"
+import translation from "./_page/_translation"
+import Hero from "./_page/Hero.svelte"
 
-Astro.cache.set({
-  maxAge: 60 * 60 * 24,
-  swr: 60 * 60,
-})
+const t = createTranslator( translation )
+
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
+
+if (jamEdition !== undefined) Astro.cache.set({ maxAge:60 * 60 * 24, swr:60 * 60, tags:[ `gamejams` ] })
 ---
-<SquaresOverlayLayout>
-  <main>
-    <CactuBanner />
-  </main>
-</SquaresOverlayLayout>
+<AppLayout description={t( `meta.description` )} drawsCharacter>
+  <style slot="head" id="hero" is:inline set:html={createHeroStyle()}></style>
+
+  <h1 class="visuallyHidden">{t( `meta.title` )}</h1>
+
+  <Hero client:only="svelte" />
+</AppLayout>

@@ -1,0 +1,102 @@
+/* The reset, then the page's base: the void with the character's faint glows, the text, and focus rings */
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  background: var( --background-page );
+  scrollbar-color: color-mix( in oklab, var( --glow ) 25%, var( --color-void ) ) var( --color-void );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  position: relative;
+  overflow-x: hidden;
+  color: var( --color-text );
+  font: var( --font-body );
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+h1, h2, h3 {
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+ol, ul {
+  list-style: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+
+svg {
+  vertical-align: middle;
+}
+
+fieldset {
+  border: 0;
+}
+
+a, button, input {
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+}
+
+a, button, label {
+  cursor: pointer;
+}
+
+input:not( [type="radio"], [type="checkbox"], [hidden] ) {
+  display: block;
+  border: 0;
+  background: none;
+}
+
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-cancel-button,
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+input[type="date"]::-webkit-inner-spin-button,
+input[type="date"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+:focus-visible {
+  border-radius: var( --radius-tight );
+  outline: 3px solid var( --glow );
+  outline-offset: 4px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset( 50% );
+}
