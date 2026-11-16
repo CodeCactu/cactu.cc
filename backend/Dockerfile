@@ -1,6 +1,6 @@
-# Etap 1: Instalacja zależności
-FROM oven/bun:latest AS base
-WORKDIR /usr/src/app
+FROM oven/bun:1.4.4-alpine AS build
+
+WORKDIR /app
 
 COPY package.json bun.lock tsconfig.json ./
 
@@ -9,15 +9,25 @@ RUN bun install --frozen-lockfile
 COPY app.ts ./
 COPY src ./src
 
+# Bundle the app with its dependencies; only sharp stays outside, as it loads native binaries
+RUN bun build app.ts --target=bun --minify --sourcemap=linked --external=sharp --outdir=release
+
+WORKDIR /app/release
+
+RUN echo '{}' > package.json \
+  && bun add sharp@$(bun --print 'require( "../node_modules/sharp/package.json" ).version')
 
 
-FROM oven/bun:latest AS release
+
+FROM oven/bun:1.4.4-alpine AS runtime
+
 WORKDIR /usr/src/app
 
-COPY --from=base /usr/src/app/ ./
-
+ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 
-EXPOSE 3000
+COPY --from=build /app/release ./
 
-CMD [ "bun", "run", "app.ts" ]
+EXPOSE 3001
+
+CMD [ "bun", "app.js" ]

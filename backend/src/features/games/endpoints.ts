@@ -1,18 +1,16 @@
 import z from "zod"
 import { getTrueColor } from "@lib/logger"
 import { compressImage } from "@lib/images"
-import { getApiError } from "@fet/server"
+import { getApiError, type ReqCtx } from "@fet/server"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
-import loadDiscordUser from "@fet/discord/loadDiscordUser"
 import { User } from "@fet/auth/user"
 import { getUserVotes, saveVotes } from "./votes"
 import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
 import { getAllEditions, getCurrentEdition, getEdition, isVotingOpen, saveEdition, type Edition } from "./edition"
 import { getUserComments, saveComment } from "./comments"
 import { categories } from "./categories"
-
-const DISCORD_UNKNOWN_USER = 10013
+import type { AdminReqCtx, AuthReqCtx } from "@fet/auth"
 
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024
 
@@ -65,7 +63,7 @@ export async function getGamejamsEndpoint() {
 }
 
 /** The jam `:number`; `@current` is the running one, null before the first (not an error: the site shows "none yet") */
-export async function getGamejamEndpoint( req:Bun.BunRequest<`/api/gamejams/:number`> ) {
+export async function getGamejamEndpoint({ req }:ReqCtx<`/api/gamejams/:number`>) {
   if (req.params.number === CURRENT_JAM) return Response.json({ gamejam:getCurrentEdition() })
 
   const jam = findJam( req.params.number )
@@ -75,7 +73,7 @@ export async function getGamejamEndpoint( req:Bun.BunRequest<`/api/gamejams/:num
 }
 
 /** Creates or replaces the jam `:number` (a number, not `@current`); only admins may (`withAdmin`) */
-export async function updateGamejamEndpoint( req:Bun.BunRequest, adminName:string ) {
+export async function updateGamejamEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number`>) {
   const number = parseId( req.params.number )
   if (number === null) return getApiError( `BAD_REQUEST`, 400 )
 
@@ -91,7 +89,7 @@ export async function updateGamejamEndpoint( req:Bun.BunRequest, adminName:strin
   return Response.json({ gamejam })
 }
 
-export async function getGamejamCategoriesEndpoint( req:Bun.BunRequest<`/api/gamejams/:number/categories`> ) {
+export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/gamejams/:number/categories`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -101,7 +99,7 @@ export async function getGamejamCategoriesEndpoint( req:Bun.BunRequest<`/api/gam
 /* Games */
 
 /** The games of the jam `:number`, in the order they were added */
-export async function getGamejamGamesEndpoint( req:Bun.BunRequest<`/api/gamejams/:number/games`> ) {
+export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/gamejams/:number/games`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -114,7 +112,7 @@ export async function getGamejamGamesEndpoint( req:Bun.BunRequest<`/api/gamejams
  * by their Discord account: their user is created from it when they have never logged in, else synced with it. Answers with
  * the games' ids by slug, and the deleted slugs
  */
-export async function updateGamejamGamesEndpoint( req:Bun.BunRequest, adminName:string ) {
+export async function updateGamejamGamesEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number/games`>) {
   const jam = findJam( req.params.number, { allowsCurrent:false } )
   if (jam instanceof Response) return jam
 
@@ -127,13 +125,10 @@ export async function updateGamejamGamesEndpoint( req:Bun.BunRequest, adminName:
   for (const { authorDiscordId } of parsed.data.games) {
     if (authorIds.has( authorDiscordId )) continue
 
-    // Discord answers an unknown user with its code 10013; anything else without a user (a rate limit, an outage) is not the
-    // list's fault, and the list can be sent again shortly
-    const discordUser = await loadDiscordUser( authorDiscordId ).catch( () => null )
-    if ((discordUser as null | { code?: number })?.code === DISCORD_UNKNOWN_USER) return getApiError( `UNKNOWN_AUTHOR`, 400 )
-    if (!discordUser?.id) return getApiError( `DISCORD_UNAVAILABLE`, 503 )
+    const author = await User.syncWithDiscordId( authorDiscordId )
+    if (author === `UNKNOWN_DISCORD_USER`) return getApiError( `UNKNOWN_AUTHOR`, 400 )
+    if (author === `DISCORD_UNAVAILABLE`) return getApiError( author, 503 )
 
-    const author = await User.syncWithDiscord({ id:discordUser.id, name:discordUser.global_name ?? discordUser.username, avatarHash:discordUser.avatar })
     authorIds.set( authorDiscordId, author.id )
   }
 
@@ -149,7 +144,7 @@ export async function updateGamejamGamesEndpoint( req:Bun.BunRequest, adminName:
  * The thumbnail of the game `:slug` of the jam `:number`. Its address changes with every new image (`thumbnailUri`), so it is
  * cached for good; the path never reaches the file system, only the game's stored file name does
  */
-export async function getGameThumbnailEndpoint( req:Bun.BunRequest<`/api/gamejams/:number/games/:slug/thumbnail`> ) {
+export async function getGameThumbnailEndpoint({ req }:ReqCtx<`/api/gamejams/:number/games/:slug/thumbnail`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -163,7 +158,7 @@ export async function getGameThumbnailEndpoint( req:Bun.BunRequest<`/api/gamejam
  * Replaces the thumbnail of the game `:slug` of the jam `:number` with the request's body: a PNG, JPEG, WebP or AVIF image, at
  * most `MAX_THUMBNAIL_BYTES`, stored compressed (`compressImage`); only admins may (`withAdmin`)
  */
-export async function updateGameThumbnailEndpoint( req:Bun.BunRequest, adminName:string ) {
+export async function updateGameThumbnailEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number/games/:slug/thumbnail`>) {
   const jam = findJam( req.params.number, { allowsCurrent:false } )
   if (jam instanceof Response) return jam
 
@@ -189,14 +184,14 @@ export async function updateGameThumbnailEndpoint( req:Bun.BunRequest, adminName
 
 /* The user's votes and comments */
 
-export async function getMyVotesEndpoint( req:Bun.BunRequest, user:User ) {
+export async function getMyVotesEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/votes/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
   return Response.json({ votes:getUserVotes( jam.number, user.id ) })
 }
 
-export async function updateMyVotesEndpoint( req:Bun.BunRequest, user:User ) {
+export async function updateMyVotesEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/votes/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
   if (!isVotingOpen( jam )) return getApiError( `VOTING_ENDED`, 403 )
@@ -213,14 +208,14 @@ export async function updateMyVotesEndpoint( req:Bun.BunRequest, user:User ) {
   return Response.json({ votes })
 }
 
-export async function getMyCommentsEndpoint( req:Bun.BunRequest, user:User ) {
+export async function getMyCommentsEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/comments/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
   return Response.json({ comments:getUserComments( jam.number, user.id ) })
 }
 
-export async function updateMyCommentEndpoint( req:Bun.BunRequest, user:User ) {
+export async function updateMyCommentEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/comments/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
   if (!isVotingOpen( jam )) return getApiError( `VOTING_ENDED`, 403 )

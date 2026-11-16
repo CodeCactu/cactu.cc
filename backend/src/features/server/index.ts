@@ -1,5 +1,14 @@
 import logInfo from "@fet/loggers/logInfo"
 
+export type ReqCtx<Path extends string = string> = {
+  req: Bun.BunRequest<Path>
+  server: Bun.Server<unknown>
+}
+
+export type AnyReqCtx = ReqCtx<never>
+
+export type ContextHandler<Context extends AnyReqCtx> = (context:Context) => Response | Promise<Response>
+
 const CORS_ORIGINS = [ `http://localhost:3000`, `http://localhost:4321`, `https://cactu.cc` ]
 const CORS_HEADERS = {
   "Access-Control-Allow-Methods": `GET, POST, PUT, PATCH, DELETE, OPTIONS`,
@@ -21,8 +30,8 @@ export function checkCors( req:Request ): `SAME_ORIGIN` | (string & {}) | null {
   return origin
 }
 
-export function withCors( handler:(req:Bun.BunRequest<any>) => Response | Promise<Response> ) { // eslint-disable-line @typescript-eslint/no-explicit-any -- It can be any path
-  return async(req:Bun.BunRequest) => {
+export function withCors<Path extends string>( handler:ContextHandler<ReqCtx<Path>> ) {
+  return async(req:Bun.BunRequest<Path>, server:Bun.Server<unknown>) => {
     const origin = checkCors( req )
 
     if (!origin) {
@@ -30,7 +39,7 @@ export function withCors( handler:(req:Bun.BunRequest<any>) => Response | Promis
       return new Response( null, { status:401 } )
     }
 
-    const res = await handler( req )
+    const res = await handler({ req, server })
 
     if (origin === `SAME_ORIGIN`) return res
     return withCorsHeaders( origin, res )
