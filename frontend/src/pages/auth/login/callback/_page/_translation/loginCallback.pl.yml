@@ -1,0 +1,11 @@
+meta:
+  title: Logowanie · Cactu
+headings:
+  loggingIn: Logowanie…
+  failed: Nie udało się zalogować
+  missing: Brak danych logowania
+phrases:
+  missing: Ten adres otwiera się z linku logowania. Możesz zalogować się stąd jeszcze raz.
+actions:
+  login: Zaloguj się
+  home: Strona główna

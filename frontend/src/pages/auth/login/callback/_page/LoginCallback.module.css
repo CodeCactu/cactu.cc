@@ -1,0 +1,70 @@
+.callback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 62ch;
+  padding: 156px 36px 120px 33px;
+}
+
+.title {
+  font: var( --font-cactu );
+  font-size: 34px;
+  letter-spacing: var( --letter-spacing-cactu );
+}
+
+.text {
+  color: var( --color-text-soft );
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.login,
+.home {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: translate 0.15s;
+}
+
+.login {
+  background: var( --color-positive );
+  box-shadow: 0 4px 0 var( --color-positive-deep );
+  color: var( --color-on-positive );
+}
+
+.login:hover {
+  translate: 0 -2px;
+}
+
+.login:active {
+  translate: 0 2px;
+  box-shadow: 0 2px 0 var( --color-positive-deep );
+}
+
+.home {
+  background: var( --color-hover );
+  color: var( --color-text );
+}
+
+.home:hover {
+  background: #ffffff16;
+}
+
+@media (max-width: 820px) {
+  .callback {
+    padding: 120px 16px 120px;
+  }
+}

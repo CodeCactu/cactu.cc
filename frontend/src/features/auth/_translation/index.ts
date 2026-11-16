@@ -3,18 +3,35 @@ import pl from "./auth.pl.yml"
 import type { Translation } from "@fet/translation"
 
 export type AuthTranslation = {
+  headings: {
+    login: string
+    logout: string
+  }
   labels: {
     guest: string
     account: string
     unavailable: string
+    or: string
+    botCode: string
   }
   actions: {
     login: string
     logout: string
+    loginWithDiscord: string
+    loginWithCode: string
+    close: string
+    stay: string
   }
   phrases: {
+    logoutNote: string
     loading: string
     unreachable: string
+    botCodeHint: string
+    invalidCode: string
+    tooManyAttempts: string
+    loginFailed: string
+    obsoleteCode: string
+    unreachableLogin: string
   }
 }
 

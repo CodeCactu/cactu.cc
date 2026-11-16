@@ -24,6 +24,15 @@ export type DiscordUser = {
   primary_guild: null | string
 }
 
-export default function loadDiscordUser( userId:string ) {
-  return fetchDiscord<DiscordUser>( `/users/${userId}` )
+type RateLimitRes = { message: string, retry_after: number, global: boolean }
+
+const ERROR_CODES = { general:0, unknownUser:10013, invalidFormBody:50035 } as const
+type ErrorRes = { code: typeof ERROR_CODES[ keyof typeof ERROR_CODES ], message: string }
+
+export default async function loadDiscordUser( userId:string ) {
+  const res = await fetchDiscord<DiscordUser | ErrorRes | RateLimitRes>( `/users/${userId}` )
+  if (`code` in res && res.code === ERROR_CODES.unknownUser) return null
+  if (!(`id` in res)) throw new Error( `Discord answered: ${res.message}` )
+
+  return res
 }

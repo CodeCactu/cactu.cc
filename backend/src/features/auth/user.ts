@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs"
 import { compressImage, createImageFileName } from "@lib/images"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
+import loadDiscordUser, { type DiscordUser } from "@fet/discord/loadDiscordUser"
 import getDiscordAvatarUri from "@fet/discord/getDiscordAvatarUri"
 import db from "@/db"
 
@@ -9,7 +10,7 @@ export type UserIntegrations = {
   discord?: { id: string, avatarHash: null | string }
 }
 
-export type DiscordProfile = { id: string, name: string, avatarHash: null | string }
+type DiscordProfile = { id: string, name: string, avatarHash: null | string }
 
 type SerializedUser = {
   id: number
@@ -66,7 +67,8 @@ export class User {
    * and when a game's author is saved. The avatar is copied only when Discord's has changed; if copying fails, the old one
    * stays and the next sync tries again
    */
-  static async syncWithDiscord( profile:DiscordProfile ) {
+  static async syncWithDiscord( discordUser:DiscordUser ) {
+    const profile:DiscordProfile = { id:discordUser.id, name:discordUser.global_name || discordUser.username, avatarHash:discordUser.avatar }
     const user = User.getByDiscordId( profile.id ) ?? User.#create( profile )
     const storedAvatarHash = user.integrations.discord?.avatarHash ?? null
 
@@ -80,6 +82,14 @@ export class User {
     user.#save()
 
     return user
+  }
+
+  static async syncWithDiscordId( discordId:string ) {
+    const discordUser = await loadDiscordUser( discordId ).catch( () => undefined )
+    if (discordUser === undefined) return `DISCORD_UNAVAILABLE`
+    if (discordUser === null) return `UNKNOWN_DISCORD_USER`
+
+    return User.syncWithDiscord( discordUser )
   }
 
   static async getAvatar( id:number ) {

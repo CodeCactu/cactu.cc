@@ -28,9 +28,23 @@ const [ config ] = prepareConfig({
       return envValue
     },
   },
+  CACTU_BOT_SECRET: {
+    description: `A secret (at least 32 characters) of the Discord bot's service, sent as \`Authorization: Bearer <secret>\` to create login codes; unset, logging in with the bot is off`,
+    rawValue: process.env.CACTU_BOT_SECRET,
+    optional: true,
+    parser: envValue => {
+      if (envValue.length < 32) throw new Error( `CACTU_BOT_SECRET must be at least 32 characters long` )
+      return envValue
+    },
+  },
   CACTU_FRONTEND_ORIGIN: {
-    description: `The frontend's origin (e.g. https://cactu.cc), told after a save to drop its cached pages (with CACTU_ADMIN_SECRET, which it must share); unset, the pages refresh only when their cache expires`,
+    description: `The frontend's public origin (e.g. https://cactu.cc): the Discord bot's login links lead there, and the backend tells it to drop its cached pages after a save (with CACTU_ADMIN_SECRET, which it must share); unset, there are no login links and the pages refresh only when their cache expires`,
     rawValue: process.env.CACTU_FRONTEND_ORIGIN,
+    optional: true,
+  },
+  CACTU_FRONTEND_INTERNAL_ORIGIN: {
+    description: `The frontend's origin as the backend reaches it (e.g. http://frontend:3000 in a Docker network), for dropping its cached pages; unset, CACTU_FRONTEND_ORIGIN is used`,
+    rawValue: process.env.CACTU_FRONTEND_INTERNAL_ORIGIN,
     optional: true,
   },
 })

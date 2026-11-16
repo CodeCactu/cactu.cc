@@ -12,7 +12,7 @@
 <script lang="ts">
   import { createTranslator, defaultLanguage } from "@fet/translation"
   import { Icon } from "@fet/icons"
-  import { auth } from "@fet/auth"
+  import { LOGIN_DIALOG_ID } from "@fet/auth"
   import translation from "./_translation"
   import classes from "./Guide.module.css"
   import type { Progress } from "./votes"
@@ -81,7 +81,7 @@
   {:else if mode === `guest`}
     <section class={classes.note}>
       <p><b>{t( `phrases.loginNote` )}</b> {t( `phrases.loginNoteMore` )}</p>
-      <a class={classes.button} href={auth.getDiscordIntegrationLink()} onclick={() => auth.rememberReturn()}>{t( `actions.login` )}</a>
+      <button class={classes.button} type="button" aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</button>
     </section>
   {:else if mode === `ended`}
     <p class={classes.note}>{t( `phrases.votingEndedNote` )}</p>

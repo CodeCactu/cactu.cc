@@ -8,7 +8,21 @@ type RawUser = {
 }
 
 export type SessionData = { expiresAt: number, user: RawUser }
+
+export type LoginFailure = { code: LoginErrorCode }
+
+type LoginErrorCode =
+  | `MISSING_CODE`
+  | `OBSOLETE_CODE`
+  | `UNKNOWN_FAILURE`
+  | `INVALID_LOGIN_CODE`
+  | `TOO_MANY_ATTEMPTS`
+  | `UNREACHABLE`
+
 type SessionRes = { code: string } | SessionData
+
+const LOGIN_METHODS = [ `discord`, `discord-bot` ] as const
+export type LoginMethod = typeof LOGIN_METHODS[ number ]
 
 /**
  * The longest wait for one expiry check, in ms: `setTimeout` can't wait past 2³¹ ms (about 24.8 days) and fires at once
@@ -24,16 +38,17 @@ export default class Session {
   static #expirationTimerId = -1 // eslint-disable-line sonarjs/public-static-readonly
   static #data: undefined | null | Promise<null | SessionData> = undefined // eslint-disable-line sonarjs/public-static-readonly
 
-  static create( code:string ) {
-    Session.#data = fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions`, {
+  static create( method:LoginMethod, code:string ) {
+    return fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions`, {
       method: `POST`,
       credentials: `include`,
-      body: JSON.stringify({ code }),
-    } ).then<SessionRes>( res => res.json() )
-      .then( data => `code` in data ? null : data )
-      .catch( () => null )
-
-    return Session.#data
+      body: JSON.stringify({ method, code }),
+    } ).then<LoginFailure | SessionData>( res => res.json() )
+      .catch( () => ({ code:`UNREACHABLE` }) satisfies LoginFailure )
+      .then( result => {
+        if (!(`code` in result)) Session.#data = Promise.resolve( result )
+        return result
+      } )
   }
 
   /**
@@ -97,4 +112,8 @@ export default class Session {
   static stopExpirationTimer() {
     window.clearTimeout( Session.#expirationTimerId )
   }
+}
+
+export function isLoginMethod( value:null | string ): value is LoginMethod {
+  return LOGIN_METHODS.some( method => method === value )
 }

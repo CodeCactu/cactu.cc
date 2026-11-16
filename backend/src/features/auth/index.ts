@@ -1,9 +1,18 @@
 import { createHash, timingSafeEqual } from "node:crypto"
-import { getApiError } from "@fet/server"
+import { getApiError, type AnyReqCtx, type ContextHandler, type ReqCtx } from "@fet/server"
 import config from "@/config"
 import { User } from "./user"
 import { Session } from "./session"
 import logAuth from "./logAuth"
+
+export type AuthFields = { user: User }
+
+export type AdminFields = { adminName: string }
+
+export type AuthReqCtx<Path extends string = string> = ReqCtx<Path> & AuthFields
+export type AdminReqCtx<Path extends string = string> = ReqCtx<Path> & AdminFields
+
+export const LOGIN_CALLBACK_PATH = `/auth/login/callback`
 
 export function getSessionToken( req:Bun.BunRequest ) {
   return req.cookies.get( `sessionToken` )
@@ -35,15 +44,15 @@ export function getSessionDeletionHeadersInit() {
   ] satisfies HeadersInit
 }
 
-export function withAuth( handler:(req:Bun.BunRequest, user:User) => Response | Promise<Response> ) {
-  return async(req:Bun.BunRequest) => {
-    const session = authReq( req )
+export function withAuth<Context extends AnyReqCtx>( handler:ContextHandler<Context & AuthFields> ) {
+  return async(context:Context) => {
+    const session = authReq( context.req )
     if (!session) return getApiError( `UNAUTHORIZED`, 401 )
 
     const user = User.get( session.userId )
     if (!user) return getApiError( `UNAUTHORIZED`, 401 )
 
-    const res = await handler( req, user )
+    const res = await handler({ ...context, user })
 
     for (const [ key, value ] of getSessionCreationHeadersInit( session )) res.headers.append( key, value )
 
@@ -56,19 +65,28 @@ export function withAuth( handler:(req:Bun.BunRequest, user:User) => Response | 
  * (`Authorization: Bearer <CACTU_ADMIN_SECRET>`), or a logged-in user whose Discord account is listed in `CACTU_ADMIN_IDS`. A wrong secret is refused
  * outright, without falling back to the session
  */
-export function withAdmin( handler:(req:Bun.BunRequest, adminName:string) => Response | Promise<Response> ) {
-  const handleUser = withAuth( (req, user) => {
-    const discordId = user.integrations.discord?.id
+export function withAdmin<Context extends AnyReqCtx>( handler:ContextHandler<Context & AdminFields> ) {
+  const handleUser = withAuth<Context>( context => {
+    const discordId = context.user.integrations.discord?.id
     if (!discordId || !config.CACTU_ADMIN_IDS?.includes( discordId )) return getApiError( `FORBIDDEN`, 403 )
-    return handler( req, user.name )
+    return handler({ ...context, adminName:context.user.name })
   } )
 
-  return async(req:Bun.BunRequest) => {
-    const secret = getBearerToken( req )
-    if (secret === null) return handleUser( req )
-    if (!isAdminSecret( secret )) return getApiError( `UNAUTHORIZED`, 401 )
+  return async(context:Context) => {
+    const secret = getBearerToken( context.req )
+    if (secret === null) return handleUser( context )
+    if (!isMatchingSecret( secret, config.CACTU_ADMIN_SECRET )) return getApiError( `UNAUTHORIZED`, 401 )
 
-    return handler( req, `backend` )
+    return handler({ ...context, adminName:`backend` })
+  }
+}
+
+export function withBot<Context extends AnyReqCtx>( handler:ContextHandler<Context> ) {
+  return (context:Context) => {
+    const secret = getBearerToken( context.req )
+    if (secret === null || !isMatchingSecret( secret, config.CACTU_BOT_SECRET )) return getApiError( `UNAUTHORIZED`, 401 )
+
+    return handler( context )
   }
 }
 
@@ -79,12 +97,10 @@ function getBearerToken( req:Bun.BunRequest ) {
   return authorization.slice( `Bearer `.length ).trim()
 }
 
-/** Compares in constant time (of the hashes, so also for secrets of another length), not to leak the secret by timing */
-function isAdminSecret( secret:string ) {
-  const adminSecret = config.CACTU_ADMIN_SECRET
-  if (!adminSecret) return false
+function isMatchingSecret( secret:string, expectedSecret:undefined | string ) {
+  if (!expectedSecret) return false
 
-  return timingSafeEqual( hashSecret( secret ), hashSecret( adminSecret ) )
+  return timingSafeEqual( hashSecret( secret ), hashSecret( expectedSecret ) )
 }
 
 function hashSecret( secret:string ) {

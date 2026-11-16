@@ -1,13 +1,14 @@
 import log, { logColorNegative } from "@fet/loggers/log"
 import config from "@/config"
+import type { AnyReqCtx, ContextHandler } from "@fet/server"
 
 /**
  * After a successful save, tells the frontend to drop its cached pages tagged with any of `tags`, so they show the change on
  * the next visit. A frontend that cannot be told is only logged: the save stands, and its pages refresh when their cache expires
  */
-export function withFrontendCacheInvalidation<TArgs extends unknown[]>( tags:string[], handler:(...args:TArgs) => Response | Promise<Response> ) {
-  return async(...args:TArgs) => {
-    const res = await handler( ...args )
+export function withFrontendCacheInvalidation<Context extends AnyReqCtx>( tags:string[], handler:ContextHandler<Context> ) {
+  return async(context:Context) => {
+    const res = await handler( context )
     if (!res.ok) return res
 
     return invalidateFrontendCache( tags ).then( () => res )
@@ -15,7 +16,7 @@ export function withFrontendCacheInvalidation<TArgs extends unknown[]>( tags:str
 }
 
 async function invalidateFrontendCache( tags:string[] ) {
-  const frontendOrigin = config.CACTU_FRONTEND_ORIGIN
+  const frontendOrigin = config.CACTU_FRONTEND_INTERNAL_ORIGIN ?? config.CACTU_FRONTEND_ORIGIN
   const adminSecret = config.CACTU_ADMIN_SECRET
   if (!frontendOrigin || !adminSecret) return
 

@@ -1,0 +1,14 @@
+---
+import { createTranslator } from "@fet/translation"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import translation from "./_page/_translation"
+import LoginCallback from "./_page/LoginCallback.svelte"
+
+const t = createTranslator( translation )
+const pageStyle = `:root { --rail-nav-offset:53px }`
+---
+<AppLayout title={t( `meta.title` )}>
+  <style slot="head" id="loginCallback" is:inline set:html={pageStyle}></style>
+
+  <LoginCallback client:load />
+</AppLayout>

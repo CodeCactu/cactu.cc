@@ -3,7 +3,8 @@ import logInfo from "@fet/loggers/logInfo"
 import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
 import { withFrontendCacheInvalidation } from "@fet/frontend"
 import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserAvatarEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
-import { withAdmin, withAuth } from "@fet/auth"
+import { createLoginCodeEndpoint } from "@fet/auth/discordBot"
+import { withAdmin, withAuth, withBot } from "@fet/auth"
 
 const server = Bun.serve({
   port: 3001,
@@ -13,6 +14,9 @@ const server = Bun.serve({
     "/api/ping": Response.json({ message:`Pong` }),
     "/api/auth/sessions": {
       POST: withCors( createUserSessionEndpoint ),
+    },
+    "/api/auth/login-codes": {
+      POST: withCors( withBot( createLoginCodeEndpoint ) ),
     },
     "/api/auth/sessions/@my": {
       GET: withCors( withAuth( getUserSessionEndpoint ) ),

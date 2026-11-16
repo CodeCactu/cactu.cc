@@ -1,10 +1,26 @@
+headings:
+  login: Zaloguj się
+  logout: Wylogować się?
 labels:
   guest: Gość
   account: Konto
   unavailable: Chwilowa przerwa
+  or: albo
+  botCode: Kod od bota Cactu
 actions:
   login: Zaloguj się
   logout: Wyloguj
+  loginWithDiscord: Zaloguj przez Discord
+  loginWithCode: Zaloguj
+  close: Zamknij
+  stay: Zostań
 phrases:
+  logoutNote: Możesz zalogować się ponownie w każdej chwili.
   loading: Wczytywanie konta
   unreachable: Konto jest chwilowo niedostępne. Spróbujemy ponownie za moment, nic nie musisz robić.
+  botCodeHint: Wygeneruj jednorazowy kod logowania za pomocą bota na serwerze Cactu.
+  invalidCode: Kod jest nieprawidłowy albo wygasł. Poproś bota o nowy.
+  tooManyAttempts: Za dużo nieudanych prób. Spróbuj ponownie za kilka minut.
+  loginFailed: Nie udało się zalogować. Spróbuj ponownie za chwilę.
+  obsoleteCode: Logowanie przez Discord wygasło. Spróbuj jeszcze raz.
+  unreachableLogin: Serwer logowania nie odpowiada. Spróbuj ponownie za chwilę.

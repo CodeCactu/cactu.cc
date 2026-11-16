@@ -1,40 +1,15 @@
-import z from "zod"
-import { getApiError } from "@fet/server"
-import { logColorInfo } from "@fet/loggers/logInfo"
-import { logColorDimmed, logColorPositive } from "@fet/loggers/log"
+import { getApiError, type ReqCtx } from "@fet/server"
 import loadDiscordUserOAuth from "@fet/discord/loadDiscordUserOAuth"
 import config from "@/config"
 import { User } from "../user"
-import { Session } from "../session"
 import logAuth from "../logAuth"
-import { getUserSession } from "../endpoints"
-import { getSessionCreationHeadersInit } from ".."
+import { LOGIN_CALLBACK_PATH } from ".."
 
-const createSessionBodyScheme = z.object({ code:z.string() })
-
-export default async function createSessionWithDiscordEndpoint( req:Bun.BunRequest ) {
-  const body = createSessionBodyScheme.safeParse( await req.json() )
-  if (body.error) return getApiError( `MISSING_CODE` )
-
-  const discordUser = await authorizeByDiscord( req.headers.get( `origin` ) ?? ``, body.data.code )
+export async function loginWithDiscord( { req }:ReqCtx, code:string ) {
+  const discordUser = await authorizeByDiscord( `${req.headers.get( `origin` )}${LOGIN_CALLBACK_PATH}`, code )
   if (discordUser instanceof Response) return discordUser
 
-  const user = await User.syncWithDiscord({ id:discordUser.id, name:discordUser.global_name || discordUser.username, avatarHash:discordUser.avatar })
-  const session = await Session.create( user.id )
-
-  logAuth(
-    { value:`+ `, color:logColorPositive },
-    `User logged in (`,
-    { value:`#${user.id}`, color:logColorDimmed },
-    ` | `,
-    { value:user.name, color:logColorInfo },
-    `)`,
-  )
-
-  return Response.json( getUserSession( user ), {
-    status: 201,
-    headers: new Headers( getSessionCreationHeadersInit( session ) ),
-  } )
+  return User.syncWithDiscord( discordUser )
 }
 
 export async function authorizeByDiscord( redirectUri:string, code:string ) {
