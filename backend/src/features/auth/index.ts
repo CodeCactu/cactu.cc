@@ -82,9 +82,17 @@ export function withAdmin<Context extends AnyReqCtx>( handler:ContextHandler<Con
 }
 
 export function withBot<Context extends AnyReqCtx>( handler:ContextHandler<Context> ) {
+  return withBearerSecret( config.CACTU_BOT_SECRET, handler )
+}
+
+export function withMinecraftServer<Context extends AnyReqCtx>( handler:ContextHandler<Context> ) {
+  return withBearerSecret( config.CACTU_MINECRAFT_SECRET, handler )
+}
+
+function withBearerSecret<Context extends AnyReqCtx>( expectedSecret:undefined | string, handler:ContextHandler<Context> ) {
   return (context:Context) => {
     const secret = getBearerToken( context.req )
-    if (secret === null || !isMatchingSecret( secret, config.CACTU_BOT_SECRET )) return getApiError( `UNAUTHORIZED`, 401 )
+    if (secret === null || !isMatchingSecret( secret, expectedSecret )) return getApiError( `UNAUTHORIZED`, 401 )
 
     return handler( context )
   }

@@ -29,11 +29,34 @@ const [ config ] = prepareConfig({
     },
   },
   CACTU_BOT_SECRET: {
-    description: `A secret (at least 32 characters) of the Discord bot's service, sent as \`Authorization: Bearer <secret>\` to create login codes; unset, logging in with the bot is off`,
+    description: `A secret (at least 32 characters) of the Discord bot's service, sent as \`Authorization: Bearer <secret>\` to create login codes, and checked by the bot when the backend passes it events; unset, logging in with the bot is off and no events reach it`,
     rawValue: process.env.CACTU_BOT_SECRET,
     optional: true,
     parser: envValue => {
       if (envValue.length < 32) throw new Error( `CACTU_BOT_SECRET must be at least 32 characters long` )
+      return envValue
+    },
+  },
+  CACTU_BOT_ORIGIN: {
+    description: `The Discord bot service's origin as the backend reaches it (e.g. http://bot:3002 in a Docker network), for passing it events like the Minecraft server's (with CACTU_BOT_SECRET); unset, those events are dropped`,
+    rawValue: process.env.CACTU_BOT_ORIGIN,
+    optional: true,
+  },
+  CACTU_MINECRAFT_SECRET: {
+    description: `A secret (at least 32 characters) of the Minecraft server's plugins (their CC_API_LINK__EXTERNAL_API_SECRET), sent as \`Authorization: Bearer <secret>\` with game events; unset, the events are refused`,
+    rawValue: process.env.CACTU_MINECRAFT_SECRET,
+    optional: true,
+    parser: envValue => {
+      if (envValue.length < 32) throw new Error( `CACTU_MINECRAFT_SECRET must be at least 32 characters long` )
+      return envValue
+    },
+  },
+  CACTU_DISCORD_ID: {
+    description: `The Discord server ID, the bot's namespace that gets the Minecraft server's events, sent to it as \`/api/<namespace ID>/minecraft/events\`; unset, the events are dropped`,
+    rawValue: process.env.CACTU_DISCORD_ID,
+    optional: true,
+    parser: envValue => {
+      if (!/^\d{17,20}$/.test( envValue )) throw new Error( `CACTU_DISCORD_ID must be a Discord server ID` )
       return envValue
     },
   },

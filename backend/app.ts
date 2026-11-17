@@ -1,10 +1,11 @@
 import { checkCors, withCors, withCorsHeaders } from "@fet/server"
+import { createMinecraftEventEndpoint } from "@fet/minecraft/endpoints"
 import logInfo from "@fet/loggers/logInfo"
 import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
 import { withFrontendCacheInvalidation } from "@fet/frontend"
 import { createUserSessionEndpoint, deleteUserSessionEndpoint, getUserAvatarEndpoint, getUserSessionEndpoint } from "@fet/auth/endpoints"
 import { createLoginCodeEndpoint } from "@fet/auth/discordBot"
-import { withAdmin, withAuth, withBot } from "@fet/auth"
+import { withAdmin, withAuth, withBot, withMinecraftServer } from "@fet/auth"
 
 const server = Bun.serve({
   port: 3001,
@@ -21,6 +22,9 @@ const server = Bun.serve({
     "/api/auth/sessions/@my": {
       GET: withCors( withAuth( getUserSessionEndpoint ) ),
       DELETE: withCors( deleteUserSessionEndpoint ),
+    },
+    "/api/minecraft/events": {
+      POST: withCors( withMinecraftServer( createMinecraftEventEndpoint ) ),
     },
     "/api/users/:id/avatar": {
       GET: withCors( getUserAvatarEndpoint ),
