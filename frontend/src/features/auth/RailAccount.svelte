@@ -14,7 +14,9 @@
   import LoginDialog from "./LoginDialog.svelte"
 
   /** Where the frame places the panel (the rail's class); the frame finds it by `data-frame="account"` */
-  let { class:placement = `` }:{ class?: string } = $props()
+  let { class: placement = `` }:{
+    class?: string
+  } = $props()
 
   const t = createTranslator( translation )
 
@@ -67,8 +69,8 @@
 {:else}
   <span class={[ classes.userPanel, placement ]} aria-busy="true" data-frame="account">
     {@render avatar()}
-    <b class={[ classes.name, classes.placeholder ]} aria-hidden="true">{t( `labels.guest` )}</b>
-    <span class={[ classes.label, classes.placeholder ]} aria-hidden="true">{t( `actions.login` )}</span>
+    <b class={[ classes.name, classes.isPlaceholder ]} aria-hidden="true">{t( `labels.guest` )}</b>
+    <span class={[ classes.label, classes.isPlaceholder ]} aria-hidden="true">{t( `actions.login` )}</span>
     <span class="visuallyHidden">{t( `phrases.loading` )}</span>
   </span>
 {/if}

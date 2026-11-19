@@ -7,7 +7,9 @@
    * In place of the voting: when the edition or its games could not be loaded (the backend is down), or, `isAnnounced` false,
    * when no edition has been announced yet (not a failure, so not marked as one)
    */
-  let { isAnnounced = true }:{ isAnnounced?: boolean } = $props()
+  let { isAnnounced = true }:{
+    isAnnounced?: boolean
+  } = $props()
 
   const t = createTranslator( translation )
 </script>

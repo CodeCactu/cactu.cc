@@ -110,8 +110,8 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
    and path, the home page's now chip, `lib/dragDrop/` (`createDragDrop`: press threshold, ghost, pointer capture, edge
    autoscroll, Escape, click suppression, landing; `findSlotIndex`; the rules stay with the page as callbacks; the reordering
    is Svelte's `animate:flip`), `features/backends/cactu/index.ts`, and the page in `pages/cactu-jam/_page/` (every page's code is in its `_page/`
-   folder: Astro 7 warns about `.svelte` files directly in `pages/`): `JamHeader` + `bandShape.ts` (the band cut around
-   the logo and the title's pocket), `JamTitle`, `EditionTerms`, `VotingBoard` (votes, saving, drag rules), `Guide`,
+   folder: Astro 7 warns about `.svelte` files directly in `pages/`): the band (cut around the logo and the title's pocket;
+   since 2026-11-18 `features/band/` `BandHeader` + `bandShape.ts`, shared with the heads page), `JamTitle`, `EditionTerms`, `VotingBoard` (votes, saving, drag rules), `Guide`,
    `SourceList`, `CategoryTable`, `GameCard` (manual popover anchored to the guide), `GameThumb`, `votes.ts` (pure rules,
    tested). Votes are saved on every change (in order), comments 0.8 s after typing stops. After the voting deadline the
    board is read-only. Not done: the "Panel" header (dropped for now), stand-in thumbnails (a game without one shows its

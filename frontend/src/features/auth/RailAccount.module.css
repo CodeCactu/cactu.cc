@@ -1,7 +1,7 @@
 @layer features {
   /*
-    The user's panel at the bottom of the rail:
-    the avatar, a pixel zone in a round frame, beside the name over a small label
+    The user's panel at the bottom of the rail: the avatar, a pixel zone in a round frame, beside the name over a small label.
+    On narrow screens only the avatar shows, at the tab bar's left end
   */
   .userPanel {
     display: grid;
@@ -13,10 +13,26 @@
     border-top: 1px solid var( --color-line );
     text-align: left;
     text-decoration: none;
-  }
 
-  .userPanel:hover .name {
-    color: var( --color-current );
+    &:is( button ):hover .name {
+      color: var( --color-current );
+    }
+
+    &:is( button ):active {
+      & .avatar {
+        translate: 0 1px;
+      }
+
+      & .name {
+        color: color-mix( in oklab, var( --color-current ) 75%, var( --color-text-strong ) );
+      }
+    }
+
+    @media (max-width: 820px) {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
   }
 
   .avatar {
@@ -26,12 +42,17 @@
     height: 40px;
     border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
     image-rendering: pixelated;
+    transition: translate 0.15s;
   }
 
   .name {
     align-self: end;
     font-size: 17px;
     transition: color 0.15s;
+
+    @media (max-width: 820px) {
+      display: none;
+    }
   }
 
   .label {
@@ -42,27 +63,18 @@
     font-size: 10px;
     letter-spacing: var( --letter-spacing-label );
     text-transform: uppercase;
+
+    @media (max-width: 820px) {
+      display: none;
+    }
   }
 
   /* A text still loading: a bar of its size, its letters hidden */
-  .placeholder {
+  .isPlaceholder {
     justify-self: start;
     border-radius: var( --radius-tight );
     background: var( --color-line );
     color: transparent;
     user-select: none;
-  }
-
-  /* On narrow screens only the avatar shows, at the tab bar's right end */
-  @media (max-width: 820px) {
-    .userPanel {
-      display: block;
-      padding: 0;
-      border: 0;
-    }
-
-    .name, .label {
-      display: none;
-    }
   }
 }

@@ -15,7 +15,10 @@
   type NavPage = { name: keyof AppLayoutTranslation[`nav`][`pages`], icon: IconName, path?: string, isLive?: boolean }
 
   /** `jamVotingOpenUntil`: the running edition's, as the server rendered the page (`false` with none, or without the backend) */
-  let { currentPath, jamVotingOpenUntil }:{ currentPath: string, jamVotingOpenUntil: CactuJamVotingOpenUntil } = $props()
+  let { currentPath, jamVotingOpenUntil }:{
+    currentPath: string
+    jamVotingOpenUntil: CactuJamVotingOpenUntil
+  } = $props()
 
   const MAX_TIMEOUT_MS = 2 ** 31 - 1
 

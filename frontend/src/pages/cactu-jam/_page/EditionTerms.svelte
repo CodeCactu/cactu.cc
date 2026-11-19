@@ -10,7 +10,9 @@
    * The voter judges by them (the theme category, the assets in the realisation), so they lie just above the tables. The
    * description, the extra themes and the games' traits show only when the edition has them
    */
-  let { edition }:{ edition: CactuJamEdition } = $props()
+  let { edition }:{
+    edition: CactuJamEdition
+  } = $props()
 
   const HOUR_MS = 60 * 60 * 1000
 

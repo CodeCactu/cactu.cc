@@ -16,9 +16,10 @@ type Rect = { left: number, top: number, right: number, bottom: number }
 
 const sheetImages = new Map<Sheet, Promise<CanvasImageSource>>()
 
-/** The sheet as an image: loaded from its URL, or drawn from its stand-in. Loaded once */
+/** The sheet as an image: loaded from its URL, its canvas, or drawn from its stand-in. Loaded once */
 export function loadSheet( sheet:Sheet ) {
-  const loaded = sheetImages.get( sheet ) ?? (typeof sheet.source === `string` ? loadImage( sheet.source ) : Promise.resolve( drawStandInSheet( sheet, sheet.source ) ))
+  const { source } = sheet
+  const loaded = sheetImages.get( sheet ) ?? (typeof source === `string` ? loadImage( source ) : Promise.resolve( source instanceof HTMLCanvasElement ? source : drawStandInSheet( sheet, source ) ))
 
   sheetImages.set( sheet, loaded )
   return loaded

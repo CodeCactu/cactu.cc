@@ -5,6 +5,10 @@ docker-compose.yml
 /_*
 /*/_*
 
+# The heads indexer's cache (frontend/tools/index_skins.py), and Python's compiled bytecode
+/frontend/tools/skin-cache.json
+__pycache__/
+
 # Dependencies (the lint tools; each module has its own)
 /node_modules/
 

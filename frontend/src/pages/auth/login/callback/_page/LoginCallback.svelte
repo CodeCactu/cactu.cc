@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte"
   import { createTranslator } from "@fet/translation"
+  import { Button } from "@fet/controls"
   import { auth, describeLoginFailure, isLoginMethod, LOGIN_DIALOG_ID, type LoginFailure } from "@fet/auth"
   import translation from "./_translation"
   import classes from "./LoginCallback.module.css"
@@ -33,8 +34,8 @@
     <p class={classes.text}>{attempt ? describeLoginFailure( attempt ) : t( `phrases.missing` )}</p>
 
     <div class={classes.actions}>
-      <button class={classes.login} type="button" aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</button>
-      <a class={classes.home} href="/">{t( `actions.home` )}</a>
+      <Button aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</Button>
+      <Button variant="quiet" href="/">{t( `actions.home` )}</Button>
     </div>
   {/if}
 </section>

@@ -1,0 +1,80 @@
+@layer features {
+  .button {
+    --icon-size: 18px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: translate 0.15s, background 0.15s, box-shadow 0.15s;
+
+    &:disabled {
+      background: #ffffff14;
+      box-shadow: none;
+      color: var( --color-text-faint );
+      cursor: default;
+    }
+
+    &[aria-busy="true"] {
+      cursor: progress;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .isWide {
+    flex: 1;
+    width: 100%;
+  }
+
+  .isMain {
+    background: var( --color-positive );
+    box-shadow: 0 4px 0 var( --color-positive-deep );
+    color: var( --color-on-positive );
+
+    &:hover:not( :disabled ) {
+      translate: 0 -2px;
+    }
+
+    &:active:not( :disabled ) {
+      translate: 0 2px;
+      box-shadow: 0 2px 0 var( --color-positive-deep );
+    }
+  }
+
+  .isQuiet {
+    background: #ffffff14;
+    color: var( --color-text );
+
+    &:hover:not( :disabled ) {
+      background: #ffffff22;
+    }
+
+    &:active:not( :disabled ) {
+      translate: 0 1px;
+      background: #ffffff2e;
+    }
+  }
+
+  .isDanger {
+    background: var( --color-negative );
+    color: var( --color-text-strong );
+
+    &:hover:not( :disabled ) {
+      background: color-mix( in oklab, var( --color-negative ) 85%, var( --color-text-strong ) );
+    }
+
+    &:active:not( :disabled ) {
+      translate: 0 1px;
+      background: color-mix( in oklab, var( --color-negative ) 85%, var( --color-void ) );
+    }
+  }
+}

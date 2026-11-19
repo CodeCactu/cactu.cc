@@ -1,0 +1,25 @@
+@layer features {
+  .iconButton {
+    --icon-size: 18px;
+
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var( --color-hover );
+    color: var( --color-text-soft );
+    transition: background 0.15s, color 0.15s, translate 0.15s;
+
+    &:hover {
+      background: #ffffff16;
+      color: var( --color-text );
+    }
+
+    &:active {
+      translate: 0 1px;
+      background: #ffffff22;
+    }
+  }
+}

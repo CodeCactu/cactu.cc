@@ -1,0 +1,42 @@
+@layer features {
+  .chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+    background: var( --color-hover );
+    color: var( --color-text-soft );
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, translate 0.15s;
+
+    &:hover {
+      background: #ffffff16;
+      color: var( --color-text );
+    }
+
+    &:active {
+      translate: 0 1px;
+      background: #ffffff22;
+    }
+
+    &[aria-current="true"] {
+      background: color-mix( in oklab, var( --glow ) 15%, transparent );
+      color: var( --color-text-strong );
+    }
+  }
+
+  .isSmall {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 10px 10px 10px 5px;
+    font-size: 13px;
+  }
+
+  .isNormal {
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
+    font-size: 15px;
+    font-weight: 700;
+  }
+}

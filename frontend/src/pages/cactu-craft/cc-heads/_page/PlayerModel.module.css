@@ -1,0 +1,28 @@
+/* The model's boxes in 3D around its middle; every face shows its piece of the skin, its pixels kept sharp */
+.model {
+  position: relative;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+.part,
+.box {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+/* Its size, place in the skin and distance come in skin pixels (`--pixel` is one's CSS size); it is centred on the box's middle */
+.face {
+  position: absolute;
+  top: calc( var( --height ) * var( --pixel ) / -2 );
+  left: calc( var( --width ) * var( --pixel ) / -2 );
+  width: calc( var( --width ) * var( --pixel ) );
+  height: calc( var( --height ) * var( --pixel ) );
+  background-position: calc( var( --skin-x ) * var( --pixel ) * -1 ) calc( var( --skin-y ) * var( --pixel ) * -1 );
+  transform: var( --turn ) translateZ( calc( var( --distance ) * var( --pixel ) ) );
+  background-image: var( --skin );
+  background-size: calc( var( --pixel ) * 64 ) calc( var( --pixel ) * 64 );
+  image-rendering: pixelated;
+  backface-visibility: hidden;
+}

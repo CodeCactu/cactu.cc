@@ -13,9 +13,10 @@ export type Prop = PixelMap & { x: number, y?: number, scale?: number, back?: bo
 
 /**
  * A character's sprite sheet: frames of `width` × `height` with 1 px between them, rows idle left, idle right, walk left,
- * walk right, 8 frames each. `source` is the sheet's URL, or a stand-in picture the sheet is drawn from
+ * walk right, 8 frames each. `source` is the sheet's URL, a canvas drawn in the browser, or a stand-in picture the sheet is
+ * drawn from
  */
-export type Sheet = { width: number, height: number, source: string | PixelMap }
+export type Sheet = { width: number, height: number, source: string | HTMLCanvasElement | PixelMap }
 
 export type WorldCharacter = {
   sheet: Sheet
@@ -29,6 +30,9 @@ export type WorldCharacter = {
   speed?: number
   /** Puts its animation out of step with the others */
   phase?: number
+  /** Makes it pickable: a click on it calls `onPick` instead of casting a spell, and the pointer over it shows `label` */
+  onPick?: () => void
+  label?: string
 }
 
 /** One row of hills being drawn: its canvas's size, its base line and height, and how its shape is varied and stretched */

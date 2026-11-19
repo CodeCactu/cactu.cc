@@ -6,7 +6,11 @@
    * word for screen readers (the eye sees the light); without one it is decoration. `size` is its diameter in px, `class`
    * places it
    */
-  let { label, size = 8, class:className = `` }:{ label?: string, size?: number, class?: string } = $props()
+  let { label, size = 8, class: className = `` }:{
+    label?: string
+    size?: number
+    class?: string
+  } = $props()
 </script>
 
 <span class={[ classes.dot, className ]} style:width="{size}px" style:height="{size}px" aria-hidden={label ? undefined : true}>

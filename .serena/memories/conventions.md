@@ -24,5 +24,5 @@ Project patterns:
 - Brand names keep their case everywhere, also in the cactu font: `CactuJam` (always PascalCase), `CactuWiki`, `Cactu`.
 - Tests: runs of consecutive single-line ``test( `name`, () => … )`` are aligned so `() =>` starts in one column (pad after the name); multi-line tests keep the normal layout.
 - Markdown (docs, memories, chat): inline code that contains backticks (template literals) uses a double-backtick span, ``fn( `x` )``; with a backtick at its start or end, pad it with spaces: `` `x` ``.
-- Translation YAML: no comments; keys grouped by kind of text, same names in every slice: `meta`, `nav`, `headings`, `labels`, `actions`, `phrases` (+ domain groups like the jam's `categories`).
+- Translation YAML: a text containing `#` is wrapped in double quotes (` #` starts a YAML comment and silently cuts the text); no comments; keys grouped by kind of text, same names in every slice: `meta`, `nav`, `headings`, `labels`, `actions`, `phrases` (+ domain groups like the jam's `categories`).
 - Frontend styles in co-located `*.module.css` (PascalCase file name matching the component). One declaration per line (`property: value;`), never several on one line; an empty line between sibling rules.

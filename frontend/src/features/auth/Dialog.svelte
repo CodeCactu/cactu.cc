@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createTranslator } from "@fet/translation"
-  import { Icon } from "@fet/icons"
+  import { IconButton } from "@fet/controls"
   import translation from "./_translation"
   import classes from "./Dialog.module.css"
   import type { Snippet } from "svelte"
@@ -29,7 +29,7 @@
 <dialog class={classes.dialog} {id} aria-labelledby="{id}-title" closedby="any" bind:this={element} onclose={onClose} onclick={closeOnBackdrop}>
   <header class={classes.head}>
     <h2 class={classes.title} id="{id}-title">{title}</h2>
-    <button class={classes.close} type="button" aria-label={t( `actions.close` )} commandfor={id} command="close"><Icon name="close" /></button>
+    <IconButton icon="close" label={t( `actions.close` )} commandfor={id} command="close" />
   </header>
 
   {@render children()}

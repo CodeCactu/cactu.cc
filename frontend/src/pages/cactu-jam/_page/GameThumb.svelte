@@ -7,7 +7,10 @@
    * A game's thumbnail, a small zone in the portraits' frame: its picture from the backend, or without one the first letter of
    * its name. It is what a drag picks up and copies (`data-picture`)
    */
-  let { game, class:className = `` }:{ game: CactuJamGame, class?: string } = $props()
+  let { game, class: className = `` }:{
+    game: CactuJamGame
+    class?: string
+  } = $props()
 </script>
 
 <span class={[ classes.thumb, className ]} data-picture>

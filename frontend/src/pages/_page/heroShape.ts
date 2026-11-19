@@ -1,6 +1,5 @@
 import { seeded } from "@lib/core/functions"
-import { biteEdge, BLOCK_SIZE, createBlockGrid, interpolateCurve, FLUSH_PAD, countBlocks, type BlockGrid, type Point } from "@fet/cellShapes"
-import type { FrameClearance } from "@/layouts/AppLayout/frameClearance"
+import { biteEdge, BLOCK_SIZE, createBlockGrid, interpolateCurve, FLUSH_PAD, countBlocks, type BlockGrid, type FrameClearance, type Point } from "@fet/cellShapes"
 
 /** What the hero must keep clear of, in px from its top left: the frame, and the character list's left side (null on narrow screens) */
 export type HeroClearance = FrameClearance & { panelLeft: null | number }

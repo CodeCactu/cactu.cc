@@ -30,6 +30,7 @@ const GROUPS:Record<string, string[]> = {
   general: [ `@fet/auth`, `@fet/characters`, `@fet/cactuJam`, `@/layouts/AppLayout` ],
   home: [ `@/pages/_page` ],
   cactuJam: [ `@/pages/cactu-jam/_page` ],
+  cactuCraft: [ `@/pages/cactu-craft` ],
 }
 
 const ALIASES:Record<string, string> = { "@lib/":`src/lib/`, "@fet/":`src/features/`, "@/":`src/` }

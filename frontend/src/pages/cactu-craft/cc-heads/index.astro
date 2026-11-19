@@ -1,0 +1,24 @@
+---
+import { createTranslator } from "@fet/translation"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import translation from "./_page/_translation"
+import HeadsCatalog from "./_page/HeadsCatalog.svelte"
+
+const t = createTranslator( translation )
+
+// The catalog loads in the browser; the page itself changes only with the navigation's jam light, so it is cached as long
+// as the home page (tagged `gamejams`, which the backend drops when it saves a jam)
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
+
+if (jamEdition !== undefined) Astro.cache.set({ maxAge:60 * 60 * 24, swr:60 * 60, tags:[ `gamejams` ] })
+
+// The navigation starts a little below the full logo, as on the CactuJam page, and the content keeps the same gap from
+// the rail as there
+const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-inset:calc( var( --column-gap ) + 5px ) }`
+---
+<AppLayout title={t( `meta.title` )} description={t( `meta.description` )}>
+  <style slot="head" id="ccHeads" is:inline set:html={pageStyle}></style>
+
+  <HeadsCatalog client:load />
+</AppLayout>

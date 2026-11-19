@@ -76,7 +76,7 @@
             {@const game = entry.kind === `game` ? entry.game : null}
             <li class={[ classes.tile, !game && classes.isSlot, game?.id === openGameId && classes.isOpen ]} data-game={game?.id} aria-hidden={!game} animate:flip={FLIP}>
               {#if game}
-                <button class={[ classes.button, canVote && classes.isDraggable ]} type="button" aria-label={t( `actions.openGame`, { name:game.name } )} onclick={() => onOpen( game.id )}>
+                <button class={[ classes.button, canVote && classes.isDraggable ]} aria-label={t( `actions.openGame`, { name:game.name } )} onclick={() => onOpen( game.id )}>
                   <GameThumb {game} class={classes.thumb} />
                 </button>
               {/if}

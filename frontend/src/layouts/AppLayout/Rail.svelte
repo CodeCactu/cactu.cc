@@ -6,7 +6,10 @@
   import MainNav from "./MainNav.svelte"
   import type { CactuJamVotingOpenUntil } from "@fet/backends/cactu"
 
-  let { currentPath, jamVotingOpenUntil }:{ currentPath: string, jamVotingOpenUntil: CactuJamVotingOpenUntil } = $props()
+  let { currentPath, jamVotingOpenUntil }:{
+    currentPath: string
+    jamVotingOpenUntil: CactuJamVotingOpenUntil
+  } = $props()
 
   let signetScale = $state( 1 )
 

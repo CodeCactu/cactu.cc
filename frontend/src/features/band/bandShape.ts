@@ -1,6 +1,5 @@
 import { seeded } from "@lib/core/functions"
-import { BLOCK_SIZE, countBlocks, createBlockGrid, FLUSH_PAD, type Point } from "@fet/cellShapes"
-import type { FrameClearance } from "@/layouts/AppLayout/frameClearance"
+import { BLOCK_SIZE, countBlocks, createBlockGrid, FLUSH_PAD, type FrameClearance, type Point } from "@fet/cellShapes"
 
 /** A box in px from the band's top left */
 type Rect = { left: number, top: number, right: number, bottom: number }

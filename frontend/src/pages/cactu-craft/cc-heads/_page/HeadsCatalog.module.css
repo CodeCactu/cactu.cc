@@ -1,0 +1,85 @@
+.name {
+  font: var( --font-cactu );
+  font-size: 58px;
+  letter-spacing: var( --letter-spacing-cactu );
+
+  @media (max-width: 820px) {
+    font-size: 40px;
+  }
+}
+
+/*
+  Only the name sets the title's width, so the pocket cut for it keeps its size whatever the status says: the status fills
+  that width without adding to it, in two lines kept even while the catalog loads
+*/
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 0;
+  min-width: 100%;
+  min-height: calc( 2em * 1.45 );
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.45;
+
+  & b {
+    color: var( --color-positive );
+  }
+
+  @media (max-width: 820px) {
+    font-size: 14px;
+  }
+}
+
+.statusLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var( --color-positive );
+}
+
+.catalog {
+  padding: 12px 36px 120px var( --content-inset );
+
+  @media (max-width: 820px) {
+    padding: 8px 16px 80px;
+  }
+}
+
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  margin-bottom: 14px;
+  color: var( --color-text-faint );
+  font-size: 13px;
+  line-height: 1.45;
+
+  & a {
+    color: var( --color-text-soft );
+    font-weight: 700;
+    text-decoration-color: color-mix( in oklab, var( --color-text-soft ) 40%, transparent );
+
+    &:hover {
+      color: var( --color-text );
+    }
+
+    &:active {
+      color: var( --color-text-strong );
+    }
+  }
+}
+
+.empty {
+  padding: 40px 0;
+  color: var( --color-text-soft );
+  font-size: 15px;
+}

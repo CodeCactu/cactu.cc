@@ -12,6 +12,7 @@
 <script lang="ts">
   import { createTranslator, defaultLanguage } from "@fet/translation"
   import { Icon } from "@fet/icons"
+  import { Button } from "@fet/controls"
   import { LOGIN_DIALOG_ID } from "@fet/auth"
   import translation from "./_translation"
   import classes from "./Guide.module.css"
@@ -81,7 +82,7 @@
   {:else if mode === `guest`}
     <section class={classes.note}>
       <p><b>{t( `phrases.loginNote` )}</b> {t( `phrases.loginNoteMore` )}</p>
-      <button class={classes.button} type="button" aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</button>
+      <Button aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</Button>
     </section>
   {:else if mode === `ended`}
     <p class={classes.note}>{t( `phrases.votingEndedNote` )}</p>

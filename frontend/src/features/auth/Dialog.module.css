@@ -43,23 +43,6 @@
     letter-spacing: var( --letter-spacing-cactu );
   }
 
-  .close {
-    --icon-size: 18px;
-
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    background: var( --color-hover );
-    color: var( --color-text-soft );
-  }
-
-  .close:hover {
-    background: #ffffff16;
-    color: var( --color-text );
-  }
-
   /* On narrow screens: a sheet from the bottom */
   @media (max-width: 820px) {
     .dialog {

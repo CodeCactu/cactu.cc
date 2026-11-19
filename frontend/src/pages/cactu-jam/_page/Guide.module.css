@@ -168,31 +168,6 @@
   background: color-mix( in oklab, var( --color-negative ) 12%, var( --color-void ) );
 }
 
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
-  border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
-  background: var( --color-positive );
-  box-shadow: 0 4px 0 var( --color-positive-deep );
-  color: var( --color-on-positive );
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;
-  transition: translate 0.15s;
-}
-
-.button:hover {
-  translate: 0 -2px;
-}
-
-.button:active {
-  translate: 0 2px;
-  box-shadow: 0 2px 0 var( --color-positive-deep );
-}
-
 /* Narrower: the instruction becomes a strip above the list and the tables, its note or progress on the right */
 @media (max-width: 1240px) and (min-width: 821px) {
   .guide {

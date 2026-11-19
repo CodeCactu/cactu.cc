@@ -17,8 +17,8 @@ const TOUCH_HOLD = { ms:300, slop:8 }
 
 /**
  * A living pixel world drawn on `canvas`, filling the canvas's positioned parent: a dithered sky with stars and its art,
- * drifting lines and clouds, far and near hills, the ground with its props and cacti, characters walking or floating, and
- * the pointer's trail. The layers move with the pointer by whole pixels, further layers less. Resolves once the sprites
+ * drifting lines and clouds, far and near hills, the ground with its props and cacti, characters walking or floating (a
+ * pickable one is picked by a click), and the pointer's trail. The layers move with the pointer by whole pixels, further layers less. Resolves once the sprites
  * are loaded and the first frame is coming; `destroy` stops it and clears the canvas, ready for another world
  */
 export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldScene ) {
@@ -83,7 +83,19 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
 
   const pointer = { x:0, targetX:0 }
   const pointerTrail = createPointerTrail()
+  const getShift = (depth:number) => Math.round( -pointer.x * depth )
   const convertToWorldPoint = (event:Pick<PointerEvent, `clientX` | `clientY`>, box:DOMRect) => ({ x:Math.floor( (event.clientX - box.left) / pixel ) + MARGIN, y:Math.floor( (event.clientY - box.top) / pixel ) + MARGIN })
+
+  // The pickable character under the pointer, where it is drawn (walkers stand in the ground's layer)
+  const findPickable = (event:Pick<PointerEvent, `clientX` | `clientY`>) => {
+    const { x, y } = convertToWorldPoint( event, area.getBoundingClientRect() )
+    const left = x - getShift( 8 )
+
+    return walkers.find( walker => {
+      const isUnder = left >= walker.x && left < walker.x + walker.sheet.width && y >= walker.y && y < walker.y + walker.sheet.height
+      return walker.onPick && !walker.isHidden && isUnder
+    } )
+  }
 
   // Besides the parallax the pointer leaves a trail of light pixels; leaving the world ends the stroke
   const handlePointerMove = (event:PointerEvent) => {
@@ -91,6 +103,10 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
     const isInside = event.clientX > box.left && event.clientX < box.right && event.clientY > box.top && event.clientY < box.bottom
 
     pointer.targetX = event.clientX / innerWidth - 0.5
+
+    const picked = isInside ? findPickable( event ) : undefined
+    canvas.style.cursor = picked ? `pointer` : ``
+    canvas.title = picked?.label ?? ``
 
     // A finger isn't followed between touches: on touch there is only a spell's stroke, no plain trail
     const isTouchWithoutSpell = event.pointerType === `touch` && !spell.isCasting
@@ -104,9 +120,9 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
   }
 
   // Pressing on the world casts a spell (spell.ts) from the pressed pixel, so even a click bursts there; the page's text
-  // isn't selected meanwhile. A finger first has to stay still a moment (holdTouch)
+  // isn't selected meanwhile. A finger first has to stay still a moment (holdTouch). A pickable character is clicked instead
   const handlePointerDown = (event:PointerEvent) => {
-    if (!trail || event.button !== 0) return
+    if (!trail || event.button !== 0 || findPickable( event )) return
     if (event.pointerType === `touch`) return holdTouch( event )
 
     event.preventDefault()
@@ -164,6 +180,8 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
     if (spell.isCasting) event.preventDefault()
   }
 
+  const handleClick = (event:MouseEvent) => findPickable( event )?.onPick?.()
+
   let isRunning = true
   let isVisible = true
   let frameId = 0
@@ -176,7 +194,6 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
     }
 
     const deltaSeconds = Math.min( (time - lastTime) / 1000, 0.1 )
-    const getShift = (depth:number) => Math.round( -pointer.x * depth )
 
     lastTime = time
     pointer.x += (pointer.targetX - pointer.x) * Math.min( 1, deltaSeconds * 4 )
@@ -232,6 +249,7 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
   addEventListener( `pointercancel`, endTouchStroke )
   canvas.addEventListener( `pointerdown`, handlePointerDown )
   canvas.addEventListener( `contextmenu`, preventMenu )
+  canvas.addEventListener( `click`, handleClick )
   visibilityObserver.observe( canvas )
   frameId = requestAnimationFrame( drawFrame )
 
@@ -246,6 +264,9 @@ export async function createPixelWorld( canvas:HTMLCanvasElement, scene:WorldSce
       removeEventListener( `pointercancel`, endTouchStroke )
       canvas.removeEventListener( `pointerdown`, handlePointerDown )
       canvas.removeEventListener( `contextmenu`, preventMenu )
+      canvas.removeEventListener( `click`, handleClick )
+      canvas.style.cursor = ``
+      canvas.title = ``
       ctx.clearRect( 0, 0, canvas.width, canvas.height )
     },
   }

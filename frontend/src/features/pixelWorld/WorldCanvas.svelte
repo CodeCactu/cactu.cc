@@ -9,7 +9,9 @@
    * another, the old world fades out first. A build that a newer scene overtook is dropped, and the world stops with the
    * component. Without a scene nothing shows (a page passes one once it has measured its layout)
    */
-  let { scene }:{ scene?: WorldScene } = $props()
+  let { scene }:{
+    scene?: WorldScene
+  } = $props()
 
   /** How long the old world takes to fade out, in ms (as the CSS transition) */
   const FADE_MS = 350

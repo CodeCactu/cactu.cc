@@ -11,7 +11,10 @@
    * drawn, at the letters' cap height and stroke, and read out from hidden text. Without an edition (none announced, or the
    * backend down) it is the name alone
    */
-  let { number, phase }:{ number?: number, phase?: JamPhase } = $props()
+  let { number, phase }:{
+    number?: number
+    phase?: JamPhase
+  } = $props()
 
   const t = createTranslator( translation )
 

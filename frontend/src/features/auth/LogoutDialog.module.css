@@ -9,30 +9,4 @@
     display: flex;
     gap: 8px;
   }
-
-  .logout,
-  .stay {
-    flex: 1;
-    height: 44px;
-    border-radius: var( --radius-row ) var( --radius-row ) var( --radius-row ) var( --radius-tight );
-    font-weight: 700;
-    transition: background 0.15s;
-  }
-
-  .logout {
-    background: var( --color-negative );
-    color: var( --color-text-strong );
-  }
-
-  .logout:hover {
-    background: color-mix( in oklab, var( --color-negative ) 85%, var( --color-text-strong ) );
-  }
-
-  .stay {
-    background: #ffffff14;
-  }
-
-  .stay:hover {
-    background: #ffffff22;
-  }
 }

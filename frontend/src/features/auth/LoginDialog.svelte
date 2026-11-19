@@ -4,7 +4,7 @@
 
 <script lang="ts">
   import { createTranslator } from "@fet/translation"
-  import { Icon } from "@fet/icons"
+  import { Button, TextField } from "@fet/controls"
   import { describeLoginFailure } from "./describeLoginFailure"
   import translation from "./_translation"
   import classes from "./LoginDialog.module.css"
@@ -68,7 +68,7 @@
 </script>
 
 <Dialog {id} title={t( `headings.login` )} bind:element={dialog} onClose={close}>
-  <a class={classes.discord} href={discordUri} onclick={onDiscord}><Icon name="login" />{t( `actions.loginWithDiscord` )}</a>
+  <Button href={discordUri} icon="login" onclick={onDiscord}>{t( `actions.loginWithDiscord` )}</Button>
 
   <p class={classes.divider}>{t( `labels.or` )}</p>
 
@@ -77,8 +77,9 @@
     <p class={classes.hint} id="{id}-hint">{t( `phrases.botCodeHint` )}</p>
 
     <div class={classes.codeRow}>
-      <input
+      <TextField
         class={classes.codeInput}
+        font="code"
         id="{id}-code"
         type="text"
         value={formatCode( code )}
@@ -90,7 +91,7 @@
         aria-invalid={!!failureText}
         oninput={typeCode}
       />
-      <button class={classes.submit} type="submit" disabled={code.length < CODE_LENGTH || isBusy} aria-busy={isBusy}>{t( `actions.loginWithCode` )}</button>
+      <Button variant="quiet" type="submit" disabled={code.length < CODE_LENGTH || isBusy} aria-busy={isBusy}>{t( `actions.loginWithCode` )}</Button>
     </div>
 
     <p class={classes.failure} id="{id}-failure" role="alert">{failureText ?? ``}</p>

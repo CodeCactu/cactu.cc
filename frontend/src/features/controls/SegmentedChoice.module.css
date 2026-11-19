@@ -1,0 +1,32 @@
+@layer features {
+  .segments {
+    display: flex;
+    gap: 3px;
+
+    & button {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px 9px 9px 4px;
+      background: var( --color-hover );
+      color: var( --color-text-soft );
+      font: var( --font-cactu );
+      font-size: 15px;
+      transition: background 0.15s, translate 0.15s;
+
+      &:hover {
+        background: #ffffff18;
+        color: var( --color-text );
+      }
+
+      &:active {
+        translate: 0 1px;
+        background: #ffffff24;
+      }
+
+      &[aria-pressed="true"] {
+        background: var( --color-positive );
+        color: var( --color-on-positive );
+      }
+    }
+  }
+}

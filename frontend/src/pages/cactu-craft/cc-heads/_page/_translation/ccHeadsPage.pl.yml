@@ -1,0 +1,54 @@
+meta:
+  title: Głowy · Cactu
+  description: "Katalog głów z pluginu: znajdź głowę, zobacz jej całą skórkę na manekinie i weź jej numer do kowadła"
+headings:
+  title: głowy
+  catalog: Głowy
+  search: Wyszukiwanie
+labels:
+  allCategories: Wszystkie
+  headCount:
+    one: głowa
+    few: głowy
+    many: głów
+    other: głowy
+  withBody: "{{count}} z całym ciałem"
+  found: Znaleziono
+  fullOnly: Tylko z całym ciałem
+  fullOnlyNote: do manekina
+  slim: Wąskie ręce
+  overlay: Druga warstwa
+actions:
+  copy: "Kopiuj #{{id}}"
+  copied: "Skopiowano #{{id}}"
+  close: Zamknij
+  previous: Poprzednia głowa
+  next: Następna głowa
+  textureLink: Tekstura skórki
+categories:
+  humans: Ludzie
+  decoration: Dekoracje
+  humanoid: Humanoidy
+  animals: Zwierzęta
+  alphabet: Alfabet
+  monsters: Potwory
+  miscellaneous: Różne
+  foodDrinks: Jedzenie i napoje
+  blocks: Bloki
+  plants: Rośliny
+phrases:
+  loading: Wczytywanie katalogu…
+  loadFailed: Nie udało się wczytać katalogu. Odśwież stronę za chwilę.
+  searchPlaceholder: "Szukaj po nazwie, tagu, kategorii lub #ID"
+  fullOnlyHint: Pokazuje tylko głowy, których skórka ma narysowane też ciało, ręce i nogi. Manekin z taką głową nie będzie miał pustego, czarnego ciała.
+  noResults: Nic nie znaleziono. Spróbuj innych słów albo innej kategorii.
+  noBody: Ta skórka ma tylko głowę, więc manekin będzie miał puste ciało.
+  rotateHint: Przeciągnij, aby obrócić
+  skinFailed: Nie udało się wczytać skórki
+  steps:
+    craft: Wytwórz pustą głowę
+    rename: W kowadle zmień jej nazwę na
+    combine: Połącz głowę ze stojakiem na zbroję, aby dostać manekina z tą skórką
+  catalogCredit: Głowy z katalogu
+  catalogCreditNote: (CC0 1.0), tego samego, którego używa plugin
+  skinsCredit: Skórki stworzyli ich autorzy, tekstury pochodzą z serwerów Mojang

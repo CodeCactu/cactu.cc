@@ -9,7 +9,10 @@
    * the shape is known the content shows whole. The shapes go into a style of its own in <head>, by its id, so its elements
    * stay plain and two holes never meet
    */
-  let { shape, children }:{ shape?: BlockShape, children: Snippet } = $props()
+  let { shape, children }:{
+    shape?: BlockShape
+    children: Snippet
+  } = $props()
 
   /** A rectangle far past any screen, so with the hole cut out of it (`evenodd`) it is the void around the hole */
   const VOID_BOUNDS = `M-10000 -10000H20000V20000H-10000Z`

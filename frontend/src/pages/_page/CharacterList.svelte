@@ -30,7 +30,6 @@
     <li>
       <button
         class={[ classes.member, isSelected && classes.isSelected ]}
-        type="button"
         aria-pressed={isSelected}
         style:--character={character.world.glow}
         onclick={() => onSelect( id )}

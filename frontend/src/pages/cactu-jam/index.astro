@@ -1,13 +1,13 @@
 ---
 import { createTranslator } from "@fet/translation"
 import { getJamPhase } from "@fet/cactuJam"
+import { BandHeader } from "@fet/band"
 import { loadCactuJamCategories, loadCactuJamEdition, loadCactuJamGames } from "@fet/backends/cactu"
 import AppLayout from "@/layouts/AppLayout/index.astro"
 import { describeCategories } from "./_page/categories"
 import translation from "./_page/_translation"
 import VotingBoard from "./_page/VotingBoard.svelte"
 import JamTitle from "./_page/JamTitle.svelte"
-import JamHeader from "./_page/JamHeader.svelte"
 import EditionTerms from "./_page/EditionTerms.svelte"
 import BoardUnavailable from "./_page/BoardUnavailable.svelte"
 
@@ -43,9 +43,9 @@ const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-
 <AppLayout {title} {description}>
   <style slot="head" id="cactuJam" is:inline set:html={pageStyle}></style>
 
-  <JamHeader client:load>
+  <BandHeader client:load>
     <JamTitle number={edition?.number} {phase} />
-  </JamHeader>
+  </BandHeader>
 
   {edition && <EditionTerms {edition} />}
 

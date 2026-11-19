@@ -40,7 +40,7 @@
         title={canVote ? t( `phrases.ratedIn`, { count:categories.length, total:categoryIds.length } ) : undefined}
         data-game={game.id}
       >
-        <button class={[ classes.button, canVote && classes.isDraggable ]} type="button" aria-label={t( `actions.openGame`, { name:game.name } )} onclick={() => onOpen( game.id )}>
+        <button class={[ classes.button, canVote && classes.isDraggable ]} aria-label={t( `actions.openGame`, { name:game.name } )} onclick={() => onOpen( game.id )}>
           <GameThumb {game} class={classes.thumb} />
 
           <span class={classes.text}>

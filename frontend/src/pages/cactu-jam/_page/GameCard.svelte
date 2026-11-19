@@ -1,6 +1,7 @@
 <script lang="ts">
   import { createTranslator } from "@fet/translation"
   import { Icon, type IconName } from "@fet/icons"
+  import { Button, IconButton, SegmentedChoice, TextArea } from "@fet/controls"
   import { clientConfig } from "@/config.client"
   import { findRating, type Votes } from "./votes"
   import translation from "./_translation"
@@ -74,7 +75,7 @@
         </p>
       </div>
 
-      <button class={classes.close} type="button" aria-label={t( `actions.closeCard` )} onclick={onClose}><Icon name="close" /></button>
+      <IconButton class={classes.close} icon="close" label={t( `actions.closeCard` )} onclick={onClose} />
     </header>
 
     {#if game.description}
@@ -85,7 +86,7 @@
 
     <div class={classes.gameLinks}>
       {#each links as link, index (index)}
-        <a class={classes.gameLink} href={link.uri} target="_blank" rel="noopener noreferrer"><Icon name={link.icon} />{link.text}</a>
+        <Button href={link.uri} icon={link.icon} target="_blank" rel="noopener noreferrer">{link.text}</Button>
       {/each}
     </div>
 
@@ -98,11 +99,12 @@
             {@const rating = findRating( votes, category.id, game.id )}
             <li class={classes.vote}>
               <span>{category.name}</span>
-              <span class={classes.segments} role="group" aria-label={category.name}>
-                {#each category.tiers.toReversed() as tier (tier.rating)}
-                  <button type="button" aria-pressed={tier.rating === rating} title={tier.text} onclick={() => onRate( category.id, tier.rating )}>{tier.rating}</button>
-                {/each}
-              </span>
+              <SegmentedChoice
+                label={category.name}
+                value={rating}
+                options={category.tiers.toReversed().map( tier => ({ value:tier.rating, label:String( tier.rating ), title:tier.text }) )}
+                onChoose={tierRating => onRate( category.id, tierRating )}
+              />
             </li>
           {/each}
         </ol>
@@ -110,7 +112,7 @@
 
       <label class={classes.comment}>
         <span class={classes.label}>{t( `labels.comment` )}</span>
-        <textarea rows="3" placeholder={t( `labels.commentPlaceholder` )} value={comment} oninput={event => onComment( event.currentTarget.value )}></textarea>
+        <TextArea rows={3} placeholder={t( `labels.commentPlaceholder` )} value={comment} oninput={event => onComment( event.currentTarget.value )} />
       </label>
     {:else if mode === `guest`}
       <p class={classes.login}>{t( `phrases.cardLogin` )}</p>

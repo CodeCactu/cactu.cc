@@ -1,4 +1,5 @@
 @layer features {
+  /* On narrow screens the rail dissolves: the navigation is a tab bar at the bottom (MainNav), the account at its left end */
   .rail {
     position: absolute;
     top: 0;
@@ -11,13 +12,17 @@
     width: var( --rail-width );
     padding: 24px 0 20px 26px;
     pointer-events: none;
+
+    & > * {
+      pointer-events: auto;
+    }
+
+    @media (max-width: 820px) {
+      display: contents;
+    }
   }
 
-  .rail > * {
-    pointer-events: auto;
-  }
-
-  /* The logo's own signet, lying over the logo in the corner (BrandHead), so the logo folds into it */
+  /* The logo's own signet, lying over the logo in the corner (BrandHead), so the logo folds into it; on narrow screens the whole logo lies over the page's top instead */
   .signet {
     position: sticky;
     top: 24px;
@@ -25,28 +30,29 @@
     width: fit-content;
     height: 79px;
     transition: translate 0.2s;
-  }
 
-  .signet img {
-    display: block;
-    width: 67.2px;
-    height: 78.86px;
-    transform-origin: 0 0;
-  }
+    & img {
+      display: block;
+      width: 67.2px;
+      height: 78.86px;
+      transform-origin: 0 0;
+    }
 
-  .signet:hover {
-    translate: 0 -3px;
-  }
+    &:hover {
+      translate: 0 -3px;
+    }
 
-  .signet:focus-visible {
-    outline-offset: 6px;
-  }
+    &:active {
+      translate: 0 1px;
+    }
 
-  .account {
-    position: sticky;
-    bottom: 20px;
-    z-index: 11;
-    margin-top: auto;
+    &:focus-visible {
+      outline-offset: 6px;
+    }
+
+    @media (max-width: 820px) {
+      display: none;
+    }
   }
 
   /*
@@ -54,29 +60,21 @@
     the navigation scrolls up from under it. The background reaches the screen's bottom and the rail's left edge, so nothing
     shows through below or beside the account
   */
-  @media (width > 820px) and (height < 650px) {
-    .account {
+  .account {
+    position: sticky;
+    bottom: 20px;
+    z-index: 11;
+    margin-top: auto;
+
+    @media (width > 820px) and (height < 650px) {
       bottom: 0;
       margin-left: -26px;
       padding-bottom: 20px;
       padding-left: 26px;
       background: var( --background-page );
     }
-  }
 
-  /* On narrow screens the signet hides (the whole logo lies over the page's top), the navigation is a tab bar at the bottom (MainNav)
-     and the account sits at its left end,
-     where it is on wide screens too */
-  @media (max-width: 820px) {
-    .rail {
-      display: contents;
-    }
-
-    .signet {
-      display: none;
-    }
-
-    .account {
+    @media (max-width: 820px) {
       position: fixed;
       left: 12px;
       bottom: 14px;
