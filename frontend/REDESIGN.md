@@ -138,21 +138,21 @@ Each step ends with `bun run lint` and `bun run check` clean, `bun test` and `bu
 
 ## The CactuJam API
 
-Every jam is under `/api/gamejams/:number`; reads also take `@current` for the running jam (the highest number). Writes name
+Every jam is under `/api/v1/gamejams/:number`; reads also take `@current` for the running jam (the highest number). Writes name
 a jam by its number and are for admins (`withAdmin`: `Authorization: Bearer <CACTU_ADMIN_SECRET>` from another backend or a
 script, or a logged-in user listed in `CACTU_ADMIN_IDS`).
 
 | Endpoint | Who | What |
 |---|---|---|
-| `GET /api/gamejams` | admin | `{ gamejams }`: every jam |
-| `GET /api/gamejams/:number` | anyone | `{ gamejam }`; `@current` gives null before the first jam |
-| `PUT /api/gamejams/:number` | admin | saves the jam (`backend/tools/saveGamejam.ts`) |
-| `GET /api/gamejams/:number/categories` | anyone | `{ categories }` |
-| `GET /api/gamejams/:number/games` | anyone | `{ games }`, in the order they were added (`createdAt`, then id) |
-| `PUT /api/gamejams/:number/games` | admin | the jam's whole list (`backend/tools/saveGamejam.ts`): games found by slug and saved over, new ones added in its order; games missing from it are deleted |
-| `GET`, `PUT /api/gamejams/:number/games/:slug/thumbnail` | anyone, admin | the thumbnail; PUT takes the image as the body |
-| `GET`, `PUT /api/gamejams/:number/votes/@my` | logged in | the user's votes in the jam |
-| `GET`, `PUT /api/gamejams/:number/comments/@my` | logged in | the user's comments in the jam |
+| `GET /api/v1/gamejams` | admin | `{ gamejams }`: every jam |
+| `GET /api/v1/gamejams/:number` | anyone | `{ gamejam }`; `@current` gives null before the first jam |
+| `PUT /api/v1/gamejams/:number` | admin | saves the jam (`backend/tools/saveGamejam.ts`) |
+| `GET /api/v1/gamejams/:number/categories` | anyone | `{ categories }` |
+| `GET /api/v1/gamejams/:number/games` | anyone | `{ games }`, in the order they were added (`createdAt`, then id) |
+| `PUT /api/v1/gamejams/:number/games` | admin | the jam's whole list (`backend/tools/saveGamejam.ts`): games found by slug and saved over, new ones added in its order; games missing from it are deleted |
+| `GET`, `PUT /api/v1/gamejams/:number/games/:slug/thumbnail` | anyone, admin | the thumbnail; PUT takes the image as the body |
+| `GET`, `PUT /api/v1/gamejams/:number/votes/@my` | logged in | the user's votes in the jam |
+| `GET`, `PUT /api/v1/gamejams/:number/comments/@my` | logged in | the user's comments in the jam |
 
 A jam: `number`, `theme`, `extraThemes` (may be empty), `startsAt`, `endsAt`, `assets`, `gameTraits` (may be empty),
 `description` (null or text), `votingOpenUntil` (`true` open with no end, `false` closed, or an ISO date: open until then;
@@ -171,7 +171,7 @@ lossless WebP and an AVIF, so pixel art keeps its pixels; anything else as AVIF)
 
 Users have their own ids; the services they log in with are their integrations (`integrationsJson`, only Discord for now),
 which also give their name and avatar, synced on every login. The avatar is the backend's own compressed copy, downloaded
-again only when Discord's changes: `GET /api/users/:id/avatar` (`avatarUri`, null without an avatar: the default one is shown).
+again only when Discord's changes: `GET /api/v1/users/:id/avatar` (`avatarUri`, null without an avatar: the default one is shown).
 
 The jam page loads `@current` on the server, then its games and categories by number (backend down: 503, plain title, a
 note; none announced: a neutral note); the navigation's live light and the home page's chip load `@current` in the browser
@@ -183,7 +183,7 @@ note; none announced: a neutral note); the navigation's live light and the home 
   `realisation`, `rules`, `bonus`); the backend serves only `name` and `highestValue`. They are used by the jam page only,
   so they stay with it (its texts in the translation dictionary); today they are in `pages/cactu-jam/_utils/GamesTable.svelte`.
 
-Votes are `Record<categoryId, Record<ratingValue, gameId[]>>`, as the backend stores them (`PUT /api/gamejams/:number/votes/@my`).
+Votes are `Record<categoryId, Record<ratingValue, gameId[]>>`, as the backend stores them (`PUT /api/v1/gamejams/:number/votes/@my`).
 
 ## Open decisions
 

@@ -27,5 +27,5 @@ export function queryCactuJamComments( jamNumber:CactuJamNumber ) {
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {
-  return `/api/gamejams/${jamNumber}/comments/@my`
+  return `/api/v1/gamejams/${jamNumber}/comments/@my`
 }

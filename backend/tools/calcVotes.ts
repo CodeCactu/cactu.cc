@@ -2,7 +2,7 @@
 
 /*
   The results of a CactuJam: `bun tools/calcVotes.ts <jamNumber> [--full] [--db <path>]`, run from backend/. Reads the jam's
-  votes (`jamVotes`), games (`jamGames`) and users from the database pulled by `tools/_pull-db.sh` (`db.sqlite`), read-only
+  votes (`jamVotes`), games (`jamGames`) and accounts from the database pulled by `tools/_pull-db.sh` (`db.sqlite`), read-only
 */
 
 import { Database } from "bun:sqlite"
@@ -42,17 +42,17 @@ type UserVotes = {
 
 
 const votes = (db.query( `
-  SELECT u.name AS username, v.votesJson
+  SELECT a.name AS username, v.votesJson
   FROM jamVotes v
-  JOIN users u ON u.id = v.userId
+  JOIN accounts a ON a.id = v.accountId
   WHERE v.editionNumber = ?
 ` ).all( jamNumber ) as { username: string, votesJson: string }[])
   .map( userVotes => ({ username:userVotes.username, ...JSON.parse( userVotes.votesJson ) }) as UserVotes )
 
 const games = db.query( `
-  SELECT g.id, g.name, u.name AS userName
+  SELECT g.id, g.name, a.name AS userName
   FROM jamGames g
-  JOIN users u ON u.id = g.authorUserId
+  JOIN accounts a ON a.id = g.authorAccountId
   WHERE g.editionNumber = ?
 ` ).all( jamNumber ) as { id: number, name: string, userName: string }[]
 

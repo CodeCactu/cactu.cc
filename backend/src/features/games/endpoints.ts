@@ -4,13 +4,14 @@ import { compressImage } from "@lib/images"
 import { getApiError, type ReqCtx } from "@fet/server"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
-import { User } from "@fet/auth/user"
-import { getUserVotes, saveVotes } from "./votes"
+import { Account } from "@fet/auth/account"
+import { getAccountVotes, saveVotes } from "./votes"
 import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
 import { getAllEditions, getCurrentEdition, getEdition, isVotingOpen, saveEdition, type Edition } from "./edition"
-import { getUserComments, saveComment } from "./comments"
+import { getAccountComments, saveComment } from "./comments"
 import { categories } from "./categories"
-import type { AdminReqCtx, AuthReqCtx } from "@fet/auth"
+import type { AuthReqCtx } from "@fet/auth"
+import "./permissions"
 
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024
 
@@ -63,7 +64,7 @@ export async function getGamejamsEndpoint() {
 }
 
 /** The jam `:number`; `@current` is the running one, null before the first (not an error: the site shows "none yet") */
-export async function getGamejamEndpoint({ req }:ReqCtx<`/api/gamejams/:number`>) {
+export async function getGamejamEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:number`>) {
   if (req.params.number === CURRENT_JAM) return Response.json({ gamejam:getCurrentEdition() })
 
   const jam = findJam( req.params.number )
@@ -72,8 +73,8 @@ export async function getGamejamEndpoint({ req }:ReqCtx<`/api/gamejams/:number`>
   return Response.json({ gamejam:jam })
 }
 
-/** Creates or replaces the jam `:number` (a number, not `@current`); only admins may (`withAdmin`) */
-export async function updateGamejamEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number`>) {
+/** Creates or replaces the jam `:number` (a number, not `@current`); needs `gamejams.manage` */
+export async function updateGamejamEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number`>) {
   const number = parseId( req.params.number )
   if (number === null) return getApiError( `BAD_REQUEST`, 400 )
 
@@ -84,12 +85,12 @@ export async function updateGamejamEndpoint({ req, adminName }:AdminReqCtx<`/api
   const gamejam = { number, ...parsed.data }
 
   saveEdition( gamejam )
-  logInfo( `Admin `, { value:adminName, color:logColorInfo }, ` saved CactuJam #${number}` )
+  logInfo( { value:account.name, color:logColorInfo }, ` saved CactuJam #${number}` )
 
   return Response.json({ gamejam })
 }
 
-export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/gamejams/:number/categories`>) {
+export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:number/categories`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -99,7 +100,7 @@ export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/gamejams
 /* Games */
 
 /** The games of the jam `:number`, in the order they were added */
-export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/gamejams/:number/games`>) {
+export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:number/games`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -108,11 +109,11 @@ export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/gamejams/:num
 
 /**
  * Makes the games of the jam `:number` what the body's list says (`saveEditionGames`): listed games are saved over by their
- * slug, new ones added in the list's order, games missing from it deleted; only admins may (`withAdmin`). Each author is named
- * by their Discord account: their user is created from it when they have never logged in, else synced with it. Answers with
+ * slug, new ones added in the list's order, games missing from it deleted; needs `gamejams.manage`. Each author is named
+ * by their Discord account: their account is created from it when they have never logged in, else synced with it. Answers with
  * the games' ids by slug, and the deleted slugs
  */
-export async function updateGamejamGamesEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number/games`>) {
+export async function updateGamejamGamesEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/games`>) {
   const jam = findJam( req.params.number, { allowsCurrent:false } )
   if (jam instanceof Response) return jam
 
@@ -125,17 +126,17 @@ export async function updateGamejamGamesEndpoint({ req, adminName }:AdminReqCtx<
   for (const { authorDiscordId } of parsed.data.games) {
     if (authorIds.has( authorDiscordId )) continue
 
-    const author = await User.syncWithDiscordId( authorDiscordId )
+    const author = await Account.syncWithDiscordId( authorDiscordId )
     if (author === `UNKNOWN_DISCORD_USER`) return getApiError( `UNKNOWN_AUTHOR`, 400 )
     if (author === `DISCORD_UNAVAILABLE`) return getApiError( author, 503 )
 
     authorIds.set( authorDiscordId, author.id )
   }
 
-  const games = parsed.data.games.map( ({ authorDiscordId, ...game }) => ({ ...game, authorUserId:authorIds.get( authorDiscordId )! }) )
+  const games = parsed.data.games.map( ({ authorDiscordId, ...game }) => ({ ...game, authorAccountId:authorIds.get( authorDiscordId )! }) )
   const { ids, deletedSlugs } = await saveEditionGames( jam.number, games )
 
-  logInfo( `Admin `, { value:adminName, color:logColorInfo }, ` saved ${games.length} games of CactuJam #${jam.number}${deletedSlugs.length ? `, deleted: ${deletedSlugs.join( `, ` )}` : ``}` )
+  logInfo( { value:account.name, color:logColorInfo }, ` saved ${games.length} games of CactuJam #${jam.number}${deletedSlugs.length ? `, deleted: ${deletedSlugs.join( `, ` )}` : ``}` )
 
   return Response.json({ ids, deletedSlugs })
 }
@@ -144,7 +145,7 @@ export async function updateGamejamGamesEndpoint({ req, adminName }:AdminReqCtx<
  * The thumbnail of the game `:slug` of the jam `:number`. Its address changes with every new image (`thumbnailUri`), so it is
  * cached for good; the path never reaches the file system, only the game's stored file name does
  */
-export async function getGameThumbnailEndpoint({ req }:ReqCtx<`/api/gamejams/:number/games/:slug/thumbnail`>) {
+export async function getGameThumbnailEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:number/games/:slug/thumbnail`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
@@ -156,9 +157,9 @@ export async function getGameThumbnailEndpoint({ req }:ReqCtx<`/api/gamejams/:nu
 
 /**
  * Replaces the thumbnail of the game `:slug` of the jam `:number` with the request's body: a PNG, JPEG, WebP or AVIF image, at
- * most `MAX_THUMBNAIL_BYTES`, stored compressed (`compressImage`); only admins may (`withAdmin`)
+ * most `MAX_THUMBNAIL_BYTES`, stored compressed (`compressImage`); needs `gamejams.manage`
  */
-export async function updateGameThumbnailEndpoint({ req, adminName }:AdminReqCtx<`/api/gamejams/:number/games/:slug/thumbnail`>) {
+export async function updateGameThumbnailEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/games/:slug/thumbnail`>) {
   const jam = findJam( req.params.number, { allowsCurrent:false } )
   if (jam instanceof Response) return jam
 
@@ -177,21 +178,21 @@ export async function updateGameThumbnailEndpoint({ req, adminName }:AdminReqCtx
   const isSaved = await saveGameThumbnail( jam.number, slug, image )
   if (!isSaved) return getApiError( `NOT_FOUND`, 404 )
 
-  logInfo( `Admin `, { value:adminName, color:logColorInfo }, ` saved the thumbnail of ${slug} of CactuJam #${jam.number}` )
+  logInfo( { value:account.name, color:logColorInfo }, ` saved the thumbnail of ${slug} of CactuJam #${jam.number}` )
 
   return new Response( null, { status:204 } )
 }
 
-/* The user's votes and comments */
+/* The account's votes and comments */
 
-export async function getMyVotesEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/votes/@my`>) {
+export async function getMyVotesEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/votes/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
-  return Response.json({ votes:getUserVotes( jam.number, user.id ) })
+  return Response.json({ votes:getAccountVotes( jam.number, account.id ) })
 }
 
-export async function updateMyVotesEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/votes/@my`>) {
+export async function updateMyVotesEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/votes/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
   if (!isVotingOpen( jam )) return getApiError( `VOTING_ENDED`, 403 )
@@ -202,20 +203,20 @@ export async function updateMyVotesEndpoint({ req, user }:AuthReqCtx<`/api/gamej
 
   const { votes } = parsed.data
 
-  logInfo( `User `, { value:user.name, color:logColorInfo }, ` updated their votes in CactuJam #${jam.number}:`, [ formatVotes( votes ) ] )
-  saveVotes( jam.number, user.id, votes )
+  logInfo( { value:account.name, color:logColorInfo }, ` updated their votes in CactuJam #${jam.number}:`, [ formatVotes( votes ) ] )
+  saveVotes( jam.number, account.id, votes )
 
   return Response.json({ votes })
 }
 
-export async function getMyCommentsEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/comments/@my`>) {
+export async function getMyCommentsEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/comments/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
-  return Response.json({ comments:getUserComments( jam.number, user.id ) })
+  return Response.json({ comments:getAccountComments( jam.number, account.id ) })
 }
 
-export async function updateMyCommentEndpoint({ req, user }:AuthReqCtx<`/api/gamejams/:number/comments/@my`>) {
+export async function updateMyCommentEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/comments/@my`>) {
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
   if (!isVotingOpen( jam )) return getApiError( `VOTING_ENDED`, 403 )
@@ -226,8 +227,8 @@ export async function updateMyCommentEndpoint({ req, user }:AuthReqCtx<`/api/gam
 
   const { gameId, comment } = parsed.data
 
-  saveComment( jam.number, user.id, gameId, comment )
-  logInfo( `User `, { value:user.name, color:logColorInfo }, ` updated comment for game ${gameId} of CactuJam #${jam.number}` )
+  saveComment( jam.number, account.id, gameId, comment )
+  logInfo( { value:account.name, color:logColorInfo }, ` updated comment for game ${gameId} of CactuJam #${jam.number}` )
 
   return Response.json({ gameId, comment })
 }

@@ -1,73 +1,63 @@
-import crypto from "crypto"
+import crypto from "node:crypto"
 import db from "@/db"
+import "@fet/auth/account" // Its table references accounts, which must be created first.
+
+export const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
 
 db.run( `
   CREATE TABLE IF NOT EXISTS sessions (
-    token       TEXT PRIMARY KEY,
-    expiresAt   TEXT NOT NULL,
-    userId      INTEGER NOT NULL
-  )
+    tokenHash TEXT PRIMARY KEY,
+    accountId INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+    expiresAt TEXT NOT NULL
+  ) STRICT
 ` )
+db.run( `CREATE INDEX IF NOT EXISTS sessionsByAccount ON sessions (accountId)` )
 
+/** Only the token's hash is stored, so a copy of the database logs no one in */
 export class Session {
-  static readonly expirationTimeMinutes = 60 * 24 * 7
-  static readonly #deleteOutdatedQuery = db.prepare( `DELETE FROM sessions WHERE DATETIME( expiresAt ) <= DATETIME( "now" )` )
-  static readonly #deletebyUserQuery = db.prepare( `DELETE FROM sessions WHERE userId = ?` )
-  static readonly #inserQuery = db.prepare( `INSERT INTO sessions (token, expiresAt, userId) VALUES ($token, $expiresAt, $userId)` )
-  static readonly #updateExpirationQuery = db.prepare( `
-    UPDATE sessions
-    SET expiresAt = DATETIME( "now", ? )
-    WHERE token = ? AND expiresAt > DATETIME( "now" )
-    RETURNING userId
+  static readonly #insertQuery = db.prepare( `INSERT INTO sessions (tokenHash, accountId, expiresAt) VALUES ($tokenHash, $accountId, $expiresAt)` )
+  static readonly #extendQuery = db.prepare( `
+    UPDATE sessions SET expiresAt = $expiresAt
+    WHERE tokenHash = $tokenHash AND expiresAt > $now
+    RETURNING accountId
   ` )
-  static readonly #updateExpirationByUserQuery = db.prepare( `
-    UPDATE sessions
-    SET expiresAt = DATETIME( "now", ? )
-    WHERE userId = ? AND expiresAt > DATETIME( "now" )
-    RETURNING token
-  ` )
+  static readonly #deleteQuery = db.prepare( `DELETE FROM sessions WHERE tokenHash = ?` )
+  static readonly #deleteOutdatedQuery = db.prepare( `DELETE FROM sessions WHERE expiresAt <= ?` )
 
-  static get expirationTimeMilis() {
-    return 1000 * 60 * Session.expirationTimeMinutes
-  }
-
-  expiresAt = new Date( Date.now() + Session.expirationTimeMilis )
+  expiresAt = new Date( Date.now() + SESSION_LIFETIME_MS )
 
   constructor(
     public token:string,
-    public userId:number,
+    public accountId:number,
   ) {}
 
-  static async create( userId:number ) {
-    const activeSession = Session.getByUser( userId )
-    if (activeSession) return activeSession
-
-    const token = crypto.randomUUID()
-    const session = new Session( token, userId )
-
-    Session.#inserQuery.run({ $token:session.token, $userId:session.userId, $expiresAt:session.expiresAt.toISOString() })
+  static create( accountId:number ) {
+    const session = new Session( crypto.randomBytes( 32 ).toString( `base64url` ), accountId )
+    Session.#insertQuery.run({ $tokenHash:hashToken( session.token ), $accountId:accountId, $expiresAt:session.expiresAt.toISOString() })
 
     return session
   }
 
+  /** The live session of the token, its expiration moved forward */
   static get( token:string ) {
-    const session = Session.#updateExpirationQuery.get( `+${Session.expirationTimeMinutes} minutes`, token ) as { userId: number } | null
-    return session && new Session( token, session.userId )
+    const expiresAt = new Date( Date.now() + SESSION_LIFETIME_MS )
+    const row = Session.#extendQuery.get({ $tokenHash:hashToken( token ), $expiresAt:expiresAt.toISOString(), $now:new Date().toISOString() }) as { accountId: number } | null
+
+    return row && new Session( token, row.accountId )
   }
 
-  static getByUser( userId:number ) {
-    const session = Session.#updateExpirationByUserQuery.get( `+${Session.expirationTimeMinutes} minutes`, userId ) as { token: string } | null
-    return session && new Session( session.token, userId )
+  static delete( token:string ) {
+    Session.#deleteQuery.run( hashToken( token ) )
   }
 
-  static deleteByUser( id:number ) {
-    Session.#deletebyUserQuery.run( id )
-  }
-
-  static filterByTime() {
-    Session.#deleteOutdatedQuery.run()
+  static deleteOutdated() {
+    Session.#deleteOutdatedQuery.run( new Date().toISOString() )
   }
 }
 
-Session.filterByTime()
-setInterval( () => Session.filterByTime(), 1000 * 60 * 15 )
+function hashToken( token:string ) {
+  return crypto.createHash( `sha256` ).update( token ).digest( `hex` )
+}
+
+Session.deleteOutdated()
+setInterval( () => Session.deleteOutdated(), 1000 * 60 * 15 )

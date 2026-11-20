@@ -1,12 +1,13 @@
 import db from "@/db"
 import type { GameId } from "./games"
+import "@fet/auth/account" // Its table references accounts, which must be created first.
 
 export type CategoryName = string
-export type UserVotes = Record<CategoryName, Record<string, GameId[]>>
+export type AccountVotes = Record<CategoryName, Record<string, GameId[]>>
 
-type SerializedUserVotes = {
+type SerializedAccountVotes = {
   editionNumber: number
-  userId: number
+  accountId: number
   updatedAt: string
   votesJson: string
 }
@@ -14,41 +15,41 @@ type SerializedUserVotes = {
 db.run( `
   CREATE TABLE IF NOT EXISTS jamVotes (
     editionNumber INTEGER NOT NULL,
-    userId        INTEGER NOT NULL,
-    updatedAt     DATETIME DEFAULT CURRENT_TIMESTAMP,
+    accountId     INTEGER NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+    updatedAt     TEXT DEFAULT CURRENT_TIMESTAMP,
     votesJson     TEXT NOT NULL,
-    PRIMARY KEY (editionNumber, userId)
-  )
+    PRIMARY KEY (editionNumber, accountId)
+  ) STRICT
 ` )
 
-const getAllVotesQuery = db.prepare( `SELECT userId, votesJson FROM jamVotes WHERE editionNumber = ?` )
-const getVotesQuery = db.prepare( `SELECT votesJson FROM jamVotes WHERE editionNumber = $editionNumber AND userId = $userId` )
+const getAllVotesQuery = db.prepare( `SELECT accountId, votesJson FROM jamVotes WHERE editionNumber = ?` )
+const getVotesQuery = db.prepare( `SELECT votesJson FROM jamVotes WHERE editionNumber = $editionNumber AND accountId = $accountId` )
 const saveVotesQuery = db.prepare( `
-  INSERT INTO jamVotes (editionNumber, userId, votesJson)
-  VALUES ($editionNumber, $userId, $votes)
-  ON CONFLICT(editionNumber, userId) DO UPDATE SET
+  INSERT INTO jamVotes (editionNumber, accountId, votesJson)
+  VALUES ($editionNumber, $accountId, $votes)
+  ON CONFLICT(editionNumber, accountId) DO UPDATE SET
     updatedAt = CURRENT_TIMESTAMP,
     votesJson = $votes
 ` )
 
-export function getUserVotes( editionNumber:number, userId:number ) {
-  const serialized = getVotesQuery.get({ $editionNumber:editionNumber, $userId:userId }) as Pick<SerializedUserVotes, `votesJson`> | null
-  const userVotes:UserVotes = serialized ? JSON.parse( serialized.votesJson ) : {}
+export function getAccountVotes( editionNumber:number, accountId:number ) {
+  const serialized = getVotesQuery.get({ $editionNumber:editionNumber, $accountId:accountId }) as Pick<SerializedAccountVotes, `votesJson`> | null
+  const accountVotes:AccountVotes = serialized ? JSON.parse( serialized.votesJson ) : {}
 
-  return userVotes
+  return accountVotes
 }
 
 export function getAllVotes( editionNumber:number ) {
-  const serializedVotes = getAllVotesQuery.all( editionNumber ) as Pick<SerializedUserVotes, `userId` | `votesJson`>[]
-  const allVotes:Record<number, UserVotes> = {}
+  const serializedVotes = getAllVotesQuery.all( editionNumber ) as Pick<SerializedAccountVotes, `accountId` | `votesJson`>[]
+  const allVotes:Record<number, AccountVotes> = {}
 
   for (const serialized of serializedVotes) {
-    allVotes[ serialized.userId ] = JSON.parse( serialized.votesJson )
+    allVotes[ serialized.accountId ] = JSON.parse( serialized.votesJson )
   }
 
   return allVotes
 }
 
-export function saveVotes( editionNumber:number, userId:number, votes:UserVotes ) {
-  saveVotesQuery.run({ $editionNumber:editionNumber, $userId:userId, $votes:JSON.stringify( votes ) })
+export function saveVotes( editionNumber:number, accountId:number, votes:AccountVotes ) {
+  saveVotesQuery.run({ $editionNumber:editionNumber, $accountId:accountId, $votes:JSON.stringify( votes ) })
 }

@@ -7,7 +7,12 @@ type RawUser = {
   avatarUri: null | string
 }
 
-export type SessionData = { expiresAt: number, user: RawUser }
+export type SessionData = {
+  expiresAt: number
+  user: RawUser
+  /** Permissions and patterns (`*`, `satellite.*`) */
+  permissions: string[]
+}
 
 export type LoginFailure = { code: LoginErrorCode }
 
@@ -21,7 +26,7 @@ type LoginErrorCode =
 
 type SessionRes = { code: string } | SessionData
 
-const LOGIN_METHODS = [ `discord`, `discord-bot` ] as const
+const LOGIN_METHODS = [ `discord`, `cactu-discord-bot` ] as const
 export type LoginMethod = typeof LOGIN_METHODS[ number ]
 
 /**
@@ -34,12 +39,12 @@ const MAX_CHECK_DELAY = 24 * 60 * 60 * 1000
 const EXPIRY_MARGIN = 10 * 1000
 
 export default class Session {
-  static readonly expirationCookiename = `sessionExpiresAt`
   static #expirationTimerId = -1 // eslint-disable-line sonarjs/public-static-readonly
   static #data: undefined | null | Promise<null | SessionData> = undefined // eslint-disable-line sonarjs/public-static-readonly
+  static readonly expirationCookiename = `sessionExpiresAt`
 
   static create( method:LoginMethod, code:string ) {
-    return fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions`, {
+    return fetch( `${clientConfig.BACKEND_ORIGIN}/api/v1/auth/sessions`, {
       method: `POST`,
       credentials: `include`,
       body: JSON.stringify({ method, code }),
@@ -60,7 +65,7 @@ export default class Session {
     if (!Session.checkExistance()) return null
     if (Session.checkIsInitialised()) return Session.#data
 
-    Session.#data = fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions/@my`, { credentials:`include` } )
+    Session.#data = fetch( `${clientConfig.BACKEND_ORIGIN}/api/v1/auth/sessions/@my`, { credentials:`include` } )
       .then<SessionRes>( res => {
         if (res.status >= 500) throw new Error( `Cactu backend: the session check failed with ${res.status}` )
         return res.json()
@@ -75,7 +80,7 @@ export default class Session {
   }
 
   static delete() {
-    return fetch( `${clientConfig.BACKEND_ORIGIN}/api/auth/sessions/@my`, { credentials:`include`, method:`DELETE` } )
+    return fetch( `${clientConfig.BACKEND_ORIGIN}/api/v1/auth/sessions/@my`, { credentials:`include`, method:`DELETE` } )
   }
 
   static checkExistance() {

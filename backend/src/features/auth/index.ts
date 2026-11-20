@@ -1,16 +1,19 @@
-import { createHash, timingSafeEqual } from "node:crypto"
 import { getApiError, type AnyReqCtx, type ContextHandler, type ReqCtx } from "@fet/server"
-import config from "@/config"
-import { User } from "./user"
 import { Session } from "./session"
+import { isRegisteredPermission, type Permission } from "./permissions"
 import logAuth from "./logAuth"
+import { findApiKeyAccountId } from "./apiKeys"
+import { Account } from "./account"
 
-export type AuthFields = { user: User }
-
-export type AdminFields = { adminName: string }
+export type AuthFields = {
+  account: Account
+}
 
 export type AuthReqCtx<Path extends string = string> = ReqCtx<Path> & AuthFields
-export type AdminReqCtx<Path extends string = string> = ReqCtx<Path> & AdminFields
+
+type AuthHandler<Context extends AnyReqCtx> = ContextHandler<Context & AuthFields>
+
+type AuthMiddleware<Context extends AnyReqCtx> = (context:Context) => Promise<Response>
 
 export const LOGIN_CALLBACK_PATH = `/auth/login/callback`
 
@@ -44,57 +47,33 @@ export function getSessionDeletionHeadersInit() {
   ] satisfies HeadersInit
 }
 
-export function withAuth<Context extends AnyReqCtx>( handler:ContextHandler<Context & AuthFields> ) {
+/**
+ * Lets through authenticated accounts: a service by its API key (`Authorization: Bearer <key>`), a person by their session
+ * cookie. With a permission, only accounts whose roles grant it. A missing or wrong credential is 401, a missing permission
+ * 403
+ */
+export function withAuth<Context extends AnyReqCtx>( handler:AuthHandler<Context> ):AuthMiddleware<Context>
+export function withAuth<Context extends AnyReqCtx>( permission:Permission, handler:AuthHandler<Context> ):AuthMiddleware<Context>
+export function withAuth<Context extends AnyReqCtx>( ...args:[ AuthHandler<Context> ] | [ Permission, AuthHandler<Context> ] ) {
+  const [ permission, handler ] = args.length === 1 ? [ null, args[ 0 ] ] : args
+  if (permission && !isRegisteredPermission( permission )) throw new Error( `The permission ${permission} is not registered (is its feature's permissions.ts imported?)` )
+
   return async(context:Context) => {
-    const session = authReq( context.req )
-    if (!session) return getApiError( `UNAUTHORIZED`, 401 )
+    const apiKey = getBearerToken( context.req )
+    const session = apiKey === null ? authReq( context.req ) : null
+    const accountId = apiKey === null ? session?.accountId : findApiKeyAccountId( apiKey )
 
-    const user = User.get( session.userId )
-    if (!user) return getApiError( `UNAUTHORIZED`, 401 )
+    const account = accountId && Account.get( accountId )
+    if (!account) return getApiError( `UNAUTHORIZED`, 401 )
 
-    const res = await handler({ ...context, user })
+    if (permission && !account.access.can( permission )) return getApiError( `FORBIDDEN`, 403 )
+
+    const res = await handler({ ...context, account })
+    if (!session) return res
 
     for (const [ key, value ] of getSessionCreationHeadersInit( session )) res.headers.append( key, value )
 
     return res
-  }
-}
-
-/**
- * Lets through only admins, passing the handler who acts: another backend or a script with the admin secret
- * (`Authorization: Bearer <CACTU_ADMIN_SECRET>`), or a logged-in user whose Discord account is listed in `CACTU_ADMIN_IDS`. A wrong secret is refused
- * outright, without falling back to the session
- */
-export function withAdmin<Context extends AnyReqCtx>( handler:ContextHandler<Context & AdminFields> ) {
-  const handleUser = withAuth<Context>( context => {
-    const discordId = context.user.integrations.discord?.id
-    if (!discordId || !config.CACTU_ADMIN_IDS?.includes( discordId )) return getApiError( `FORBIDDEN`, 403 )
-    return handler({ ...context, adminName:context.user.name })
-  } )
-
-  return async(context:Context) => {
-    const secret = getBearerToken( context.req )
-    if (secret === null) return handleUser( context )
-    if (!isMatchingSecret( secret, config.CACTU_ADMIN_SECRET )) return getApiError( `UNAUTHORIZED`, 401 )
-
-    return handler({ ...context, adminName:`backend` })
-  }
-}
-
-export function withBot<Context extends AnyReqCtx>( handler:ContextHandler<Context> ) {
-  return withBearerSecret( config.CACTU_BOT_SECRET, handler )
-}
-
-export function withMinecraftServer<Context extends AnyReqCtx>( handler:ContextHandler<Context> ) {
-  return withBearerSecret( config.CACTU_MINECRAFT_SECRET, handler )
-}
-
-function withBearerSecret<Context extends AnyReqCtx>( expectedSecret:undefined | string, handler:ContextHandler<Context> ) {
-  return (context:Context) => {
-    const secret = getBearerToken( context.req )
-    if (secret === null || !isMatchingSecret( secret, expectedSecret )) return getApiError( `UNAUTHORIZED`, 401 )
-
-    return handler( context )
   }
 }
 
@@ -103,14 +82,4 @@ function getBearerToken( req:Bun.BunRequest ) {
   if (!authorization?.startsWith( `Bearer ` )) return null
 
   return authorization.slice( `Bearer `.length ).trim()
-}
-
-function isMatchingSecret( secret:string, expectedSecret:undefined | string ) {
-  if (!expectedSecret) return false
-
-  return timingSafeEqual( hashSecret( secret ), hashSecret( expectedSecret ) )
-}
-
-function hashSecret( secret:string ) {
-  return createHash( `sha256` ).update( secret ).digest()
 }

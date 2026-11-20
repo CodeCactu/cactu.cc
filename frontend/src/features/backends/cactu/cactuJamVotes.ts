@@ -23,5 +23,5 @@ export function queryCactuJamVotes( jamNumber:CactuJamNumber ) {
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {
-  return `/api/gamejams/${jamNumber}/votes/@my`
+  return `/api/v1/gamejams/${jamNumber}/votes/@my`
 }

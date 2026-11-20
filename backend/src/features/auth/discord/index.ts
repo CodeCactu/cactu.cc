@@ -1,15 +1,15 @@
 import { getApiError, type ReqCtx } from "@fet/server"
 import loadDiscordUserOAuth from "@fet/discord/loadDiscordUserOAuth"
 import config from "@/config"
-import { User } from "../user"
 import logAuth from "../logAuth"
+import { Account } from "../account"
 import { LOGIN_CALLBACK_PATH } from ".."
 
 export async function loginWithDiscord( { req }:ReqCtx, code:string ) {
   const discordUser = await authorizeByDiscord( `${req.headers.get( `origin` )}${LOGIN_CALLBACK_PATH}`, code )
   if (discordUser instanceof Response) return discordUser
 
-  return User.syncWithDiscord( discordUser )
+  return Account.syncWithDiscord( discordUser )
 }
 
 export async function authorizeByDiscord( redirectUri:string, code:string ) {

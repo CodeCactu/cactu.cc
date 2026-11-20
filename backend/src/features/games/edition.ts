@@ -26,7 +26,7 @@ type SerializedEdition = Omit<Edition, `extraThemes` | `startsAt` | `endsAt` | `
 db.run( `
   CREATE TABLE IF NOT EXISTS jamEditions (
     number              INTEGER PRIMARY KEY,
-    updatedAt           DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP,
     theme               TEXT NOT NULL,
     extraThemesJson     TEXT NOT NULL,
     startsAt            TEXT NOT NULL,
@@ -35,7 +35,7 @@ db.run( `
     gameTraitsJson      TEXT NOT NULL,
     description         TEXT,
     votingOpenUntilJson TEXT NOT NULL
-  )
+  ) STRICT
 ` )
 
 /** The columns an edition is read from (not `updatedAt`, which the API does not serve) */

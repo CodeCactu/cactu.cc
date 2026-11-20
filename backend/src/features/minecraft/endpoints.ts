@@ -5,13 +5,14 @@ import { sendToBot } from "@fet/bot"
 import config from "@/config"
 import logMinecraft from "./logMinecraft"
 import { MINECRAFT_EVENT_TYPES, minecraftEventEnvelopeScheme, minecraftEventScheme } from "./events"
+import "./permissions"
 
 /** The plugin retries for about 6 s, so a few minutes covers every duplicate */
 const DELIVERED_EVENT_MEMORY_MS = 10 * 60 * 1000
 
 const deliveredEventTimes = new Map<string, number>()
 
-export async function createMinecraftEventEndpoint({ req }:ReqCtx<`/api/minecraft/events`>) {
+export async function createMinecraftEventEndpoint({ req }:ReqCtx<`/api/v1/minecraft/events`>) {
   const body:unknown = await req.json().catch( () => null )
   const envelope = minecraftEventEnvelopeScheme.safeParse( body )
   if (!envelope.success) return getApiError( `BAD_REQUEST` )

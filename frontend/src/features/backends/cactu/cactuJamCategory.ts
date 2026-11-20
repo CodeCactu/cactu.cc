@@ -11,5 +11,5 @@ export function loadCactuJamCategories( jamNumber:CactuJamNumber, options?:LoadO
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {
-  return `/api/gamejams/${jamNumber}/categories`
+  return `/api/v1/gamejams/${jamNumber}/categories`
 }

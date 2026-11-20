@@ -17,12 +17,12 @@ export function withFrontendCacheInvalidation<Context extends AnyReqCtx>( tags:s
 
 async function invalidateFrontendCache( tags:string[] ) {
   const frontendOrigin = config.CACTU_FRONTEND_INTERNAL_ORIGIN ?? config.CACTU_FRONTEND_ORIGIN
-  const adminSecret = config.CACTU_ADMIN_SECRET
-  if (!frontendOrigin || !adminSecret) return
+  const frontendSecret = config.CACTU_FRONTEND_SECRET
+  if (!frontendOrigin || !frontendSecret) return
 
   const response = await fetch( `${frontendOrigin}/api/cache/invalidate`, {
     method: `POST`,
-    headers: { "Content-Type":`application/json`, Authorization:`Bearer ${adminSecret}` },
+    headers: { "Content-Type":`application/json`, Authorization:`Bearer ${frontendSecret}` },
     body: JSON.stringify({ tags }),
     signal: AbortSignal.timeout( 5000 ),
   } ).catch( (error:Error) => error )

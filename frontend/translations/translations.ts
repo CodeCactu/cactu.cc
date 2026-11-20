@@ -13,9 +13,9 @@
   Run with Bun: `bun translations/translations.ts <generate | collect | update>` (package.json: `translations:*`)
 */
 
-import { fileURLToPath } from "node:url"
-import { dirname, join, relative, sep } from "node:path"
-import { readdir, readFile, rm, writeFile } from "node:fs/promises"
+import url from "node:url"
+import path from "node:path"
+import fs from "node:fs/promises"
 import { Document, parse, parseDocument } from "yaml"
 import { defaultLanguage, languages, type Language } from "../src/features/translation/languages"
 
@@ -36,8 +36,8 @@ const GROUPS:Record<string, string[]> = {
 const ALIASES:Record<string, string> = { "@lib/":`src/lib/`, "@fet/":`src/features/`, "@/":`src/` }
 const TRANSLATION_DIRECTORY = `_translation`
 const TRANSLATION_FILE = /^(?<name>[\w-]+)\.(?<language>[\w-]+)\.ya?ml$/
-const FRONTEND = fileURLToPath( new URL( `../`, import.meta.url ) )
-const EXCHANGE = fileURLToPath( new URL( `./`, import.meta.url ) )
+const FRONTEND = url.fileURLToPath( new URL( `../`, import.meta.url ) )
+const EXCHANGE = url.fileURLToPath( new URL( `./`, import.meta.url ) )
 
 const commands = { generate, collect, update }
 const command = commands[ process.argv[ 2 ] as keyof typeof commands ]
@@ -54,7 +54,7 @@ async function generate() {
 
   for (const directory of directories) {
     const files = await readTranslationFiles( directory )
-    const where = relative( FRONTEND, directory )
+    const where = path.relative( FRONTEND, directory )
 
     const source = files.find( file => file.language === defaultLanguage )
     if (!source) throw new Error( `${where}: no ${defaultLanguage} file, the source of the translation's type` )
@@ -66,7 +66,7 @@ async function generate() {
     if (unknown.length) console.warn( `${where}: ${unknown.map( file => file.language ).join( `, ` )} not in features/translation/languages.ts, unused` )
 
     const typeName = `${source.name.charAt( 0 ).toUpperCase()}${source.name.slice( 1 )}Translation`
-    const data = parse( await readFile( source.path, `utf-8` ) ) as Data
+    const data = parse( await fs.readFile( source.path, `utf-8` ) ) as Data
     const sortedFiles = files.toSorted( (a, b) => b.fileName.localeCompare( a.fileName ) )
     const entries = sortedFiles.map( file => identifierOf( file.language ) === file.language ? file.language : `"${file.language}":${identifierOf( file.language )}` )
 
@@ -81,7 +81,7 @@ async function generate() {
       ``,
     ].join( `\n` )
 
-    await writeIfChanged( join( directory, `index.ts` ), content )
+    await writeIfChanged( path.join( directory, `index.ts` ), content )
   }
 
   console.log( `Translation types generated: ${directories.length}` )
@@ -89,8 +89,8 @@ async function generate() {
 
 async function collect() {
   // Only the collected files: this folder also holds this script
-  for (const fileName of await readdir( EXCHANGE )) {
-    if (TRANSLATION_FILE.test( fileName )) await rm( join( EXCHANGE, fileName ) )
+  for (const fileName of await fs.readdir( EXCHANGE )) {
+    if (TRANSLATION_FILE.test( fileName )) await fs.rm( path.join( EXCHANGE, fileName ) )
   }
 
   const grouped = new Set<string>()
@@ -104,7 +104,7 @@ async function collect() {
       grouped.add( directory )
 
       for (const file of await readTranslationFiles( directory )) {
-        const text = await readFile( file.path, `utf-8` )
+        const text = await fs.readFile( file.path, `utf-8` )
         const section = `${file.name}:\n${text.trimEnd().split( `\n` ).map( line => `  ${line}`.trimEnd() ).join( `\n` )}\n`
         const sections = sectionsByLanguage.get( file.language ) ?? []
 
@@ -113,24 +113,24 @@ async function collect() {
     }
 
     for (const [ language, sections ] of sectionsByLanguage) {
-      await writeFile( join( EXCHANGE, `${group}.${language}.yml` ), sections.join( `\n` ), `utf-8` )
+      await fs.writeFile( path.join( EXCHANGE, `${group}.${language}.yml` ), sections.join( `\n` ), `utf-8` )
       console.log( `Collected: ${group}.${language}.yml` )
     }
   }
 
   const ungrouped = (await findTranslationDirectories()).filter( directory => !grouped.has( directory ) )
-  for (const directory of ungrouped) console.warn( `Not in any group (GROUPS), not collected: ${relative( FRONTEND, directory )}` )
+  for (const directory of ungrouped) console.warn( `Not in any group (GROUPS), not collected: ${path.relative( FRONTEND, directory )}` )
 }
 
 async function update() {
-  const exchangeFiles = (await readdir( EXCHANGE )).map( fileName => ({ fileName, match:fileName.match( TRANSLATION_FILE ) }) )
+  const exchangeFiles = (await fs.readdir( EXCHANGE )).map( fileName => ({ fileName, match:fileName.match( TRANSLATION_FILE ) }) )
 
   for (const [ group, slicePaths ] of Object.entries( GROUPS )) {
     const groupFiles = exchangeFiles.filter( ({ match }) => match?.groups?.name === group )
 
     for (const { fileName, match } of groupFiles) {
       const language = match!.groups!.language
-      const document = parseDocument( await readFile( join( EXCHANGE, fileName ), `utf-8` ) )
+      const document = parseDocument( await fs.readFile( path.join( EXCHANGE, fileName ), `utf-8` ) )
 
       const directories = (await Promise.all( slicePaths.map( slicesUnder ) )).flat()
 
@@ -142,7 +142,7 @@ async function update() {
         const section = document.get( existing.name, true )
         if (!section) continue
 
-        await writeIfChanged( join( directory, `${existing.name}.${language}.yml` ), new Document( section ).toString({ lineWidth:0 }) )
+        await writeIfChanged( path.join( directory, `${existing.name}.${language}.yml` ), new Document( section ).toString({ lineWidth:0 }) )
       }
 
       console.log( `Updated from: ${fileName}` )
@@ -151,37 +151,37 @@ async function update() {
 }
 
 async function findTranslationDirectories() {
-  const paths = await readdir( join( FRONTEND, `src` ), { recursive:true } )
-  const yamlPaths = paths.filter( path => TRANSLATION_FILE.test( path.split( /[\\/]/ ).at( -1 )! ) )
-  const directories = yamlPaths.map( path => join( FRONTEND, `src`, dirname( path ) ) )
+  const paths = await fs.readdir( path.join( FRONTEND, `src` ), { recursive:true } )
+  const yamlPaths = paths.filter( filePath => TRANSLATION_FILE.test( filePath.split( /[\\/]/ ).at( -1 )! ) )
+  const directories = yamlPaths.map( filePath => path.join( FRONTEND, `src`, path.dirname( filePath ) ) )
 
   return [ ...new Set( directories ) ].filter( directory => directory.endsWith( TRANSLATION_DIRECTORY ) )
 }
 
 async function readTranslationFiles( directory:string ): Promise<TranslationFile[]> {
-  const fileNames = await readdir( directory ).catch( () => [] as string[] )
+  const fileNames = await fs.readdir( directory ).catch( () => [] as string[] )
 
   return fileNames.flatMap( fileName => {
     const groups = fileName.match( TRANSLATION_FILE )?.groups
     if (!groups) return []
 
-    return [ { path:join( directory, fileName ), fileName, name:groups.name, language:groups.language } ]
+    return [ { path:path.join( directory, fileName ), fileName, name:groups.name, language:groups.language } ]
   } )
 }
 
 /** The translation folders of a group's path: the slice's own and those of the slices inside it (the characters') */
 async function slicesUnder( slicePath:string ) {
   const alias = Object.keys( ALIASES ).find( prefix => slicePath.startsWith( prefix ) )
-  const base = join( FRONTEND, alias ? ALIASES[ alias ] + slicePath.slice( alias.length ) : slicePath )
+  const base = path.join( FRONTEND, alias ? ALIASES[ alias ] + slicePath.slice( alias.length ) : slicePath )
 
-  return (await findTranslationDirectories()).filter( directory => directory.startsWith( `${base}${sep}` ) )
+  return (await findTranslationDirectories()).filter( directory => directory.startsWith( `${base}${path.sep}` ) )
 }
 
-async function writeIfChanged( path:string, content:string ) {
-  const current = await readFile( path, `utf-8` ).catch( () => undefined )
+async function writeIfChanged( filePath:string, content:string ) {
+  const current = await fs.readFile( filePath, `utf-8` ).catch( () => undefined )
   if (current === content) return
 
-  await writeFile( path, content, `utf-8` )
+  await fs.writeFile( filePath, content, `utf-8` )
 }
 
 /** `pl` stays `pl`, `pt-BR` becomes `ptBR` */

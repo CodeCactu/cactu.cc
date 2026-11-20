@@ -2,17 +2,18 @@ import z from "zod"
 import { getApiError, type ReqCtx } from "@fet/server"
 import { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorDimmed, logColorNegative, logColorPositive } from "@fet/loggers/log"
-import { authReq, getSessionCreationHeadersInit, getSessionDeletionHeadersInit, type AuthReqCtx } from "."
-import { User } from "./user"
-import { Session } from "./session"
+import { getSessionCreationHeadersInit, getSessionDeletionHeadersInit, getSessionToken, type AuthReqCtx } from "."
+import { SESSION_LIFETIME_MS, Session } from "./session"
+import { getPermissionRules } from "./permissions"
 import logAuth from "./logAuth"
-import { loginWithDiscordBotCode } from "./discordBot"
 import { loginWithDiscord } from "./discord"
+import { loginWithCactuDiscordBotCode } from "./cactuDiscordBot"
+import { Account } from "./account"
 
 const LOGIN_METHODS = {
   discord: loginWithDiscord,
-  "discord-bot": loginWithDiscordBotCode,
-} satisfies Record<string, (context:ReqCtx, code:string) => User | Response | Promise<User | Response>>
+  "cactu-discord-bot": loginWithCactuDiscordBotCode,
+} satisfies Record<string, (context:ReqCtx, code:string) => Account | Response | Promise<Account | Response>>
 
 type LoginMethod = keyof typeof LOGIN_METHODS
 
@@ -21,71 +22,69 @@ const createSessionBodyScheme = z.object({
   code: z.string().min( 1 ),
 })
 
-export async function createUserSessionEndpoint( context:ReqCtx<`/api/auth/sessions`> ) {
+export async function createSessionEndpoint( context:ReqCtx<`/api/v1/auth/sessions`> ) {
   const body = createSessionBodyScheme.safeParse( await context.req.json().catch( () => null ) )
   if (!body.success) return getApiError( `MISSING_CODE` )
 
-  const user = await LOGIN_METHODS[ body.data.method ]( context, body.data.code )
-  if (user instanceof Response) return user
+  const account = await LOGIN_METHODS[ body.data.method ]( context, body.data.code )
+  if (account instanceof Response) return account
 
-  const session = await Session.create( user.id )
+  const session = Session.create( account.id )
 
   logAuth(
     { value:`+ `, color:logColorPositive },
-    `User logged in (`,
-    { value:`#${user.id}`, color:logColorDimmed },
+    `Logged in (`,
+    { value:`#${account.id}`, color:logColorDimmed },
     ` | `,
-    { value:user.name, color:logColorInfo },
+    { value:account.name, color:logColorInfo },
     ` | ${body.data.method})`,
   )
 
-  return Response.json( getUserSession( user ), {
+  return Response.json( createSessionView( session.expiresAt, account ), {
     status: 201,
     headers: new Headers( getSessionCreationHeadersInit( session ) ),
   } )
 }
 
-export function getUserSessionEndpoint({ user }:AuthReqCtx<`/api/auth/sessions/@my`>) {
-  return Response.json( getUserSession( user ) )
+export function getSessionEndpoint({ account }:AuthReqCtx<`/api/v1/auth/sessions/@my`>) {
+  return Response.json( createSessionView( new Date( Date.now() + SESSION_LIFETIME_MS ), account ) )
 }
 
-export function deleteUserSessionEndpoint({ req }:ReqCtx<`/api/auth/sessions/@my`>) {
-  const session = authReq( req )
-  if (!session) return Response.json( `` )
+/** Ends the request's session only; the account's other sessions (other devices) stay */
+export function deleteSessionEndpoint({ req }:ReqCtx<`/api/v1/auth/sessions/@my`>) {
+  const token = getSessionToken( req )
+  const session = token && Session.get( token )
+  const account = session && Account.get( session.accountId )
 
-  const user = User.get( session.userId )
-  if (!user) return Response.json( `Error` )
+  if (token) Session.delete( token )
+  if (account) logAuth( { value:`- `, color:logColorNegative }, `Logged out (`, { value:account.name, color:logColorInfo }, `)` )
 
-  logAuth( { value:`- `, color:logColorNegative }, `User logged out (`, { value:user.name, color:logColorInfo }, `)` )
-  Session.deleteByUser( session.userId )
-
-  const res = Response.json( `` )
+  const res = new Response( null, { status:204 } )
   for (const [ key, value ] of getSessionDeletionHeadersInit()) res.headers.append( key, value )
+
   return res
 }
 
+/** Every permission, with the permissions it includes directly: what switching one on brings along */
+export function getPermissionsEndpoint() {
+  return Response.json({ permissions:getPermissionRules() })
+}
 
-
-/** A user's avatar (WebP or AVIF). Its address changes with every new avatar (`avatarUri`), so it is cached for good */
-export async function getUserAvatarEndpoint({ req }:ReqCtx<`/api/users/:id/avatar`>) {
+/** An account's avatar (WebP or AVIF). Its address changes with every new avatar (`avatarUri`), so it is cached for good */
+export async function getAccountAvatarEndpoint({ req }:ReqCtx<`/api/v1/accounts/:id/avatar`>) {
   const id = Number( req.params.id )
   if (!Number.isSafeInteger( id ) || id < 1) return getApiError( `NOT_FOUND`, 404 )
 
-  const file = await User.getAvatar( id )
+  const file = await Account.getAvatar( id )
   if (!file) return getApiError( `NOT_FOUND`, 404 )
 
   return new Response( file, { headers:{ "Cache-Control":`public, max-age=31536000, immutable` } } )
 }
 
-
-
-// Helpers
-
-
-
-export function getUserSession( user:User ) {
+function createSessionView( expiresAt:Date, account:Account ) {
   return {
-    expiresAt: Date.now() + Session.expirationTimeMilis,
-    user: user.publicData,
+    expiresAt: expiresAt.getTime(),
+    user: account.publicData,
+    permissions: [ ...account.access.grants ],
   }
 }

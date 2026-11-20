@@ -1,3 +1,4 @@
+import { isCactuPermissionGranted, type CactuPermission } from "@fet/backends/cactu"
 import { clientConfig } from "@/config.client"
 import Session, { type LoginFailure, type LoginMethod, type SessionData } from "./Session"
 
@@ -32,6 +33,10 @@ export const auth = {
 
   get loginAttempt() {
     return loginAttempt
+  },
+
+  can( permission:CactuPermission ) {
+    return !!currentSession && isCactuPermissionGranted( currentSession.permissions, permission )
   },
 
   async loadSession() {

@@ -153,7 +153,7 @@ The app's other slices (`auth`, `characters`, `pixelWorld`, ...) are listed in `
 - `config.client.ts`: values the browser may see; `config.astro` writes them into the page as `window.clientConfig`.
 - Both use `prepareConfig` (`lib/prepareConfig`). Read env vars nowhere else.
 - Client values: `BACKEND_ORIGIN`, `DISCORD_CLIENT_ID` (public; defaults to Cactu's Discord app).
-- Server values: `CACTU_ADMIN_SECRET` (optional, the backend's own), which lets the backend call `POST /api/cache/invalidate`
+- Server values: `CACTU_FRONTEND_SECRET` (optional, shared with the backend), which lets the backend call `POST /api/cache/invalidate`
   (`{ tags }`) after a save. Pages built from backend data tag their cache with the backend resource (`gamejams`); that is
   every page, since the navigation's live light is rendered from the running jam (loaded with `{ renderRequest:Astro.request }`, so `fetchCactu` asks once per request).
 

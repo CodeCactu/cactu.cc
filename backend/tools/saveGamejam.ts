@@ -1,16 +1,16 @@
 /// <reference types="bun" />
 
 /*
-  Saves the current CactuJam and its games through the backend: the jam (PUT /api/gamejams/:number), then its whole list of
-  games (PUT /api/gamejams/:number/games), then every game's thumbnail (PUT /api/gamejams/:number/games/:slug/thumbnail).
+  Saves the current CactuJam and its games through the backend: the jam (PUT /api/v1/gamejams/:number), then its whole list of
+  games (PUT /api/v1/gamejams/:number/games), then every game's thumbnail (PUT /api/v1/gamejams/:number/games/:slug/thumbnail).
   Every run sends all of it. The list is the truth: a game is found by its slug and saved over (keeping its id, so its votes
   and comments), a new game is added at the end of the site's list (games added together in the list's order), and a game
   removed from the list is deleted (its votes and comments stay in the database, but a game added back is a new one, without
   them). A thumbnail that has not changed keeps its file and address. Holds only the current edition: fill it in anew for the
   next one (the past ones stay in the database).
 
-  Run from backend/: `bun tools/saveGamejam.ts [backendOrigin]` (default http://localhost:3001). Needs CACTU_ADMIN_SECRET,
-  the same as the target backend's (Bun reads it from backend/.env). A game's thumbnail is `tools/thumbnails/<slug>.png`
+  Run from backend/: `bun tools/saveGamejam.ts [backendOrigin]` (default http://localhost:3001). Needs CACTU_API_KEY, a key of
+  the target backend's `tools` account (`bun tools/apiKeys.ts create tools <label>`; Bun reads it from backend/.env). A game's thumbnail is `tools/thumbnails/<slug>.png`
   (or .jpg, .jpeg, .webp, .avif; at most 2 MB; not in git); a game without one keeps the thumbnail it has
 */
 
@@ -111,11 +111,11 @@ const GAMES:Game[] = [
 
 const backendOrigin = Bun.argv[ 2 ] ?? `http://localhost:3001`
 
-const adminSecret = process.env.CACTU_ADMIN_SECRET
-if (!adminSecret) throw new Error( `Set CACTU_ADMIN_SECRET to the target backend's admin secret` )
+const apiKey = process.env.CACTU_API_KEY
+if (!apiKey) throw new Error( `Set CACTU_API_KEY to an API key of the target backend's \`tools\` account` )
 
-const authorization = `Bearer ${adminSecret}`
-const jamUri = `${backendOrigin}/api/gamejams/${GAMEJAM.number}`
+const authorization = `Bearer ${apiKey}`
+const jamUri = `${backendOrigin}/api/v1/gamejams/${GAMEJAM.number}`
 let failedCount = 0
 
 const { number, ...gamejam } = GAMEJAM

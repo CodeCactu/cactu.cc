@@ -117,6 +117,6 @@ function createEvent( type:string, data:unknown ) {
 }
 
 function sendEvent( body:unknown ) {
-  const req = new Request( `http://localhost/api/minecraft/events`, { method:`POST`, body:JSON.stringify( body ) } )
-  return createMinecraftEventEndpoint({ req:req as Bun.BunRequest<`/api/minecraft/events`>, server:bot })
+  const req = new Request( `http://localhost/api/v1/minecraft/events`, { method:`POST`, body:JSON.stringify( body ) } )
+  return createMinecraftEventEndpoint({ req:req as Bun.BunRequest<`/api/v1/minecraft/events`>, server:bot })
 }

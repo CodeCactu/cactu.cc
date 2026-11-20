@@ -42,7 +42,7 @@
   isLoggedIn={!!user}
   loginAttempt={auth.loginAttempt}
   onDiscord={() => auth.rememberReturn()}
-  onCode={code => auth.login( `discord-bot`, code )}
+  onCode={code => auth.login( `cactu-discord-bot`, code )}
   onClose={() => auth.forgetFailedLogin()}
 />
 

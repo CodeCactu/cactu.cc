@@ -1,6 +1,6 @@
-import { promises as fs } from "node:fs"
+import fs from "node:fs/promises"
 import { createImageFileName, type CompressedImage } from "@lib/images"
-import { createAvatarUri } from "@fet/auth/user"
+import { createAvatarUri } from "@fet/auth/account"
 import db from "@/db"
 
 export type GameId = string & { readonly [ gameIdBrand ]: true }
@@ -13,7 +13,7 @@ export type JamGame = {
   /** Unique within its edition */
   slug: string
   createdAt: Date
-  authorUserId: number
+  authorAccountId: number
   name: string
   description: null | string
   links: [ GameLink, ...GameLink[] ]
@@ -21,7 +21,7 @@ export type JamGame = {
   thumbnailFile: null | string
 }
 
-export type GameToSave = Pick<JamGame, `slug` | `authorUserId` | `name` | `description` | `links`>
+export type GameToSave = Pick<JamGame, `slug` | `authorAccountId` | `name` | `description` | `links`>
 
 export type GameLink = { kind: GameLinkKind, uri: string }
 
@@ -46,23 +46,23 @@ const THUMBNAILS_PATH = `./uploads/games/thumbnails`
 db.run( `
   CREATE TABLE IF NOT EXISTS jamGames (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
-    createdAt        DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updatedAt        DATETIME DEFAULT CURRENT_TIMESTAMP,
+    createdAt        TEXT DEFAULT CURRENT_TIMESTAMP,
+    updatedAt        TEXT DEFAULT CURRENT_TIMESTAMP,
     editionNumber    INTEGER NOT NULL,
     slug             TEXT NOT NULL,
-    authorUserId     INTEGER NOT NULL,
+    authorAccountId  INTEGER NOT NULL REFERENCES accounts (id),
     name             TEXT NOT NULL,
     description      TEXT,
     linksJson        TEXT NOT NULL,
     thumbnailFile    TEXT,
     UNIQUE (editionNumber, slug)
-  )
+  ) STRICT
 ` )
 
 const getEditionGamesQuery = db.prepare( `
-  SELECT g.*, u.name AS authorName, u.avatarFile AS authorAvatarFile
+  SELECT g.*, a.name AS authorName, a.avatarFile AS authorAvatarFile
   FROM jamGames g
-  JOIN users u ON u.id = g.authorUserId
+  JOIN accounts a ON a.id = g.authorAccountId
   WHERE g.editionNumber = ?
   ORDER BY g.createdAt, g.id
 ` )
@@ -76,7 +76,7 @@ const deleteGameQuery = db.prepare( `DELETE FROM jamGames WHERE editionNumber = 
 const updateGameQuery = db.prepare( `
   UPDATE jamGames SET
     updatedAt    = CURRENT_TIMESTAMP,
-    authorUserId = $authorUserId,
+    authorAccountId = $authorAccountId,
     name         = $name,
     description  = $description,
     linksJson    = $linksJson
@@ -84,8 +84,8 @@ const updateGameQuery = db.prepare( `
   RETURNING id
 ` )
 const insertGameQuery = db.prepare( `
-  INSERT INTO jamGames (editionNumber, slug, authorUserId, name, description, linksJson)
-  VALUES ($editionNumber, $slug, $authorUserId, $name, $description, $linksJson)
+  INSERT INTO jamGames (editionNumber, slug, authorAccountId, name, description, linksJson)
+  VALUES ($editionNumber, $slug, $authorAccountId, $name, $description, $linksJson)
   RETURNING id
 ` )
 
@@ -111,7 +111,7 @@ export async function saveEditionGames( editionNumber:number, games:GameToSave[]
       const params = {
         $editionNumber: editionNumber,
         $slug: game.slug,
-        $authorUserId: game.authorUserId,
+        $authorAccountId: game.authorAccountId,
         $name: game.name,
         $description: game.description,
         $linksJson: JSON.stringify( game.links ),
@@ -165,9 +165,9 @@ function presentGame( game:SerializedGameWithAuthor ) {
     name: game.name,
     description: game.description,
     links: JSON.parse( game.linksJson ) as JamGame[`links`],
-    author: { id:game.authorUserId, name:game.authorName, avatarUri:createAvatarUri( game.authorUserId, game.authorAvatarFile ) },
+    author: { id:game.authorAccountId, name:game.authorName, avatarUri:createAvatarUri( game.authorAccountId, game.authorAvatarFile ) },
     // The file is named by its content, so a new thumbnail gets a new address and each one can be cached for good
-    thumbnailUri: game.thumbnailFile && `/api/gamejams/${game.editionNumber}/games/${game.slug}/thumbnail?v=${game.thumbnailFile}`,
+    thumbnailUri: game.thumbnailFile && `/api/v1/gamejams/${game.editionNumber}/games/${game.slug}/thumbnail?v=${game.thumbnailFile}`,
   }
 }
 

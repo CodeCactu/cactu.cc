@@ -28,7 +28,7 @@ export function loadCactuJamEdition( jamNumber:CactuJamNumber = `@current`, opti
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {
-  return `/api/gamejams/${jamNumber}`
+  return `/api/v1/gamejams/${jamNumber}`
 }
 
 function deserializeEdition( serialized:SerializedCactuJamEdition ) {

@@ -3,9 +3,9 @@ import { prepareConfig } from "@lib/prepareConfig"
 import { clientConfig } from "./config.client"
 
 export const [ serverConfig ] = prepareConfig( {
-  CACTU_ADMIN_SECRET: {
-    description: `The backend's admin secret, which the backend sends to drop cached pages after a save; unset, no one may`,
-    rawValue: process.env.CACTU_ADMIN_SECRET,
+  CACTU_FRONTEND_SECRET: {
+    description: `The backend's CACTU_FRONTEND_SECRET, for clearing cached pages; if unset, nobody can clear them`,
+    rawValue: process.env.CACTU_FRONTEND_SECRET,
     optional: true,
   },
 }, { inherited:clientConfig } )

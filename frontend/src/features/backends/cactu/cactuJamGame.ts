@@ -37,5 +37,5 @@ export function queryCactuJamGames( jamNumber:CactuJamNumber ) {
 }
 
 function createUrn( jamNumber:CactuJamNumber ) {
-  return `/api/gamejams/${jamNumber}/games`
+  return `/api/v1/gamejams/${jamNumber}/games`
 }
