@@ -1,4 +1,4 @@
-import log, { logColorNegative } from "@fet/loggers/log"
+import log, { logColorNegative, logColorPositive } from "@fet/loggers/log"
 import config from "@/config"
 import type { AnyReqCtx, ContextHandler } from "@fet/server"
 
@@ -18,7 +18,7 @@ export function withFrontendCacheInvalidation<Context extends AnyReqCtx>( tags:s
 async function invalidateFrontendCache( tags:string[] ) {
   const frontendOrigin = config.CACTU_FRONTEND_INTERNAL_ORIGIN ?? config.CACTU_FRONTEND_ORIGIN
   const frontendSecret = config.CACTU_FRONTEND_SECRET
-  if (!frontendOrigin || !frontendSecret) return
+  if (!frontendOrigin || !frontendSecret) return logFailedInvalidation( tags, `CACTU_FRONTEND_ORIGIN or CACTU_FRONTEND_SECRET is not set` )
 
   const response = await fetch( `${frontendOrigin}/api/cache/invalidate`, {
     method: `POST`,
@@ -28,6 +28,8 @@ async function invalidateFrontendCache( tags:string[] ) {
   } ).catch( (error:Error) => error )
   if (response instanceof Error) return logFailedInvalidation( tags, response.message )
   if (!response.ok) return logFailedInvalidation( tags, `status ${response.status}` )
+
+  log( { value:` CACHE `, color:logColorPositive }, `The frontend dropped its cached pages (${tags.join( `, ` )})` )
 }
 
 function logFailedInvalidation( tags:string[], reason:string ) {

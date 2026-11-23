@@ -13,7 +13,7 @@ const createLoginCodeBodyScheme = z.object({ discordId:z.string().regex( /^\d{17
 
 export async function createLoginCodeEndpoint({ req }:ReqCtx<`/api/v1/auth/login-codes`>) {
   const body = createLoginCodeBodyScheme.safeParse( await req.json().catch( () => null ) )
-  if (!body.success) return getApiError( `BAD_REQUEST` )
+  if (!body.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( body.error ) )
 
   const syncedAccount = await Account.syncWithDiscordId( body.data.discordId )
   if (syncedAccount === `UNKNOWN_DISCORD_USER`) return getApiError( syncedAccount )

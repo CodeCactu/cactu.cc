@@ -1,0 +1,105 @@
+.name {
+  font: var( --font-cactu );
+  font-size: 58px;
+  letter-spacing: var( --letter-spacing-cactu );
+
+  @media (max-width: 820px) {
+    font-size: 40px;
+  }
+}
+
+/* Only the name sets the title's width, so the pocket cut for it keeps its size whatever the status says */
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 0;
+  min-width: 100%;
+  min-height: calc( 2em * 1.45 );
+  color: var( --color-text-soft );
+  font-size: 15px;
+  line-height: 1.45;
+
+  & b {
+    color: var( --color-positive );
+  }
+
+  @media (max-width: 820px) {
+    font-size: 14px;
+  }
+}
+
+.statusLine {
+  display: block;
+  white-space: nowrap;
+}
+
+.statusNote {
+  display: block;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 0.45em;
+  border-radius: 50%;
+  background: var( --color-positive );
+}
+
+.scans {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 40px 36px 120px var( --content-inset );
+
+  @media (max-width: 820px) {
+    padding: 16px 16px 80px;
+  }
+}
+
+.notice {
+  padding: 12px 16px;
+  border-radius: var( --radius-round ) var( --radius-round ) var( --radius-round ) var( --radius-tight );
+  background: color-mix( in oklab, var( --glow ) 12%, var( --color-void ) );
+  color: var( --color-text-soft );
+  font-size: 15px;
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 560px;
+  color: var( --color-text-soft );
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.worlds {
+  display: flex;
+  gap: 4px;
+  margin: 0 -4px;
+  padding: 2px 4px 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.empty {
+  padding: 24px 0;
+  color: var( --color-text-soft );
+  font-size: 15px;
+}
+
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.moreFailed {
+  color: var( --color-negative );
+  font-size: 14px;
+}

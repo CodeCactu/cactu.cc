@@ -92,6 +92,13 @@
   grid-area: close;
 }
 
+/* The description's paragraphs, closer to each other than the card's parts */
+.description {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .text {
   color: var( --color-text-soft );
   font-size: 15px;

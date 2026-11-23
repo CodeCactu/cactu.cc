@@ -7,13 +7,25 @@ import type { APIContext } from "astro"
  * visit. The backend calls it after a save, with the shared secret (`Authorization: Bearer <CACTU_FRONTEND_SECRET>`)
  */
 export async function POST( context:APIContext ) {
-  if (!isFrontendSecret( readBearerToken( context.request ) )) return Response.json( { code:`UNAUTHORIZED` }, { status:401 } )
+  if (!serverConfig.CACTU_FRONTEND_SECRET) {
+    console.warn( `[cache] Refused to drop cached pages: CACTU_FRONTEND_SECRET is not set` )
+    return Response.json( { code:`UNAUTHORIZED` }, { status:401 } )
+  }
+
+  if (!isFrontendSecret( readBearerToken( context.request ) )) {
+    console.warn( `[cache] Refused to drop cached pages: the secret does not match CACTU_FRONTEND_SECRET` )
+    return Response.json( { code:`UNAUTHORIZED` }, { status:401 } )
+  }
 
   const body = await context.request.json().catch( () => null ) as null | { tags?: unknown }
   const tags = body?.tags
-  if (!Array.isArray( tags ) || !tags.every( tag => typeof tag === `string` )) return Response.json( { code:`INVALID_TAGS` }, { status:400 } )
+  if (!Array.isArray( tags ) || !tags.every( tag => typeof tag === `string` )) {
+    console.warn( `[cache] Refused to drop cached pages: invalid tags ${JSON.stringify( tags )}` )
+    return Response.json( { code:`INVALID_TAGS` }, { status:400 } )
+  }
 
   await context.cache.invalidate({ tags })
+  console.info( `[cache] Dropped the cached pages tagged ${tags.join( `, ` )}` )
 
   return new Response( null, { status:204 } )
 }

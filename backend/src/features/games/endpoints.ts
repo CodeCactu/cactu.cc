@@ -6,7 +6,7 @@ import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
 import { Account } from "@fet/auth/account"
 import { getAccountVotes, saveVotes } from "./votes"
-import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
+import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, findOutdatedThumbnails, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
 import { getAllEditions, getCurrentEdition, getEdition, isVotingOpen, saveEdition, type Edition } from "./edition"
 import { getAccountComments, saveComment } from "./comments"
 import { categories } from "./categories"
@@ -14,6 +14,9 @@ import type { AuthReqCtx } from "@fet/auth"
 import "./permissions"
 
 const MAX_THUMBNAIL_BYTES = 2 * 1024 * 1024
+
+/** A SHA-256 in hex, of a thumbnail's file as it is uploaded */
+const THUMBNAIL_HASH_PATTERN = /^[0-9a-f]{64}$/
 
 const CURRENT_JAM = `@current`
 
@@ -27,7 +30,7 @@ const editionScheme = z.object({
   gameTraits: z.array( z.string().trim().min( 1 ) ).default([]),
   description: z.string().trim().min( 1 ).nullable().default( null ),
   votingOpenUntil: z.union([ z.boolean(), datetimeScheme ]),
-}).refine( edition => edition.startsAt < edition.endsAt )
+}).refine( edition => edition.startsAt < edition.endsAt, { message:`startsAt must be before endsAt` } )
 
 const gameLinkScheme = z.object({ kind:z.enum( GAME_LINK_KINDS ), uri:z.url({ protocol:/^https$/ }) })
 const gamesScheme = z.object({
@@ -37,7 +40,8 @@ const gamesScheme = z.object({
     name: z.string().trim().min( 1 ),
     description: z.string().trim().min( 1 ).nullable().default( null ),
     links: z.tuple( [ gameLinkScheme ], gameLinkScheme ),
-  }) ).refine( games => new Set( games.map( game => game.slug ) ).size === games.length ),
+    thumbnailHash: z.string().regex( THUMBNAIL_HASH_PATTERN ).optional(),
+  }) ).refine( games => new Set( games.map( game => game.slug ) ).size === games.length, { message:`Slugs must be unique` } ),
 })
 
 const gameIdScheme = z.string().min( 1 ).transform( id => id as GameId )
@@ -80,7 +84,7 @@ export async function updateGamejamEndpoint({ req, account }:AuthReqCtx<`/api/v1
 
   const body = await req.json().catch( () => null )
   const parsed = editionScheme.safeParse( body )
-  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400 )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( parsed.error ) )
 
   const gamejam = { number, ...parsed.data }
 
@@ -110,8 +114,9 @@ export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:
 /**
  * Makes the games of the jam `:number` what the body's list says (`saveEditionGames`): listed games are saved over by their
  * slug, new ones added in the list's order, games missing from it deleted; needs `gamejams.manage`. Each author is named
- * by their Discord account: their account is created from it when they have never logged in, else synced with it. Answers with
- * the games' ids by slug, and the deleted slugs
+ * by their Discord account: their account is created from it when they have never logged in, else synced with it. A game's
+ * `thumbnailHash` (the SHA-256 of its thumbnail's file) is checked against the one last uploaded. Answers with the games' ids by
+ * slug, the deleted slugs, and the slugs whose thumbnail should be uploaded (a `thumbnailHash` that differs)
  */
 export async function updateGamejamGamesEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/games`>) {
   const jam = findJam( req.params.number, { allowsCurrent:false } )
@@ -119,7 +124,7 @@ export async function updateGamejamGamesEndpoint({ req, account }:AuthReqCtx<`/a
 
   const body = await req.json().catch( () => null )
   const parsed = gamesScheme.safeParse( body )
-  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400 )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( parsed.error ) )
 
   const authorIds = new Map<string, number>()
 
@@ -127,18 +132,21 @@ export async function updateGamejamGamesEndpoint({ req, account }:AuthReqCtx<`/a
     if (authorIds.has( authorDiscordId )) continue
 
     const author = await Account.syncWithDiscordId( authorDiscordId )
-    if (author === `UNKNOWN_DISCORD_USER`) return getApiError( `UNKNOWN_AUTHOR`, 400 )
+    if (author === `UNKNOWN_DISCORD_USER`) return getApiError( `UNKNOWN_AUTHOR`, 400, `No Discord user ${authorDiscordId}` )
     if (author === `DISCORD_UNAVAILABLE`) return getApiError( author, 503 )
 
     authorIds.set( authorDiscordId, author.id )
   }
 
-  const games = parsed.data.games.map( ({ authorDiscordId, ...game }) => ({ ...game, authorAccountId:authorIds.get( authorDiscordId )! }) )
+  const games = parsed.data.games.map( ({ authorDiscordId, thumbnailHash, ...game }) => ({ ...game, authorAccountId:authorIds.get( authorDiscordId )! }) )
   const { ids, deletedSlugs } = await saveEditionGames( jam.number, games )
+
+  const thumbnailHashes = new Map( parsed.data.games.flatMap( game => game.thumbnailHash ? [ [ game.slug, game.thumbnailHash ] as const ] : [] ) )
+  const outdatedThumbnails = findOutdatedThumbnails( jam.number, thumbnailHashes )
 
   logInfo( { value:account.name, color:logColorInfo }, ` saved ${games.length} games of CactuJam #${jam.number}${deletedSlugs.length ? `, deleted: ${deletedSlugs.join( `, ` )}` : ``}` )
 
-  return Response.json({ ids, deletedSlugs })
+  return Response.json({ ids, deletedSlugs, outdatedThumbnails })
 }
 
 /**
@@ -175,7 +183,8 @@ export async function updateGameThumbnailEndpoint({ req, account }:AuthReqCtx<`/
   const image = await compressImage( bytes )
   if (!image) return getApiError( `UNSUPPORTED_IMAGE`, 415 )
 
-  const isSaved = await saveGameThumbnail( jam.number, slug, image )
+  const sourceHash = new Bun.CryptoHasher( `sha256` ).update( bytes ).digest( `hex` )
+  const isSaved = await saveGameThumbnail( jam.number, slug, image, sourceHash )
   if (!isSaved) return getApiError( `NOT_FOUND`, 404 )
 
   logInfo( { value:account.name, color:logColorInfo }, ` saved the thumbnail of ${slug} of CactuJam #${jam.number}` )
@@ -199,7 +208,7 @@ export async function updateMyVotesEndpoint({ req, account }:AuthReqCtx<`/api/v1
 
   const body = await req.json().catch( () => null )
   const parsed = votesScheme.safeParse( body )
-  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400 )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( parsed.error ) )
 
   const { votes } = parsed.data
 
@@ -223,7 +232,7 @@ export async function updateMyCommentEndpoint({ req, account }:AuthReqCtx<`/api/
 
   const body = await req.json().catch( () => null )
   const parsed = commentScheme.safeParse( body )
-  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400 )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( parsed.error ) )
 
   const { gameId, comment } = parsed.data
 

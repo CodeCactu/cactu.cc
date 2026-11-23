@@ -1,0 +1,59 @@
+meta:
+  title: Satelita · Cactu
+  description: Mapy świata serwera Minecraft z widoku satelity, skanowane przez stacje na serwerze
+headings:
+  title: satelita
+  scans: Skany
+  worlds: Światy
+labels:
+  allWorlds: Wszystkie
+  scanCount:
+    one: skan
+    few: skany
+    many: skanów
+    other: skanu
+  olderToLoad: i starsze do wczytania
+  kinds:
+    monthly: Miesięczny
+    manual: Ręczny
+  hidden: Ukryty
+  size: "{{width}} × {{height}} bloków"
+  circles: Zasięg stacji
+  coordinates: "X {{x}} · Z {{z}}"
+  outsideMap: Poza mapą
+actions:
+  login: Zaloguj się
+  retry: Spróbuj ponownie
+  loadMore: Wczytaj starsze
+  close: Zamknij
+  older: Starszy skan
+  newer: Nowszy skan
+  zoomIn: Przybliż
+  zoomOut: Oddal
+  fit: Cała mapa
+  hide: Ukryj skan
+  show: Pokaż skan
+  delete: Usuń skan
+  confirmDelete: Tak, usuń
+  cancel: Anuluj
+phrases:
+  checking: Sprawdzanie konta…
+  loading: Wczytywanie skanów…
+  guestShort: Tylko dla zalogowanych
+  guest: Mapy satelity widzą tylko zalogowani gracze.
+  noAccessShort: Brak dostępu
+  noAccess: Twoje konto nie ma dostępu do map satelity.
+  unreachable: Nie udało się połączyć z serwerem Cactu. Spróbujemy ponownie za chwilę.
+  loadFailed: Nie udało się wczytać skanów.
+  moreFailed: Nie udało się wczytać starszych skanów.
+  empty: Nie ma jeszcze żadnych skanów.
+  scanGone: Tego skanu już nie ma. Został usunięty albo ukryty.
+  scanDeleted: Skan został usunięty.
+  linkFailed: Nie udało się otworzyć skanu z linku.
+  imageLoading: Wczytywanie mapy…
+  imageFailed: Nie udało się wczytać mapy.
+  mapHint: Przeciągnij, aby przesunąć. Kółko myszy albo dwa palce przybliżają.
+  noData: Szachownica to obszar, którego żadna stacja nie zeskanowała.
+  hiddenNote: Ukryty skan widzą tylko osoby, które mogą oglądać ukryte skany.
+  confirmDelete: Usunąć ten skan? Tego nie da się cofnąć.
+  actionFailed: Nie udało się. Spróbuj ponownie.

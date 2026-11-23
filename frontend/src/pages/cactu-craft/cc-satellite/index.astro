@@ -1,0 +1,21 @@
+---
+import { createTranslator } from "@fet/translation"
+import { loadCactuJamEdition } from "@fet/backends/cactu"
+import AppLayout from "@/layouts/AppLayout/index.astro"
+import translation from "./_page/_translation"
+import SatelliteScans from "./_page/SatelliteScans.svelte"
+
+const t = createTranslator( translation )
+
+// The scans load in the browser, with the viewer's session; the page itself changes only with the navigation's jam light
+const jamEdition = await loadCactuJamEdition( `@current`, { renderRequest:Astro.request } ).catch( () => undefined )
+
+if (jamEdition !== undefined) Astro.cache.set({ maxAge:60 * 60 * 24, swr:60 * 60, tags:[ `gamejams` ] })
+
+const pageStyle = `:root { --rail-nav-offset:53px; --column-gap:28px; --content-inset:calc( var( --column-gap ) + 5px ) }`
+---
+<AppLayout title={t( `meta.title` )} description={t( `meta.description` )}>
+  <style slot="head" id="ccSatellite" is:inline set:html={pageStyle}></style>
+
+  <SatelliteScans client:load />
+</AppLayout>

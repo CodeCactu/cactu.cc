@@ -42,7 +42,7 @@ export async function saveScanEndpoint({ req, account }:AuthReqCtx<ScanPath>) {
 
   const metadataJson:unknown = await new Response( formData.get( `metadata` ) ).json().catch( () => null )
   const metadata = scanMetadataScheme.safeParse( metadataJson )
-  if (!metadata.success) return getApiError( `BAD_REQUEST` )
+  if (!metadata.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( metadata.error ) )
   if (metadata.data.id !== req.params.id) return getApiError( `ID_MISMATCH` )
 
   const imagePart = formData.get( `image` )
@@ -66,7 +66,7 @@ export async function saveScanEndpoint({ req, account }:AuthReqCtx<ScanPath>) {
 /** Newest first */
 export function getScansEndpoint({ req, account }:AuthReqCtx<`/api/v1/minecraft/satellite/scans`>) {
   const query = scansQueryScheme.safeParse( Object.fromEntries( new URL( req.url ).searchParams ) )
-  if (!query.success) return getApiError( `BAD_REQUEST` )
+  if (!query.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( query.error ) )
 
   const scans = getScans({ ...query.data, includesHidden:account.access.can( `satellite.scans.readHidden` ) })
   return Response.json( scans.map( createScanView ) )
@@ -97,7 +97,7 @@ export async function getScanImageEndpoint({ req, account }:AuthReqCtx<`${ScanPa
 export async function updateScanVisibilityEndpoint({ req, account }:AuthReqCtx<ScanPath>) {
   const body:unknown = await req.json().catch( () => null )
   const visibility = scanVisibilityScheme.safeParse( body )
-  if (!visibility.success) return getApiError( `BAD_REQUEST` )
+  if (!visibility.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( visibility.error ) )
 
   const scan = setScanHidden( req.params.id, visibility.data.hidden )
   if (!scan) return getApiError( `NOT_FOUND`, 404 )

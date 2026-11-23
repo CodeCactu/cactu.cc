@@ -8,9 +8,10 @@ RUN bun install --frozen-lockfile
 
 COPY app.ts ./
 COPY src ./src
+COPY tools/apiKeys.ts ./tools/
 
 # Bundle the app with its dependencies; only sharp stays outside, as it loads native binaries
-RUN bun build app.ts --target=bun --minify --sourcemap=linked --external=sharp --outdir=release
+RUN bun build app.ts tools/apiKeys.ts --target=bun --minify --sourcemap=linked --external=sharp --outdir=release
 
 WORKDIR /app/release
 

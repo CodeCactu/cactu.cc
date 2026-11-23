@@ -2,22 +2,20 @@
 
 /*
   Saves the current CactuJam and its games through the backend: the jam (PUT /api/v1/gamejams/:number), then its whole list of
-  games (PUT /api/v1/gamejams/:number/games), then every game's thumbnail (PUT /api/v1/gamejams/:number/games/:slug/thumbnail).
-  Every run sends all of it. The list is the truth: a game is found by its slug and saved over (keeping its id, so its votes
-  and comments), a new game is added at the end of the site's list (games added together in the list's order), and a game
+  games (PUT /api/v1/gamejams/:number/games), then the thumbnails that changed (PUT /api/v1/gamejams/:number/games/:slug/thumbnail).
+  Every run sends the jam and the list. The list is the truth: a game is found by its slug and saved over (keeping its id, so its
+  votes and comments), a new game is added at the end of the site's list (games added together in the list's order), and a game
   removed from the list is deleted (its votes and comments stay in the database, but a game added back is a new one, without
-  them). A thumbnail that has not changed keeps its file and address. Holds only the current edition: fill it in anew for the
-  next one (the past ones stay in the database).
+  them). A thumbnail is sent only when its file differs from the one last uploaded (the backend compares their hashes). Holds
+  only the current edition: fill it in anew for the next one (the past ones stay in the database).
 
   Run from backend/: `bun tools/saveGamejam.ts [backendOrigin]` (default http://localhost:3001). Needs CACTU_API_KEY, a key of
   the target backend's `tools` account (`bun tools/apiKeys.ts create tools <label>`; Bun reads it from backend/.env). A game's thumbnail is `tools/thumbnails/<slug>.png`
   (or .jpg, .jpeg, .webp, .avif; at most 2 MB; not in git); a game without one keeps the thumbnail it has
 */
 
-// A module, not a global script: its top-level names stay its own
-export {}
-
-type GameLink = { kind: string, uri: string }
+import type { BunFile } from "bun"
+import type { GameLink } from "@fet/games/games"
 
 type Game = {
   /** Unique within the jam: finds the game again on the next run, and its thumbnail */
@@ -29,10 +27,7 @@ type Game = {
   name: string
   description: null | string
 
-  /**
-   * Links that last (some file hosts' direct links expire). `kind` is one of the backend's `GAME_LINK_KINDS`: `download`,
-   * `downloadWindows`, `downloadLinux`, `downloadMac`, `play`
-   */
+  /** Links that last (some file hosts' direct links expire) */
   links: [ GameLink, ...GameLink[] ]
 }
 
@@ -42,70 +37,112 @@ const THUMBNAIL_EXTENSIONS = [ `png`, `jpg`, `jpeg`, `webp`, `avif` ]
 
 /** The jam: dates ISO with an offset (Polish time), `votingOpenUntil` `true` (open, no end), `false` (closed) or an ISO date */
 const GAMEJAM = {
-  number: 15,
-  theme: `Naked men`,
-  extraThemes: [ `walentynki`, `grubość` ],
-  startsAt: `2026-02-20T20:00:00+01:00`,
-  endsAt: `2026-02-23T04:00:00+01:00`,
+  number: 16,
+  theme: `Sandbox`,
+  extraThemes: [],
+  startsAt: `2026-11-20T20:00:00+01:00`,
+  endsAt: `2026-11-23T04:00:00+01:00`,
   assets: `Używamy assetów własnych lub na licencji pozwalającej na użycie z obowiązkowym umieszczeniem informacji wewnątrz gry o użytych nieautorskich assetach podając autora, typ licencji, link do zasobu oraz premiowaniem własnych assetów (np. w formie wyższej wagi dla ocen za oprawę audiowizualną). Zezwalamy na używanie AI`,
   gameTraits: [] as string[],
   description: null as null | string,
-  votingOpenUntil: false as boolean | string,
+  votingOpenUntil: `2026-11-29T04:00:00+01:00` as boolean | string,
+  // votingOpenUntil: false as boolean | string,
 }
 
 /** The jam's games; new ones are added, and shown, in this order */
 const GAMES:Game[] = [
   {
-    slug: `walentynkowa-randeczka`,
+    slug: `darude-cactustorm`,
+    authorDiscordId: `264095666479955971`,
+    name: `Darude - CactuStorm`,
+    description: `
+      Piaskownica to nie tylko sposób rozgrywki, to w zasadzie podstawa pustyni!
+
+      "Mój panie, do obsługi tego urządzenia potrzeba kilku wyszkolonych inżynierów!"
+
+      To na pewno nie o tej grze! W CactuStorm wcielasz się w rolę obrońcy uciśnionych, ostatnią nadzieję ludzkości. Walcz z hordami wroga w tej grze mechanicznie opartej o baloniki i syzyfowej pracy, wciel się w inżyniera obronnego i stratega! Możesz też po prostu posłuchać muzyczki...
+
+      Przed Wami...
+
+      Darude - CactuStorm!
+
+      Wkrótce na steam i w twojej pralce.
+    `,
+    links: [ { kind:`play`, uri:`https://d0m3k.itch.io/darude-cactustorm` } ],
+  },
+  {
+    slug: `sandboxes-uprising`,
+    authorDiscordId: `264419108332896256`,
+    name: `Sandboxes uprising`,
+    description: `
+      Jest to gra rytmiczna luźno (bardzo luźno) inspirowana serią Patapon. Gra jak sama nazwa wskazuje opowiada o wybuchu powstania piaskownic, które postanowiły uciec z osiedla. Celem gracza jest poprowadzić oddział piaskownic ku wolności, odgrywając im przy tym rozkazy w zadanym rytmie wesołej melodyjki. Dodatkowy ficzer stanowi wyzwanie odpowiedniej kalibracji opóźnienia odsłuchu użytkownika, tak by był on dostosowany zarówno do urządzenia odtwarzającego dźwięk, jak i stylu rozgrywki gracza. Pamiętajcie że co złego to nie ja, a grę naprawdę da się przejść, co sam udowodniłem (piszę to chwilę po wypiciu ibuprofenu, który mam nadzieję pomoże mi zwalczyć ból głowy wywołany graniem w tę wybitną produkcję). Zarówno w grze, jak i tu otwarcie przyznaję, że jest to gra zvibecodowana i proszę to uwzględnić w ocenie (i nie wyzywać mnie tylko ChatGPT Astra).
+
+      Uwaga dotycząca kalibracji!
+      Polecam przeczytać sekcję Uwaga w "Dostrojenie rytmu". Grę testowałem na słuchawkach bluetooth z olbrzymim delayem, więc mam nadzieję, że spotkało mnie pełne zło związane z tą grą. Moje doświadczenia są takie, że za 1-2 razem podczas dostrajania system potrafi wywalić jakieś kosmiczne opóźnienie nawet 500ms, po kolejnych próbach jednak schodzi niżej. Należy jednak pamiętać, że sama kalibracja startowa prawdopodobnie zawyża wartość wynikającą ze sposobu gry użytkownika, dlatego warto zostawić zaznaczoną automatyczną kalibrację, która działa zadziwiająco dobrze (np. u mnie wykryty na początku delay wynosił około 230ms, a w praktyce po automatycznej kalibracji grałem na 95ms). Podejrzewam, że najlepiej gra się na głośnikach bo delay jest najmniejszy.
+    `,
+    links: [ { kind:`play`, uri:`https://sergiuszlts.github.io/sandboxes-uprising` } ],
+  },
+  {
+    slug: `sandbox-of-life`,
     authorDiscordId: `900800001729507398`,
-    name: `Walentynkowa Randeczka`,
-    description: `Pomóż zakochanym golasom skompletować outfity na ich odświętną randkę ❤️. Uważaj jednak na spadające z nieba przekąski – wyglądają kusząco, ale łatwo od nich zgrubnąć :c. Być kobietą, być kobietą... pamiętaj o okresie. Dobrze, że tabletki trochę pomagają`,
-    links: [ { kind:`download`, uri:`https://discord.com/channels/315215466215899146/478209069954367498/1475156786775593022` } ],
+    name: `Sandbox of life`,
+    description: `
+      Witaj w Piaskownicy!
+      Bez względu na swój wiek możesz znaleźć tu wiele ciekawych rzeczy. Musisz jednak uważać, bowiem nie jest to zwyczajna piaskownica...
+      Decydując się na zabawę pamiętaj, że poniesiesz tego konsekwencje - zarówno te dobre, jak i złe. Czy jesteś na to gotowy?
+      psssst... gdy wystarczająco dużo doświadczysz w swoim życiu i znajdziesz różne przedmioty, czeka Cię nagroda
+    `,
+    links: [ { kind:`download`, uri:`https://discord.com/channels/315215466215899146/478209069954367498/1574096034265567495` } ],
   },
   {
-    slug: `gdzie-sa-moje-gacie`,
-    authorDiscordId: `767377843147374603`,
-    name: `Gdzie są moje gacie?`,
-    description: `W walentynki lądujesz w tajemniczym labiryncie a do tego kompletnie bez ubrań! Dowiadujesz się że na końcu czeka na Ciebie ukochana ale musisz najpierw odnaleźć swoje rzeczy a przede wszystkim drogę do niej. Czy uda Ci się odnaleźć wszystko i dotrzeć na swoją randkę?`,
-    links: [ { kind:`download`, uri:`https://drive.google.com/drive/folders/15sgRHE1ddHzFPkYDoBALX9iVmDihue_u?usp=drive_link` } ],
-  },
-  {
-    slug: `naga-milosc-stasia`,
-    authorDiscordId: `325593365053702144`,
-    name: `Naga miłość Stasia`,
-    description: `Kontrowersyjna opowieść o.... W świecie pełnym bólu, słodyczy i oceny. Nagi staś wypędzony z raju, spotyka na swojej drodze innych "świadomych". Parodia sytuacyjna hehe 😉 wink wink`,
-    links: [ { kind:`play`, uri:`https://bstachera.github.io/cj15/` } ],
-  },
-  {
-    slug: `glodni-i-nadzy`,
-    authorDiscordId: `287999995230027787`,
-    name: `Głodni i nadzy`,
-    description: null,
-    links: [ { kind:`download`, uri:`https://discord.com/channels/315215466215899146/478209069954367498/1475299270499500183` } ],
-  },
-  {
-    slug: `wyspa-golasow`,
-    authorDiscordId: `263736841025355777`,
-    name: `Wyspa golasów`,
-    description: null,
-    links: [ { kind:`play`, uri:`https://evolveye.github.io/Game_jams/CactuJam-15/out/` } ],
-  },
-  {
-    slug: `naked-cupid-game`,
-    authorDiscordId: `406202717313302540`,
-    name: `Naked Cupid Game`,
-    description: `Jesteśmy Kupidynkiem wysłanym przez Króla Miłości, zwanego przez swoje sługi: Otyłym Panem (obecna wersja nie zawiera Otyłego Pana). Gdy nadeszły walentynki, wyruszasz zbierać miłosne żniwa. Przeszywaj nieszczęśników, rozpalając w nich ogień miłości, a znajdując im od razu kogoś do pary, uciesz same niebiosa. Energia wytwarzana z miłosnych podbojów karmi Otyłego Pana. Czy uda Ci się utuczyć go odpowiednio mocno, w ograniczonym czasie walentynkowym? (obecna wersja nie ogranicza Cię czasowo, gdyż Otyły Pan, nie pilnuje swoich sług)`,
-    links: [ { kind:`download`, uri:`https://drserver.itch.io/naked-cupid-game` } ],
-  },
-  {
-    slug: `aaaaaa`,
-    authorDiscordId: `822053527055630386`,
-    name: `AAAAAA`,
-    description: `(Analogicznie anonsuję anomalię Aleksandryjskiej awantury). Zbliżają się walentynki, chcesz kupić swojej drugiej połówce prezent, ale okazja! Jeśli obstawisz na to że na następnym meczu NFL pojawi się streaker to jesteś w stanie wygrać 30 krotność tego co włożysz! Jest jeden problem, zainwestowałeś w to pieniądze swojej połówki :( Czas zostać streakerem samemu i ocalić swój honor! Co kryje stadion?`,
+    slug: `muzyczny-sandbox`,
+    authorDiscordId: `191576899582033920`,
+    name: `Muzyczny Sandbox`,
+    description: `
+      Graj melodyjki, stawiając klocki i strzelając w nie kulkami. Albo po prostu naspamuj wszystkiego i ciesz się chaosem. Dodatkowo można wgrać własne dźwięki.
+    `,
     links: [
-      { kind:`download`, uri:`https://drive.google.com/file/d/1lkRyVHXSDj-pSVmMuax5MEktt41zmqdM/view?usp=sharing` },
-      { kind:`download`, uri:`https://drive.google.com/file/d/1rzqudumZF2snqFWYkPPIJh6RvZ6TjbBz/view?usp=sharing` },
+      { kind:`downloadWindows`, uri:`https://www.dropbox.com/scl/fi/js4zrxsld31w2of56pqb3/MusicSandbox.zip?rlkey=cq3jc1i70ro6ciuw9zxbult51&st=ohq1i96q&dl=0` },
+      { kind:`downloadLinux`, uri:`https://www.dropbox.com/scl/fi/vuo5ya2o7gfadg4dcvwji/MusicSandbox.zip?rlkey=fi2phe73fslmwcd8m0nue6odz&st=95lp2e2s&dl=0` },
     ],
+  },
+  {
+    slug: `to-moja-piaskownica`,
+    authorDiscordId: `263736841025355777`,
+    name: `To moja piaskownica!`,
+    description: `
+      Pewnego dnia pewna mama, pewna swego zbyt pewnego siebie syna, udała się z nim na pewien plac zabaw. To co działo się dalej, przechodzi ludzkie pojęcie
+    `,
+    links: [ { kind:`play`, uri:`https://evolveye.github.io/Game_jams/CactuJam-16/out/` } ],
+  },
+  {
+    slug: `plaza-w-darlowku`,
+    authorDiscordId: `252415845903499264`,
+    name: `Plaża w Darłówku`,
+    description: `
+      Pośrodku plaży w Darłówku stoi sobie zamek z piasku, a w nim król Maciuś Pierwszy, który nie zamierza go oddać. Za dnia przemierza wydmy, ścina uschnięte drzewa, zbiera kamyki oraz kryształy (z plastiku). Następnie z zebranych surowców stawia barykady i wieże wzdłuż ścieżek prowadzących do zamku. Gdy zapada noc, z portali wychodzą koszmary ze snów Maciusia, czyli gobliny, rycerze i olbrzymy. Każda fala jest silniejsza od poprzedniej, a kiedy zamek runie, gra się kończy.
+
+      Ulepszaj narzędzie, sięgaj po coraz lepsze surowce i sprawdź, ile dni przetrwa twoje królestwo. Każda mapa jest generowana losowo.
+    `,
+    links: [ { kind:`play`, uri:`https://rhanjie.itch.io/cactujam2026` } ],
+  },
+  {
+    slug: `sandbox-water-crisis`,
+    authorDiscordId: `406202717313302540`,
+    name: `Sandbox - Water Crisis`,
+    description: `
+      W odległej i zapomnianej piaskownicy, żył sobie mały piaskowy Golem. Właśnie wybudował swój pierwszy zamek z piasku, gdy pojawiło się niespodziewane zagrożenie - woda. Pomóż małemu piaskowemu Golemowi obronić swój dom, przy pomocy worków z piaskiem.
+    `,
+    links: [ { kind:`download`, uri:`https://drserver.itch.io/sandbox-water-crisis` } ],
+  },
+  {
+    slug: `the-glass-housing-program`,
+    authorDiscordId: `822053527055630386`,
+    name: `Sand Theft · The Glass Housing Program`,
+    description: `
+      Nazywam się Cezary Baryka i jestem właścicielem oto tego szklanego domu.. ale tak w sumie, to czemu tylko jednego? Zbuduję przyszłość, zbuduję... Szklany Wszechświat
+    `,
+    links: [ { kind:`play`, uri:`https://felix-1871.github.io/sand-theft/` } ],
   },
 ]
 
@@ -124,25 +161,40 @@ const gamejamResponse = await sendJson( jamUri, gamejam )
 await logResult( `CactuJam #${number}`, gamejamResponse )
 if (!gamejamResponse.ok) process.exit( 1 )
 
-const gamesResponse = await sendJson( `${jamUri}/games`, { games:GAMES } )
+const thumbnails = new Map<string, { file: BunFile, hash: string }>()
+
+for (const { slug } of GAMES) {
+  const file = await findThumbnail( slug )
+  if (!file) continue
+
+  thumbnails.set( slug, { file, hash:new Bun.CryptoHasher( `sha256` ).update( await file.bytes() ).digest( `hex` ) } )
+}
+
+const games = GAMES.map( game => ({ ...game, thumbnailHash:thumbnails.get( game.slug )?.hash }) )
+const gamesResponse = await sendJson( `${jamUri}/games`, { games } )
 if (!gamesResponse.ok) {
   await logResult( `Games`, gamesResponse )
   process.exit( 1 )
 }
 
-const { ids, deletedSlugs } = await gamesResponse.json() as { ids: Record<string, number>, deletedSlugs: string[] }
+const { ids, deletedSlugs, outdatedThumbnails } = await gamesResponse.json() as { ids: Record<string, number>, deletedSlugs: string[], outdatedThumbnails: string[] }
 
 console.log( `Games: ${GAMES.map( game => `${game.slug} (#${ids[ game.slug ]})` ).join( `, ` )}` )
 if (deletedSlugs.length) console.log( `Deleted, no longer listed: ${deletedSlugs.join( `, ` )}` )
 
 for (const { slug } of GAMES) {
-  const thumbnail = await findThumbnail( slug )
+  const thumbnail = thumbnails.get( slug )
   if (!thumbnail) {
     console.log( `${slug} thumbnail: none in ${THUMBNAILS_PATH}, kept as it is` )
     continue
   }
 
-  const thumbnailResponse = await fetch( `${jamUri}/games/${slug}/thumbnail`, { method:`PUT`, headers:{ Authorization:authorization }, body:thumbnail } )
+  if (outdatedThumbnails && !outdatedThumbnails.includes( slug )) {
+    console.log( `${slug} thumbnail: unchanged, not sent` )
+    continue
+  }
+
+  const thumbnailResponse = await fetch( `${jamUri}/games/${slug}/thumbnail`, { method:`PUT`, headers:{ Authorization:authorization }, body:thumbnail.file } )
 
   await logResult( `${slug} thumbnail`, thumbnailResponse )
 }
@@ -165,6 +217,8 @@ async function findThumbnail( slug:string ) {
 async function logResult( label:string, response:Response ) {
   if (response.ok) return console.log( `${label}: ${response.status}` )
 
+  const { code, details } = await response.json().catch( () => ({}) ) as { code?: string, details?: string }
+
   failedCount++
-  console.error( `${label}: ${response.status} ${await response.text()}` )
+  console.error( `${label}: ${response.status} ${code ?? ``}${details ? `\n${details}` : ``}` )
 }

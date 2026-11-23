@@ -18,8 +18,8 @@ const CORS_HEADERS = {
   "Vary": `Origin`,
 }
 
-export function getApiError( code:string, status = 400 ) {
-  return Response.json( { code }, { status } )
+export function getApiError( code:string, status = 400, details?:string ) {
+  return Response.json( { code, details }, { status } )
 }
 
 export function checkCors( req:Request ): `SAME_ORIGIN` | (string & {}) | null {

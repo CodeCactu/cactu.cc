@@ -4,6 +4,7 @@
   import { Button, IconButton, SegmentedChoice, TextArea } from "@fet/controls"
   import { clientConfig } from "@/config.client"
   import { findRating, type Votes } from "./votes"
+  import { splitParagraphs } from "./paragraphs"
   import translation from "./_translation"
   import GameThumb from "./GameThumb.svelte"
   import classes from "./GameCard.module.css"
@@ -79,7 +80,9 @@
     </header>
 
     {#if game.description}
-      <p class={classes.text}>{game.description}</p>
+      <div class={classes.description}>
+        {#each splitParagraphs( game.description ) as paragraph, index (index)}<p class={classes.text}>{paragraph}</p>{/each}
+      </div>
     {:else}
       <p class={[ classes.text, classes.isEmpty ]}>{t( `phrases.noDescription` )}</p>
     {/if}

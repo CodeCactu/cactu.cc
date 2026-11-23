@@ -19,6 +19,8 @@ export type JamGame = {
   links: [ GameLink, ...GameLink[] ]
   /** In `THUMBNAILS_PATH` */
   thumbnailFile: null | string
+  /** The SHA-256 (hex) of the thumbnail's uploaded file, before compression: tells whether a file sent again is the same */
+  thumbnailSourceHash: null | string
 }
 
 export type GameToSave = Pick<JamGame, `slug` | `authorAccountId` | `name` | `description` | `links`>
@@ -45,16 +47,17 @@ const THUMBNAILS_PATH = `./uploads/games/thumbnails`
 
 db.run( `
   CREATE TABLE IF NOT EXISTS jamGames (
-    id               INTEGER PRIMARY KEY AUTOINCREMENT,
-    createdAt        TEXT DEFAULT CURRENT_TIMESTAMP,
-    updatedAt        TEXT DEFAULT CURRENT_TIMESTAMP,
-    editionNumber    INTEGER NOT NULL,
-    slug             TEXT NOT NULL,
-    authorAccountId  INTEGER NOT NULL REFERENCES accounts (id),
-    name             TEXT NOT NULL,
-    description      TEXT,
-    linksJson        TEXT NOT NULL,
-    thumbnailFile    TEXT,
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    createdAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+    updatedAt           TEXT DEFAULT CURRENT_TIMESTAMP,
+    editionNumber       INTEGER NOT NULL,
+    slug                TEXT NOT NULL,
+    authorAccountId     INTEGER NOT NULL REFERENCES accounts (id),
+    name                TEXT NOT NULL,
+    description         TEXT,
+    linksJson           TEXT NOT NULL,
+    thumbnailFile       TEXT,
+    thumbnailSourceHash TEXT,
     UNIQUE (editionNumber, slug)
   ) STRICT
 ` )
@@ -67,8 +70,8 @@ const getEditionGamesQuery = db.prepare( `
   ORDER BY g.createdAt, g.id
 ` )
 const getThumbnailFileQuery = db.prepare( `SELECT id, thumbnailFile FROM jamGames WHERE editionNumber = $editionNumber AND slug = $slug` )
-const setThumbnailFileQuery = db.prepare( `UPDATE jamGames SET thumbnailFile = $thumbnailFile, updatedAt = CURRENT_TIMESTAMP WHERE id = $id` )
-const getEditionSlugsQuery = db.prepare( `SELECT slug, thumbnailFile FROM jamGames WHERE editionNumber = ?` )
+const setThumbnailFileQuery = db.prepare( `UPDATE jamGames SET thumbnailFile = $thumbnailFile, thumbnailSourceHash = $thumbnailSourceHash, updatedAt = CURRENT_TIMESTAMP WHERE id = $id` )
+const getEditionSlugsQuery = db.prepare( `SELECT slug, thumbnailFile, thumbnailSourceHash FROM jamGames WHERE editionNumber = ?` )
 const deleteGameQuery = db.prepare( `DELETE FROM jamGames WHERE editionNumber = $editionNumber AND slug = $slug` )
 
 // A game saved again (the same slug in the same edition) is updated, keeping its id and its thumbnail; only a new one is
@@ -131,21 +134,31 @@ export async function saveEditionGames( editionNumber:number, games:GameToSave[]
 }
 
 /**
- * Replaces the thumbnail of a game of the edition (the old file is deleted); false when the edition has no such game. The same
- * image saved again changes nothing: the file is named by its content
+ * Replaces the thumbnail of a game of the edition (the old file is deleted), remembering `sourceHash`, the hash of the file it was
+ * compressed from; false when the edition has no such game. The same image saved again keeps its file: it is named by its content
  */
-export async function saveGameThumbnail( editionNumber:number, slug:string, image:CompressedImage ) {
+export async function saveGameThumbnail( editionNumber:number, slug:string, image:CompressedImage, sourceHash:string ) {
   const game = getThumbnailFileQuery.get({ $editionNumber:editionNumber, $slug:slug }) as Pick<JamGame, `id` | `thumbnailFile`> | null
   if (!game) return false
 
   const thumbnailFile = createImageFileName( game.id, image )
-  if (thumbnailFile === game.thumbnailFile) return true
+  const isNewFile = thumbnailFile !== game.thumbnailFile
 
-  await Bun.write( `${THUMBNAILS_PATH}/${thumbnailFile}`, image.bytes )
-  setThumbnailFileQuery.run({ $id:game.id, $thumbnailFile:thumbnailFile })
-  await deleteThumbnailFile( game.thumbnailFile )
+  if (isNewFile) await Bun.write( `${THUMBNAILS_PATH}/${thumbnailFile}`, image.bytes )
+  setThumbnailFileQuery.run({ $id:game.id, $thumbnailFile:thumbnailFile, $thumbnailSourceHash:sourceHash })
+  if (isNewFile) await deleteThumbnailFile( game.thumbnailFile )
 
   return true
+}
+
+/**
+ * The slugs of the edition's games whose thumbnail was not uploaded from the file `sourceHashes` names by slug (a game without
+ * a thumbnail included); a game missing from `sourceHashes` is not checked
+ */
+export function findOutdatedThumbnails( editionNumber:number, sourceHashes:Map<string, string> ) {
+  const games = getEditionSlugsQuery.all( editionNumber ) as Pick<JamGame, `slug` | `thumbnailSourceHash`>[]
+
+  return games.filter( game => sourceHashes.has( game.slug ) && game.thumbnailSourceHash !== sourceHashes.get( game.slug ) ).map( game => game.slug )
 }
 
 export async function getGameThumbnail( editionNumber:number, slug:string ) {

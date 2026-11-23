@@ -1,3 +1,4 @@
+import z from "zod"
 import { getApiError, type ReqCtx } from "@fet/server"
 import { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorNegative } from "@fet/loggers/log"
@@ -15,14 +16,14 @@ const deliveredEventTimes = new Map<string, number>()
 export async function createMinecraftEventEndpoint({ req }:ReqCtx<`/api/v1/minecraft/events`>) {
   const body:unknown = await req.json().catch( () => null )
   const envelope = minecraftEventEnvelopeScheme.safeParse( body )
-  if (!envelope.success) return getApiError( `BAD_REQUEST` )
+  if (!envelope.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( envelope.error ) )
 
   const { id, type } = envelope.data
   if (!MINECRAFT_EVENT_TYPES.has( type )) return new Response( null, { status:204 } )
   if (deliveredEventTimes.has( id )) return new Response( null, { status:204 } )
 
   const event = minecraftEventScheme.safeParse( body )
-  if (!event.success) return getApiError( `BAD_REQUEST` )
+  if (!event.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( event.error ) )
 
   logMinecraft( `Received ${type} of `, { value:event.data.player.name, color:logColorInfo } )
 

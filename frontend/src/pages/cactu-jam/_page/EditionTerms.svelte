@@ -1,5 +1,6 @@
 <script lang="ts">
   import { createTranslator } from "@fet/translation"
+  import { splitParagraphs } from "./paragraphs"
   import { formatDate } from "./dates"
   import translation from "./_translation"
   import classes from "./EditionTerms.module.css"
@@ -22,7 +23,11 @@
 </script>
 
 <section class={classes.terms} aria-label={t( `headings.terms` )}>
-  {#if edition.description}<p class={classes.description}>{edition.description}</p>{/if}
+  {#if edition.description}
+    <div class={classes.description}>
+      {#each splitParagraphs( edition.description ) as paragraph, index (index)}<p>{paragraph}</p>{/each}
+    </div>
+  {/if}
 
   <dl class={classes.list}>
     <div>
