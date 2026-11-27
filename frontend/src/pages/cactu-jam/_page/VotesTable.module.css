@@ -1,0 +1,86 @@
+.scroll {
+  overflow-x: auto;
+  padding: 6px 14px 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  & th,
+  & td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ffffff10;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  & thead th {
+    color: var( --color-text-faint );
+    font: var( --font-label );
+    letter-spacing: var( --letter-spacing-label );
+    text-transform: uppercase;
+  }
+
+  & tbody th {
+    color: var( --color-text );
+    font-weight: 400;
+  }
+}
+
+.rating {
+  color: var( --color-text );
+
+  & small {
+    color: var( --color-text-faint );
+    font-size: 12px;
+  }
+
+  &.isMissing {
+    color: var( --color-negative );
+  }
+
+  &.isRated {
+    --icon-size: 16px;
+    --icon-stroke: 2.6;
+
+    color: var( --color-positive );
+  }
+}
+
+.commentMark {
+  --icon-size: 16px;
+
+  color: var( --color-live );
+}
+
+/* A row with its comment below: one border under both */
+.table .hasComment > * {
+  border-bottom: 0;
+}
+
+.commentRow td {
+  padding-top: 0;
+  white-space: normal;
+}
+
+.comment {
+  max-width: 80ch;
+  padding-left: 10px;
+  border-left: 2px solid var( --color-edge );
+  color: var( --color-text-soft );
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+/* The voter's own game: the scoring skips their ratings of it */
+.isOwn {
+  opacity: 0.5;
+}
+
+.ownNote {
+  margin-left: 6px;
+  color: var( --color-text-faint );
+  font-size: 12px;
+}

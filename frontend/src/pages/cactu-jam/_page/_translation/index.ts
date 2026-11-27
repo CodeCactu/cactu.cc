@@ -13,6 +13,7 @@ export type CactuJamPageTranslation = {
     terms: string
     guide: string
     games: string
+    votes: string
   }
   labels: {
     theme: string
@@ -47,11 +48,33 @@ export type CactuJamPageTranslation = {
     yourRatings: string
     comment: string
     commentPlaceholder: string
+    game: string
+    ownGame: string
+    voterProgress: string
+    updatedAt: string
+    tierPlace: string
+    showRatings: string
+    view: string
+    views: {
+      voters: string
+      games: string
+    }
+    voter: string
+    author: string
+    commentColumn: string
+    comments: {
+      one: string
+      few: string
+      many: string
+      other: string
+    }
+    fullyRated: string
   }
   actions: {
     openGame: string
     login: string
     closeCard: string
+    showVotes: string
   }
   gameLinks: {
     download: string
@@ -90,6 +113,11 @@ export type CactuJamPageTranslation = {
     emptyTier: string
     sameCategory: string
     alreadyRated: string
+    votesLoading: string
+    votesFailed: string
+    noVotes: string
+    ratingsHidden: string
+    votesLegend: string
   }
   categories: {
     theme: {

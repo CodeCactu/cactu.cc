@@ -5,7 +5,7 @@ import { getApiError, type ReqCtx } from "@fet/server"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
 import { Account } from "@fet/auth/account"
-import { getAccountVotes, saveVotes } from "./votes"
+import { getAccountVotes, getEditionVoters, saveVotes } from "./votes"
 import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, findOutdatedThumbnails, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
 import { getAllEditions, getCurrentEdition, getEdition, isVotingOpen, saveEdition, type Edition } from "./edition"
 import { getAccountComments, saveComment } from "./comments"
@@ -61,7 +61,11 @@ const commentScheme = z.object({
   comment: z.string(),
 })
 
-/* Jams */
+
+
+/* *
+ * Jams */
+
 
 export async function getGamejamsEndpoint() {
   return Response.json({ gamejams:getAllEditions() })
@@ -101,7 +105,11 @@ export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/v1/gamej
   return Response.json({ categories })
 }
 
-/* Games */
+
+
+/* *
+ * Games */
+
 
 /** The games of the jam `:number`, in the order they were added */
 export async function getGamejamGamesEndpoint({ req }:ReqCtx<`/api/v1/gamejams/:number/games`>) {
@@ -192,7 +200,25 @@ export async function updateGameThumbnailEndpoint({ req, account }:AuthReqCtx<`/
   return new Response( null, { status:204 } )
 }
 
-/* The account's votes and comments */
+
+
+/* *
+ * Everyone's votes */
+
+
+/** Everyone's votes and comments in the jam `:number`, with when they last changed them; needs `gamejams.manage` */
+export async function getGamejamVotesEndpoint({ req }:AuthReqCtx<`/api/v1/gamejams/:number/votes`>) {
+  const jam = findJam( req.params.number )
+  if (jam instanceof Response) return jam
+
+  return Response.json({ voters:getEditionVoters( jam.number ) })
+}
+
+
+
+/* *
+ * The account's votes and comments */
+
 
 export async function getMyVotesEndpoint({ req, account }:AuthReqCtx<`/api/v1/gamejams/:number/votes/@my`>) {
   const jam = findJam( req.params.number )

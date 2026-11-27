@@ -1,0 +1,96 @@
+.dialog {
+  gap: 14px;
+}
+
+/* The description, and the choice of the view on its right */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.note {
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.views {
+  display: flex;
+  gap: 6px;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group {
+  border-radius: var( --radius-row );
+  background: color-mix( in oklab, var( --color-void ) 70%, var( --color-night ) );
+  box-shadow: inset 0 0 0 1px var( --color-edge );
+
+  &[open] .summary {
+    border-bottom: 1px solid var( --color-edge );
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffffff0a;
+  }
+
+  &:active {
+    background: #ffffff14;
+    translate: 0 1px;
+  }
+}
+
+.thumb {
+  width: 36px;
+  height: 36px;
+}
+
+.name {
+  color: var( --color-text );
+}
+
+.author {
+  color: var( --color-text-faint );
+  font-size: 13px;
+}
+
+.progress {
+  color: var( --color-negative );
+  font-size: 14px;
+
+  &.isValid {
+    color: var( --color-live );
+  }
+}
+
+.comments {
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.updatedAt {
+  margin-left: auto;
+  color: var( --color-text-faint );
+  font-size: 13px;
+}
+
+@media (min-width: 821px) {
+  .dialog {
+    width: min( 1100px, 100vw - 32px );
+  }
+}

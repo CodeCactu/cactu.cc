@@ -3,7 +3,10 @@
 /*
   The results of a CactuJam, run from backend/:
     bun tools/calcVotes.ts <jamNumber> [--full] [--db <path>]   the jam from the database pulled by `tools/_pull-db.sh`, read-only
+    bun tools/calcVotes.ts --api [origin] [jamNumber] [--full]  the jam live from the backend (default http://localhost:3001, the
+                                                                current jam without a number); needs CACTU_API_KEY of the `tools` account
     bun tools/calcVotes.ts --votes <path> [--full]              a jam from a JSON file (`Jam`), e.g. `tools/votesSample.json`
+  With --status (-s), instead of the results: every voter's ratings in every category, and the games they have not rated yet
 
   Every rating counts with its place within its level: a game rated higher within the level gets `POSITION_STEPS` of a level
   more per place (level 0 gets none). A voter's points for a game: (impressions × 2.5 + realisation × 2 + readability × 2 +
@@ -28,6 +31,7 @@ type Game = {
 type Voter = {
   name: string
   votes: Votes
+  updatedAt?: string
 }
 
 type Jam = {
@@ -47,9 +51,24 @@ type Rating = {
 type VoteRow = {
   name: string
   votesJson: string
+  updatedAt: string
 }
 
-const USAGE = `Usage: bun tools/calcVotes.ts <jamNumber> [--full] [--db <path>], or bun tools/calcVotes.ts --votes <path> [--full]`
+type ApiGame = {
+  id: string
+  name: string
+  author: { name: string }
+}
+
+type ApiVoter = {
+  account: { name: string }
+  updatedAt: string
+  votes: Votes
+}
+
+const USAGE = `Usage: bun tools/calcVotes.ts <jamNumber> [--full] [--status] [--db <path>], bun tools/calcVotes.ts --api [origin] [jamNumber] [--full] [--status], or bun tools/calcVotes.ts --votes <path> [--full] [--status]`
+
+const DEFAULT_API_ORIGIN = `http://localhost:3001`
 
 const LEVEL_POINTS = 20
 
@@ -128,8 +147,10 @@ const PLACE_COLORS = [ COLORS.gold, `\x1b[38;2;192;192;192m`, `\x1b[38;2;205;127
 const MEDALS = [ `🥇`, `🥈`, `🥉` ]
 
 const isFull = Bun.argv.includes( `--full` ) || Bun.argv.includes( `-f` )
+const isStatus = Bun.argv.includes( `--status` ) || Bun.argv.includes( `-s` )
+const isFromApi = Bun.argv.includes( `--api` )
 const votesPath = readOption( `--votes` )
-const jam = votesPath ? await Bun.file( votesPath ).json() as Jam : loadJamFromDb()
+const jam = votesPath ? await Bun.file( votesPath ).json() as Jam : isFromApi ? await loadJamFromApi() : loadJamFromDb()
 
 const isComplete = (voter:Voter) => jam.games.every( game => categories.every( category => findRating( voter.votes, category.name, game.id ) ) )
 const countedVoters = jam.voters.filter( isComplete )
@@ -180,6 +201,11 @@ if (reports.length) console.log( `${COLORS.warning} [!] ${COLORS.reset} Zgłosze
 
 const overBonusLimit = countedVoters.filter( voter => (voter.votes.bonus?.t1 ?? []).length > MAX_BONUSES )
 if (overBonusLimit.length) console.log( `${COLORS.warning} [!] ${COLORS.reset} Ponad ${MAX_BONUSES} wyróżnienia: ${overBonusLimit.map( voter => voter.name ).join( `, ` )}` )
+
+if (isStatus) {
+  for (const voter of jam.voters.toSorted( (a, b) => a.name.localeCompare( b.name ) )) printVoterStatus( voter, jam.games )
+  process.exit()
+}
 
 if (isFull) {
   for (const result of rankedResults) {
@@ -260,7 +286,7 @@ console.table( countedVoters.map( voter => {
 if (!isFull) console.log( `\nSzczegóły każdej gry: --full` )
 
 function loadJamFromDb() {
-  const jamNumber = Number( Bun.argv.slice( 2 ).find( arg => /^\d+$/.test( arg ) ) )
+  const jamNumber = Number( readJamNumber() )
   if (!jamNumber) throw new Error( USAGE )
 
   const dbPath = readOption( `--db` ) ?? `db.sqlite`
@@ -278,15 +304,51 @@ function loadJamFromDb() {
   ` ).all( jamNumber ) as Game[]
 
   const voteRows = db.query( `
-    SELECT a.name, v.votesJson
+    SELECT a.name, v.votesJson, v.updatedAt
     FROM jamVotes v
     JOIN accounts a ON a.id = v.accountId
     WHERE v.editionNumber = ?
   ` ).all( jamNumber ) as VoteRow[]
 
-  const voters = voteRows.map( row => ({ name:row.name, votes:JSON.parse( row.votesJson ) as Votes }) )
+  // SQLite's CURRENT_TIMESTAMP: UTC, without the zone
+  const voters = voteRows.map( row => ({ name:row.name, votes:JSON.parse( row.votesJson ) as Votes, updatedAt:`${row.updatedAt.replace( ` `, `T` )}Z` }) )
 
   return { number:jamNumber, theme:edition.theme, games, voters }
+}
+
+/** The jam from the backend's API: the jam, its games and everyone's votes (`GET /api/v1/gamejams/:number/votes`, `gamejams.manage`) */
+async function loadJamFromApi() {
+  const apiKey = process.env.CACTU_API_KEY
+  if (!apiKey) throw new Error( `Set CACTU_API_KEY to an API key of the backend's \`tools\` account` )
+
+  const option = readOption( `--api` )
+  const origin = option?.startsWith( `http` ) ? option : DEFAULT_API_ORIGIN
+
+  const fetchApi = async <Body>(path:string) => {
+    const response = await fetch( `${origin}/api/v1/gamejams/${path}`, { headers:{ Authorization:`Bearer ${apiKey}` } } )
+    if (!response.ok) throw new Error( `GET /api/v1/gamejams/${path}: ${response.status} ${await response.text()}` )
+
+    return response.json() as Promise<Body>
+  }
+
+  const { gamejam } = await fetchApi<{ gamejam: null | Pick<Jam, `number` | `theme`> }>( readJamNumber() ?? `@current` )
+  if (!gamejam) throw new Error( `No current CactuJam at ${origin}` )
+
+  const [ { games }, { voters } ] = await Promise.all([
+    fetchApi<{ games: ApiGame[] }>( `${gamejam.number}/games` ),
+    fetchApi<{ voters: ApiVoter[] }>( `${gamejam.number}/votes` ),
+  ])
+
+  return {
+    number: gamejam.number,
+    theme: gamejam.theme,
+    games: games.map( game => ({ id:game.id, name:game.name, author:game.author.name }) ),
+    voters: voters.map( voter => ({ name:voter.account.name, votes:voter.votes, updatedAt:voter.updatedAt }) ),
+  }
+}
+
+function readJamNumber() {
+  return Bun.argv.slice( 2 ).find( arg => /^\d+$/.test( arg ) )
 }
 
 function readOption( name:string ) {
@@ -333,6 +395,32 @@ function scoreOldRating( { level, position }:Rating, weight:number ) {
   if (!level) return 0
 
   return (level * LEVEL_POINTS + position * OLD_POSITION_POINTS) * weight
+}
+
+/** The voter's ratings in every category, the highest level first and the higher rated first within a level, and what they have not rated */
+function printVoterStatus( voter:Voter, games:Game[] ) {
+  const gamesById = new Map( games.map( game => [ game.id, game ] ) )
+  const ratedCount = categories.reduce( (sum, category) => sum + games.filter( game => findRating( voter.votes, category.name, game.id ) ).length, 0 )
+  const ratingCount = games.length * categories.length
+  const formatGame = (game:Game) => game.author === voter.name ? `${COLORS.gray}${game.name} (własna)${COLORS.reset}` : game.name
+
+  const state = ratedCount === ratingCount ? `${COLORS.points}głos ważny` : `${COLORS.warning} brakuje ${ratingCount - ratedCount} z ${ratingCount} ocen `
+  const updatedAt = !voter.updatedAt ? `` : `  ${COLORS.gray}zmiana: ${new Date( voter.updatedAt ).toLocaleString( `pl-PL` )}`
+
+  console.log( `\n${COLORS.voter}${COLORS.bold}${voter.name}${COLORS.reset}  ${state}${COLORS.reset}${updatedAt}${COLORS.reset}` )
+
+  for (const category of categories) {
+    const levels = Array.from( { length:category.highestValue + 1 }, (_, index) => category.highestValue - index )
+    const tiers = levels.map( level => {
+      const names = (voter.votes[ category.name ]?.[ `t${level}` ] ?? []).toReversed().flatMap( id => gamesById.get( id ) ?? [] ).map( formatGame )
+      return `${COLORS.gray}${level}:${COLORS.reset} ${names.join( `, ` ) || `—`}`
+    } )
+
+    const unrated = games.filter( game => !findRating( voter.votes, category.name, game.id ) )
+    const unratedNote = !unrated.length ? `` : `  ${COLORS.warning} bez oceny: ${unrated.map( game => game.name ).join( `, ` )} ${COLORS.reset}`
+
+    console.log( `    - ${COLORS.category}${(CATEGORY_NAMES[ category.name ] ?? category.name).padEnd( COLUMN_WIDTHS.category )}${COLORS.reset} : ${tiers.join( `  ${COLORS.gray}|${COLORS.reset}  ` )}${unratedNote}` )
+  }
 }
 
 function formatNumber( value:number ) {

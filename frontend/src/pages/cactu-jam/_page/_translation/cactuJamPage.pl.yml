@@ -7,6 +7,7 @@ headings:
   terms: Zasady edycji
   guide: instrukcja
   games: gry
+  votes: Głosy wszystkich
 labels:
   theme: Temat
   extraThemes: Tematy dodatkowe
@@ -37,10 +38,30 @@ labels:
   yourRatings: Twoje oceny
   comment: Komentarz dla autora
   commentPlaceholder: Co Ci się podobało, co poprawić?
+  game: Gra
+  ownGame: własna
+  voterProgress: "{{placed}} z {{total}} ocen"
+  updatedAt: "zmiana: {{time}}"
+  tierPlace: "{{place}}. z {{count}} z oceną {{rating}}"
+  showRatings: Pokaż oceny i komentarze
+  view: Widok
+  views:
+    voters: Głosujący
+    games: Gry
+  voter: Głosujący
+  author: autor
+  commentColumn: Komentarz
+  comments:
+    one: "{{count}} komentarz"
+    few: "{{count}} komentarze"
+    many: "{{count}} komentarzy"
+    other: "{{count}} komentarza"
+  fullyRated: "{{count}} z {{total}} ocenili w pełni"
 actions:
   openGame: "{{name}}: opis i oceny"
   login: Zaloguj się
   closeCard: Zamknij opis
+  showVotes: Podgląd głosów
 gameLinks:
   download: Pobierz
   downloadWindows: Pobierz na Windows
@@ -76,6 +97,11 @@ phrases:
   emptyTier: Przeciągnij tutaj grę z listy
   sameCategory: Tylko w tej samej kategorii
   alreadyRated: Ta gra już jest w tej kategorii
+  votesLoading: Wczytywanie głosów…
+  votesFailed: Nie udało się wczytać głosów. Otwórz podgląd ponownie.
+  noVotes: Nikt jeszcze nie zagłosował.
+  ratingsHidden: Oceny i komentarze są ukryte, widać tylko, które gry są ocenione i skomentowane.
+  votesLegend: "Obok oceny miejsce gry w jej wierszu: 1 to najwyżej oceniona gra z tą oceną."
 categories:
   theme:
     name: Temat

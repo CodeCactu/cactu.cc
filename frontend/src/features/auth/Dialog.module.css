@@ -33,11 +33,11 @@
   .head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 14px;
   }
 
   .title {
+    margin-right: auto;
     font: var( --font-cactu );
     font-size: 24px;
     letter-spacing: var( --letter-spacing-cactu );

@@ -8,6 +8,7 @@
   import { findRating, getTierKey, measureProgress, placeGame, type Votes } from "./votes"
   import translation from "./_translation"
   import classes from "./VotingBoard.module.css"
+  import VotesOverview from "./VotesOverview.svelte"
   import SourceList from "./SourceList.svelte"
   import Guide, { type GuideMode, type SaveStatus } from "./Guide.svelte"
   import GameCard from "./GameCard.svelte"
@@ -350,11 +351,15 @@
   }
 </script>
 
+{#snippet managerTools()}
+  <VotesOverview {jamNumber} {games} {categories} />
+{/snippet}
+
 <svelte:window onkeydown={closeOnEscape} />
 <svelte:document onclick={closeOnOutsideClick} />
 
 <div class={[ classes.voting, drag && classes.isDragging ]} bind:this={board}>
-  <Guide {mode} {progress} categoryCount={categories.length} {saveStatus} isCovered={Boolean( openGame )} />
+  <Guide {mode} {progress} categoryCount={categories.length} {saveStatus} isCovered={Boolean( openGame )} tools={auth.can( `gamejams.manage` ) ? managerTools : undefined} />
 
   <SourceList
     {games}

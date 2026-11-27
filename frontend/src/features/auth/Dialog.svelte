@@ -6,11 +6,14 @@
   import type { Snippet } from "svelte"
 
   /** Opened by buttons with `commandfor={id} command="show-modal"` */
-  let { id, title, element = $bindable(), onClose, children }:{
+  let { id, title, class: className, element = $bindable(), onClose, actions, children }:{
     id: string
     title: string
+    class?: string
     element?: HTMLDialogElement
     onClose?: () => void
+    /** In the header, beside the close button */
+    actions?: Snippet
     children: Snippet
   } = $props()
 
@@ -26,9 +29,10 @@
   }
 </script>
 
-<dialog class={classes.dialog} {id} aria-labelledby="{id}-title" closedby="any" bind:this={element} onclose={onClose} onclick={closeOnBackdrop}>
+<dialog class={[ classes.dialog, className ]} {id} aria-labelledby="{id}-title" closedby="any" bind:this={element} onclose={onClose} onclick={closeOnBackdrop}>
   <header class={classes.head}>
     <h2 class={classes.title} id="{id}-title">{title}</h2>
+    {@render actions?.()}
     <IconButton icon="close" label={t( `actions.close` )} commandfor={id} command="close" />
   </header>
 

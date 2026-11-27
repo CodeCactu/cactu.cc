@@ -19,6 +19,18 @@ export function findRating( votes:Votes, categoryId:string, gameId:GameId ) {
   return entry ? Number( entry[ 0 ].slice( 1 ) ) : null
 }
 
+/** The game's rating in the category and its place in that rating's row, counted from the highest rated (1), or null when it is not rated there */
+export function findTierPlace( votes:Votes, categoryId:string, gameId:GameId ) {
+  for (const [ tier, gameIds ] of Object.entries( votes[ categoryId ] ?? {} )) {
+    const index = gameIds.indexOf( gameId )
+    if (index === -1 || !/^t\d+$/.test( tier )) continue
+
+    return { rating:Number( tier.slice( 1 ) ), place:gameIds.length - index, count:gameIds.length }
+  }
+
+  return null
+}
+
 /**
  * The votes with the game put into the category's tier before the game `beforeId` (at the tier's end with null), or, with
  * `rating` null, taken out of the category. Wherever it was in the category before, it is not anymore

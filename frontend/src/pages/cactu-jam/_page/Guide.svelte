@@ -16,19 +16,22 @@
   import { LOGIN_DIALOG_ID } from "@fet/auth"
   import translation from "./_translation"
   import classes from "./Guide.module.css"
+  import type { Snippet } from "svelte"
   import type { Progress } from "./votes"
 
   /**
    * The instruction, and below it how far the vote is (every change is saved at once, and this says so), or why there is no
    * voting. A game's card opens over it (it is the card's anchor)
    */
-  let { mode, progress, categoryCount, saveStatus, isCovered }:{
+  let { mode, progress, categoryCount, saveStatus, isCovered, tools }:{
     mode: GuideMode
     progress: Progress
     categoryCount: number
     saveStatus: SaveStatus
     /** A game's card lies over it */
     isCovered: boolean
+    /** Below everything: the tools of the jam's managers */
+    tools?: Snippet
   } = $props()
 
   const STEPS = [ `open`, `drag`, `remove`, `complete` ] as const
@@ -88,5 +91,9 @@
     <p class={classes.note}>{t( `phrases.votingEndedNote` )}</p>
   {:else if mode === `failed`}
     <p class={[ classes.note, classes.isFailed ]}>{t( `phrases.loadFailed` )}</p>
+  {/if}
+
+  {#if tools}
+    <div class={classes.tools}>{@render tools()}</div>
   {/if}
 </aside>

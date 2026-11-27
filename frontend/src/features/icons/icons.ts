@@ -12,6 +12,7 @@ export const ICONS = {
   login: `<path d="M13.5 4.5h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4M4.5 12h10M11 8l4 4-4 4"/>`,
   download: `<path d="M12 4.5v10.5M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>`,
   play: `<path d="M8 5.5v13l10-6.5z"/>`,
+  comment: `<path d="M5.5 5.5h13a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2H11l-4.5 3.5V17h-1a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2z"/>`,
 }
 
 export type IconName = keyof typeof ICONS
