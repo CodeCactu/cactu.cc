@@ -8,7 +8,13 @@ import { getRegisteredPermissions, isGranted, isRegisteredPermission, type Permi
  */
 const DEFAULT_ROLES = {
   admin: [ `*` ],
-  user: [ `gamejams.vote`, `satellite.scans.read` ],
+  /** Every person, once logged in */
+  user: [ `satellite.scans.read` ],
+  /**
+   * A member of the Cactu community, given by a Discord role mapped to it (`bun tools/roleMappings.ts map discord <roleId> communityMember`).
+   * Grant here what only community members may do; logging in isn't enough for it
+   */
+  communityMember: [ `gamejams.vote` ],
   bot: [ `auth.loginCodes.create`, `satellite.scans.read` ],
   minecraft: [ `minecraft.events.create`, `satellite.scans.write` ],
 } as const satisfies Record<string, readonly PermissionGrant[]>
@@ -35,6 +41,7 @@ const deletePermissionQuery = db.prepare( `DELETE FROM permissions WHERE name = 
 const deleteGrantsQuery = db.prepare( `DELETE FROM rolePermissions WHERE permission = ?` )
 const insertRoleQuery = db.prepare( `INSERT INTO roles (slug) VALUES (?) ON CONFLICT (slug) DO NOTHING RETURNING id` )
 const grantPermissionQuery = db.prepare( `INSERT OR IGNORE INTO rolePermissions (roleId, permission) SELECT id, $permission FROM roles WHERE slug = $slug` )
+const selectRoleSlugsQuery = db.prepare( `SELECT slug FROM roles ORDER BY slug` )
 
 const storePermissions = db.transaction( (registeredPermissions:string[]) => {
   const storedPermissions = (getPermissionsQuery.all() as { name: string }[]).map( row => row.name )
@@ -69,4 +76,8 @@ export function syncPermissions() {
   if (unknownGrants.length) throw new Error( `Default role grants match no registered permission (are their features imported?): ${unknownGrants.join( `, ` )}` )
 
   storePermissions( registeredPermissions )
+}
+
+export function getRoleSlugs() {
+  return (selectRoleSlugsQuery.all() as { slug: string }[]).map( row => row.slug )
 }

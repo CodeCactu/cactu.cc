@@ -86,15 +86,15 @@
   const votes = $derived( loaded?.votes ?? NO_VOTES )
   const isVotingNow = $derived( now === null ? isVoting : getJamPhase( votingOpenUntil, now ).isVoting )
   const progress = $derived( measureProgress( votes, categoryIds, gameIds ) )
-  const mode = $derived<GuideMode>( findMode( isVotingNow, auth.session, userVote, auth.isUnreachable ) )
+  const mode = $derived<GuideMode>( findMode( isVotingNow, auth.session, auth.can( `gamejams.vote` ), userVote, auth.isUnreachable ) )
   const canVote = $derived( mode === `voter` )
   const openGame = $derived( openGameId ? gamesById.get( openGameId ) ?? null : null )
 
-  // The vote and the comments load with the session (null: they failed to); logged out, the tables are empty
+  // The vote and the comments load with a community member's session (null: they failed to); otherwise the tables are empty
   $effect( () => {
     let isCurrent = true
 
-    if (!auth.session) {
+    if (!auth.session || !auth.can( `gamejams.vote` )) {
       userVote = undefined
       return
     }
@@ -323,9 +323,10 @@
     saveStatus = `failed`
   }
 
-  function findMode( isOpen:boolean, session:typeof auth.session, vote:typeof userVote, isUnreachable:boolean ): GuideMode {
+  function findMode( isOpen:boolean, session:typeof auth.session, isMember:boolean, vote:typeof userVote, isUnreachable:boolean ): GuideMode {
     if (!isOpen) return `ended`
     if (session === null) return `guest`
+    if (session && !isMember) return `nonMember`
     if (vote === null || isUnreachable) return `failed`
 
     return session && isLoaded( vote ) ? `voter` : `loading`

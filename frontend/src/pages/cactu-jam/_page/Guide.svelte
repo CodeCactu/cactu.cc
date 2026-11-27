@@ -1,9 +1,9 @@
 <script module lang="ts">
   /**
-   * Who is looking: the session is still loading (or the vote), a guest, a voter whose vote is loaded, anyone after the voting
-   * ended, or a voter whose vote failed to load
+   * Who is looking: the session is still loading (or the vote), a guest, a logged-in person outside the Cactu community (only
+   * members vote), a voter whose vote is loaded, anyone after the voting ended, or a voter whose vote failed to load
    */
-  export type GuideMode = `loading` | `guest` | `voter` | `ended` | `failed`
+  export type GuideMode = `loading` | `guest` | `nonMember` | `voter` | `ended` | `failed`
 
   /** The last save: none yet, its time, or that it failed */
   export type SaveStatus = null | { savedAt: Date } | `failed`
@@ -87,6 +87,8 @@
       <p><b>{t( `phrases.loginNote` )}</b> {t( `phrases.loginNoteMore` )}</p>
       <Button aria-haspopup="dialog" commandfor={LOGIN_DIALOG_ID} command="show-modal">{t( `actions.login` )}</Button>
     </section>
+  {:else if mode === `nonMember`}
+    <p class={classes.note}>{t( `phrases.memberNote` )}</p>
   {:else if mode === `ended`}
     <p class={classes.note}>{t( `phrases.votingEndedNote` )}</p>
   {:else if mode === `failed`}

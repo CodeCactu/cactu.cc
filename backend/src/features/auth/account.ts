@@ -2,10 +2,12 @@ import fs from "node:fs/promises"
 import { compressImage, createImageFileName } from "@lib/images"
 import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import loadDiscordUser, { type DiscordUser } from "@fet/discord/loadDiscordUser"
+import loadDiscordGuildMember from "@fet/discord/loadDiscordGuildMember"
 import getDiscordAvatarUri from "@fet/discord/getDiscordAvatarUri"
 import db from "@/db"
 import config from "@/config"
 import { createRoleAssignments } from "./permissions/roleAssignments"
+import logAuth from "./logAuth"
 import type { RoleSlug } from "./permissions/roles"
 import type { Access } from "./permissions/access"
 
@@ -60,7 +62,7 @@ db.run( `
 ` )
 db.run( `CREATE INDEX IF NOT EXISTS accountLoginsByAccount ON accountLogins (accountId)` )
 
-const accountRoles = createRoleAssignments( `accountRoles`, `accounts` )
+const accountRoles = createRoleAssignments({ table:`accountRoles`, externalTable:`accountExternalRoles`, holderTable:`accounts` })
 
 export class Account {
   static readonly #selectQuery = db.prepare( `SELECT * FROM accounts WHERE id = ?` )
@@ -114,6 +116,23 @@ export class Account {
   getLoginId( provider:LoginProvider ) {
     const login = Account.#selectLoginIdQuery.get({ $accountId:this.id, $provider:provider }) as { providerAccountId: string } | null
     return login?.providerAccountId ?? null
+  }
+
+  /**
+   * Stores the roles held on the Discord server (`CACTU_DISCORD_GUILD_ID`), which give the Cactu roles mapped to them; called on
+   * every login. Without a Discord login, or with Discord unavailable, the stored ones stay
+   */
+  async syncDiscordRoles() {
+    const guildId = config.CACTU_DISCORD_GUILD_ID
+    if (!guildId) return
+
+    const discordId = this.getLoginId( `discord` )
+    if (!discordId) return
+
+    const member = await loadDiscordGuildMember( guildId, discordId ).catch( error => logAuth( `Kept the stored Discord roles of `, { value:this.name, color:logColorInfo }, `: ${error.message}` ) )
+    if (member === undefined) return
+
+    this.access.replaceExternalRoles( `discord`, member?.roles ?? [] )
   }
 
   /** Replaces the avatar with the image at `uri`, compressed (null `uri`: no avatar); an unchanged image keeps its file */

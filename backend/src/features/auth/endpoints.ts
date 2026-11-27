@@ -29,6 +29,8 @@ export async function createSessionEndpoint( context:ReqCtx<`/api/v1/auth/sessio
   const account = await LOGIN_METHODS[ body.data.method ]( context, body.data.code )
   if (account instanceof Response) return account
 
+  await account.syncDiscordRoles()
+
   const session = Session.create( account.id )
 
   logAuth(

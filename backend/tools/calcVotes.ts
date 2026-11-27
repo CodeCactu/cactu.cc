@@ -18,6 +18,7 @@
 
 import { Database } from "bun:sqlite"
 import { categories } from "@fet/games/categories"
+import exitWithError from "./lib/exitWithError"
 
 /** Category → rating level (`t<level>`) → game ids, the lowest rated first */
 type Votes = Record<string, Record<string, string[]>>
@@ -287,13 +288,13 @@ if (!isFull) console.log( `\nSzczegóły każdej gry: --full` )
 
 function loadJamFromDb() {
   const jamNumber = Number( readJamNumber() )
-  if (!jamNumber) throw new Error( USAGE )
+  if (!jamNumber) exitWithError( `Missing the jam number`, USAGE )
 
   const dbPath = readOption( `--db` ) ?? `db.sqlite`
   const db = new Database( dbPath, { readonly:true } )
 
   const edition = db.query( `SELECT theme FROM jamEditions WHERE number = ?` ).get( jamNumber ) as Pick<Jam, `theme`> | null
-  if (!edition) throw new Error( `CactuJam #${jamNumber} is not in ${dbPath}` )
+  if (!edition) exitWithError( `CactuJam #${jamNumber} is not in ${dbPath}` )
 
   const games = db.query( `
     SELECT CAST(g.id AS TEXT) AS id, g.name, a.name AS author
@@ -319,20 +320,21 @@ function loadJamFromDb() {
 /** The jam from the backend's API: the jam, its games and everyone's votes (`GET /api/v1/gamejams/:number/votes`, `gamejams.manage`) */
 async function loadJamFromApi() {
   const apiKey = process.env.CACTU_API_KEY
-  if (!apiKey) throw new Error( `Set CACTU_API_KEY to an API key of the backend's \`tools\` account` )
+  if (!apiKey) exitWithError( `Missing CACTU_API_KEY`, `Set it to an API key of the backend's \`tools\` account` )
 
   const option = readOption( `--api` )
   const origin = option?.startsWith( `http` ) ? option : DEFAULT_API_ORIGIN
 
   const fetchApi = async <Body>(path:string) => {
     const response = await fetch( `${origin}/api/v1/gamejams/${path}`, { headers:{ Authorization:`Bearer ${apiKey}` } } )
-    if (!response.ok) throw new Error( `GET /api/v1/gamejams/${path}: ${response.status} ${await response.text()}` )
+      .catch( error => exitWithError( `Cannot reach ${origin}`, error.message ) )
+    if (!response.ok) exitWithError( `GET /api/v1/gamejams/${path} answered ${response.status}`, await response.text() )
 
     return response.json() as Promise<Body>
   }
 
   const { gamejam } = await fetchApi<{ gamejam: null | Pick<Jam, `number` | `theme`> }>( readJamNumber() ?? `@current` )
-  if (!gamejam) throw new Error( `No current CactuJam at ${origin}` )
+  if (!gamejam) exitWithError( `No current CactuJam at ${origin}` )
 
   const [ { games }, { voters } ] = await Promise.all([
     fetchApi<{ games: ApiGame[] }>( `${gamejam.number}/games` ),
@@ -367,7 +369,7 @@ function findRating( votes:Votes, category:string, gameId:string ) {
 
     const level = Number( tier.slice( 1 ) )
     const highestLevel = categories.find( known => known.name === category )?.highestValue ?? 0
-    if (level > highestLevel) throw new Error( `${category} ${tier} is above the highest level (t${highestLevel}), for game ${gameId}` )
+    if (level > highestLevel) exitWithError( `${category} ${tier} is above the highest level (t${highestLevel})`, `Game ${gameId}` )
 
     return { level, position, levelSize:gameIds.length }
   }

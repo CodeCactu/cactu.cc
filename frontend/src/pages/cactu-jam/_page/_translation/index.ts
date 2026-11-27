@@ -106,7 +106,9 @@ export type CactuJamPageTranslation = {
     noEdition: string
     loginNote: string
     loginNoteMore: string
+    memberNote: string
     cardLogin: string
+    cardMember: string
     noDescription: string
     ratedIn: string
     dropToRemove: string

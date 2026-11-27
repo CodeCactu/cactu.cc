@@ -15,7 +15,7 @@ const bot = Bun.serve({
 
 process.env.CACTU_BOT_ORIGIN = `http://localhost:${bot.port}`
 process.env.CACTU_BOT_SECRET = `bot-secret-bot-secret-bot-secret-bot-secret`
-process.env.CACTU_DISCORD_ID = `315215466215899146`
+process.env.CACTU_DISCORD_GUILD_ID = `315215466215899146`
 
 const { createMinecraftEventEndpoint } = await import( `./endpoints` )
 
@@ -59,7 +59,7 @@ describe( `createMinecraftEventEndpoint`, () => {
 
       assert.equal( res.status, 204 )
       assert.deepEqual( botRequests.at( -1 ), {
-        path: `/api/${process.env.CACTU_DISCORD_ID}/minecraft/events`,
+        path: `/api/${process.env.CACTU_DISCORD_GUILD_ID}/minecraft/events`,
         authorization: `Bearer ${process.env.CACTU_BOT_SECRET}`,
         body: event,
       } )

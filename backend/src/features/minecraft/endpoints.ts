@@ -27,7 +27,7 @@ export async function createMinecraftEventEndpoint({ req }:ReqCtx<`/api/v1/minec
 
   logMinecraft( `Received ${type} of `, { value:event.data.player.name, color:logColorInfo } )
 
-  const namespaceId = config.CACTU_DISCORD_ID
+  const namespaceId = config.CACTU_DISCORD_GUILD_ID
   const delivery = !namespaceId ? `NOT_CONFIGURED` : await sendToBot( `/api/${namespaceId}/minecraft/events`, event.data )
   if (delivery !== `DELIVERED`) {
     const outcome = delivery === `UNAVAILABLE` ? `the plugin will retry` : `dropped`

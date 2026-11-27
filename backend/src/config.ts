@@ -33,12 +33,12 @@ const [ config ] = prepareConfig({
     rawValue: process.env.CACTU_BOT_ORIGIN,
     optional: true,
   },
-  CACTU_DISCORD_ID: {
-    description: `The Discord server ID, the bot's namespace that gets the Minecraft server's events, sent to it as \`/api/<namespace ID>/minecraft/events\`; unset, the events are dropped`,
-    rawValue: process.env.CACTU_DISCORD_ID,
+  CACTU_DISCORD_GUILD_ID: {
+    description: `The Discord server's ID: its members' roles give the Cactu roles mapped to them (synced on every login), and it is the bot's namespace that gets the Minecraft server's events, sent to it as \`/api/<server ID>/minecraft/events\`; unset, neither happens`,
+    rawValue: process.env.CACTU_DISCORD_GUILD_ID,
     optional: true,
     parser: envValue => {
-      if (!/^\d{17,20}$/.test( envValue )) throw new Error( `CACTU_DISCORD_ID must be a Discord server ID` )
+      if (!/^\d{17,20}$/.test( envValue )) throw new Error( `CACTU_DISCORD_GUILD_ID must be a Discord server ID` )
       return envValue
     },
   },

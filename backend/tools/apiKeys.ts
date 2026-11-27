@@ -11,15 +11,16 @@
 
 import { createApiKey, deleteApiKey, getApiKeys } from "@fet/auth/apiKeys"
 import { Account } from "@fet/auth/account"
+import exitWithError from "./lib/exitWithError"
 
 const [ command, ...args ] = Bun.argv.slice( 2 )
 
 if (command === `create`) {
   const [ serviceName, label ] = args
-  if (!serviceName || !label) throw new Error( `Usage: bun tools/apiKeys.ts create <serviceAccount> <label>` )
+  if (!serviceName || !label) exitWithError( `Missing arguments`, `Usage: bun tools/apiKeys.ts create <serviceAccount> <label>` )
 
   const account = Account.getService( serviceName )
-  if (!account) throw new Error( `There is no service account ${serviceName} (they are created when the backend starts)` )
+  if (!account) exitWithError( `There is no service account ${serviceName}`, `Service accounts are created when the backend starts` )
 
   const { id, key } = createApiKey( account.id, label )
   console.log( `Key #${id} of ${serviceName} (${label}), shown only now:\n${key}` )
@@ -29,9 +30,9 @@ if (command === `create`) {
   }
 } else if (command === `revoke`) {
   const id = Number( args[ 0 ] )
-  if (!Number.isSafeInteger( id )) throw new Error( `Usage: bun tools/apiKeys.ts revoke <keyId>` )
+  if (!Number.isSafeInteger( id )) exitWithError( `The key ID must be a number`, `Usage: bun tools/apiKeys.ts revoke <keyId>` )
 
   console.log( deleteApiKey( id ) ? `Revoked key #${id}` : `There is no key #${id}` )
 } else {
-  throw new Error( `Usage: bun tools/apiKeys.ts create <serviceAccount> <label> | list | revoke <keyId>` )
+  exitWithError( command ? `Unknown command ${command}` : `Missing command`, `Usage: bun tools/apiKeys.ts create <serviceAccount> <label> | list | revoke <keyId>` )
 }

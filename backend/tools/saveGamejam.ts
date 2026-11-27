@@ -14,6 +14,7 @@
   (or .jpg, .jpeg, .webp, .avif; at most 2 MB; not in git); a game without one keeps the thumbnail it has
 */
 
+import exitWithError from "./lib/exitWithError"
 import type { BunFile } from "bun"
 import type { GameLink } from "@fet/games/games"
 
@@ -149,7 +150,7 @@ const GAMES:Game[] = [
 const backendOrigin = Bun.argv[ 2 ] ?? `http://localhost:3001`
 
 const apiKey = process.env.CACTU_API_KEY
-if (!apiKey) throw new Error( `Set CACTU_API_KEY to an API key of the target backend's \`tools\` account` )
+if (!apiKey) exitWithError( `Missing CACTU_API_KEY`, `Set it to an API key of the target backend's \`tools\` account` )
 
 const authorization = `Bearer ${apiKey}`
 const jamUri = `${backendOrigin}/api/v1/gamejams/${GAMEJAM.number}`
@@ -195,6 +196,7 @@ for (const { slug } of GAMES) {
   }
 
   const thumbnailResponse = await fetch( `${jamUri}/games/${slug}/thumbnail`, { method:`PUT`, headers:{ Authorization:authorization }, body:thumbnail.file } )
+    .catch( error => exitWithError( `Cannot reach ${backendOrigin}`, error.message ) )
 
   await logResult( `${slug} thumbnail`, thumbnailResponse )
 }
@@ -203,6 +205,7 @@ if (failedCount) process.exit( 1 )
 
 function sendJson( uri:string, body:unknown ) {
   return fetch( uri, { method:`PUT`, headers:{ "Content-Type":`application/json`, Authorization:authorization }, body:JSON.stringify( body ) } )
+    .catch( error => exitWithError( `Cannot reach ${backendOrigin}`, error.message ) )
 }
 
 async function findThumbnail( slug:string ) {

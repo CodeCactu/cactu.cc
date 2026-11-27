@@ -90,7 +90,9 @@ phrases:
   noEdition: Kolejna edycja nie została jeszcze ogłoszona. Zajrzyj tu wkrótce.
   loginNote: Aby oceniać, musisz być zalogowany.
   loginNoteMore: Gry i ich opisy możesz przeglądać bez konta.
+  memberNote: Oceniać mogą tylko członkowie społeczności Cactu.
   cardLogin: Zaloguj się, aby ocenić tę grę i zostawić komentarz.
+  cardMember: Oceniać i komentować gry mogą tylko członkowie społeczności Cactu.
   noDescription: Autor nie dodał opisu.
   ratedIn: Oceniona w {{count}} z {{total}} kategorii
   dropToRemove: Upuść, aby cofnąć głos

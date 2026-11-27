@@ -119,6 +119,8 @@
       </label>
     {:else if mode === `guest`}
       <p class={classes.login}>{t( `phrases.cardLogin` )}</p>
+    {:else if mode === `nonMember`}
+      <p class={classes.login}>{t( `phrases.cardMember` )}</p>
     {/if}
   {/if}
 </article>
