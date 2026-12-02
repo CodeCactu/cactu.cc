@@ -2,7 +2,7 @@ import { checkCors, withCors, withCorsHeaders } from "@fet/server"
 import { deleteScanEndpoint, getScanEndpoint, getScanImageEndpoint, getScansEndpoint, saveScanEndpoint, updateScanVisibilityEndpoint } from "@fet/minecraft/satellite/endpoints"
 import { createMinecraftEventEndpoint } from "@fet/minecraft/endpoints"
 import logInfo from "@fet/loggers/logInfo"
-import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamVotesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
+import { getGameThumbnailEndpoint, getGamejamCategoriesEndpoint, getGamejamEndpoint, getGamejamGamesEndpoint, getGamejamResultsEndpoint, getGamejamVotesEndpoint, getGamejamsEndpoint, getMyCommentsEndpoint, getMyVotesEndpoint, updateGameThumbnailEndpoint, updateGamejamEndpoint, updateGamejamGamesEndpoint, updateMyCommentEndpoint, updateMyVotesEndpoint } from "@fet/games/endpoints"
 import { withFrontendCacheInvalidation } from "@fet/frontend"
 import { syncPermissions } from "@fet/auth/permissions/roles"
 import { createSessionEndpoint, deleteSessionEndpoint, getAccountAvatarEndpoint, getPermissionsEndpoint, getSessionEndpoint } from "@fet/auth/endpoints"
@@ -71,6 +71,9 @@ const server = Bun.serve({
     },
     "/api/v1/gamejams/:number/votes": {
       GET: withCors( withAuth( `gamejams.manage`, getGamejamVotesEndpoint ) ),
+    },
+    "/api/v1/gamejams/:number/results": {
+      GET: withCors( withAuth( `gamejams.manage`, getGamejamResultsEndpoint ) ),
     },
     "/api/v1/gamejams/:number/votes/@my": {
       GET: withCors( withAuth( `gamejams.vote`, getMyVotesEndpoint ) ),

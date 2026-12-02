@@ -6,6 +6,7 @@ import logInfo, { logColorInfo } from "@fet/loggers/logInfo"
 import { logColorPositive } from "@fet/loggers/log"
 import { Account } from "@fet/auth/account"
 import { getAccountVotes, getEditionVoters, saveVotes } from "./votes"
+import { LEVEL_POINTS, MAX_BONUSES, POSITION_STEPS, QUALITY_WEIGHTS, VIOLATION_FACTORS, VIOLATION_KINDS, calculateResults } from "./results"
 import { GAME_LINK_KINDS, GAME_SLUG_PATTERN, findOutdatedThumbnails, getEditionGames, getGameThumbnail, saveEditionGames, saveGameThumbnail, type GameId } from "./games"
 import { getAllEditions, getCurrentEdition, getEdition, isVotingOpen, saveEdition, type Edition } from "./edition"
 import { getAccountComments, saveComment } from "./comments"
@@ -56,6 +57,11 @@ const votesScheme = z.object({
   ),
 })
 
+const violationsScheme = z.array( z.tuple([
+  gameIdScheme,
+  z.enum( VIOLATION_KINDS ),
+]) ).transform( entries => Object.fromEntries( entries ) )
+
 const commentScheme = z.object({
   gameId: gameIdScheme,
   comment: z.string(),
@@ -102,7 +108,7 @@ export async function getGamejamCategoriesEndpoint({ req }:ReqCtx<`/api/v1/gamej
   const jam = findJam( req.params.number )
   if (jam instanceof Response) return jam
 
-  return Response.json({ categories })
+  return Response.json({ categories:categories.map( category => ({ ...category, positionStep:POSITION_STEPS[ category.name ] ?? 0 }) ) })
 }
 
 
@@ -212,6 +218,38 @@ export async function getGamejamVotesEndpoint({ req }:AuthReqCtx<`/api/v1/gameja
   if (jam instanceof Response) return jam
 
   return Response.json({ voters:getEditionVoters( jam.number ) })
+}
+
+/**
+ * The results of the jam `:number` (`calculateResults`), the highest score first, by game and voter ids; needs
+ * `gamejams.manage`. Each `?violation=<gameId>:<kind>` counts that game's rules violation as confirmed
+ */
+export async function getGamejamResultsEndpoint({ req }:AuthReqCtx<`/api/v1/gamejams/:number/results`>) {
+  const jam = findJam( req.params.number )
+  if (jam instanceof Response) return jam
+
+  const violations = new URL( req.url ).searchParams.getAll( `violation` ).map( violation => violation.split( `:` ) )
+  const parsed = violationsScheme.safeParse( violations )
+  if (!parsed.success) return getApiError( `BAD_REQUEST`, 400, z.prettifyError( parsed.error ) )
+
+  const games = getEditionGames( jam.number ).map( game => ({ id:game.id, authorId:game.author.id }) )
+  const voters = getEditionVoters( jam.number ).filter( voter => Object.keys( voter.votes ).length ).map( voter => ({ id:voter.account.id, votes:voter.votes }) )
+  const { countedVoters, skippedVoters, ranking, reports, overBonusLimit } = calculateResults( games, voters, parsed.data )
+
+  return Response.json({
+    formula: { levelPoints:LEVEL_POINTS, qualityWeights:QUALITY_WEIGHTS, positionSteps:POSITION_STEPS },
+    violationFactors: VIOLATION_FACTORS,
+    maxBonuses: MAX_BONUSES,
+    countedVoterIds: countedVoters.map( voter => voter.id ),
+    skippedVoterIds: skippedVoters.map( voter => voter.id ),
+    overBonusLimitVoterIds: overBonusLimit.map( voter => voter.id ),
+    reports: reports.map( report => ({ gameId:report.game.id, voterId:report.voter.id }) ),
+    ranking: ranking.map( ({ game, votes, countedVotes, ...result }) => ({
+      ...result,
+      gameId: game.id,
+      votes: votes.map( ({ voter, ...vote }) => ({ ...vote, voterId:voter.id }) ),
+    }) ),
+  })
 }
 
 

@@ -41,6 +41,16 @@
     color: var( --color-negative );
   }
 
+  &.isHighest b {
+    color: var( --color-live );
+  }
+
+  /* The highest rating at the top place: the most a voter can give */
+  &.isPerfect :is( b, small ) {
+    color: #e070f0;
+    font-weight: 700;
+  }
+
   &.isRated {
     --icon-size: 16px;
     --icon-stroke: 2.6;

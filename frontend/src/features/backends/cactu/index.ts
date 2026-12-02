@@ -2,6 +2,7 @@ export { loadCactuJamCategories, type CactuJamCategory } from "./cactuJamCategor
 export { loadCactuJamUserComments, saveCactuJamUserComment, queryCactuJamComments, type CactuJamUserComments } from "./cactuJamComments"
 export { loadCactuJamEdition, type CactuJamEdition, type CactuJamNumber, type CactuJamVotingOpenUntil } from "./cactuJamEdition"
 export { loadCactuJamGames, queryCactuJamGames, type CactuJamGame, type CactuJamGameAuthor, type CactuJamGameLink, type GameId } from "./cactuJamGame"
+export { loadCactuJamResults, type CactuJamFormula, type CactuJamGameResult, type CactuJamRating, type CactuJamReport, type CactuJamResultVote, type CactuJamResults, type CactuJamViolationKind, type CactuJamViolations } from "./cactuJamResults"
 export { loadCactuJamUserVotes, loadCactuJamVoters, saveCactuJamUserVotes, queryCactuJamVotes, type CactuJamUserVotes, type CactuJamVoter, type VotesInCategory } from "./cactuJamVotes"
 export { getIncludedCactuPermissions, isCactuPermissionGranted, loadCactuPermissionRules, type CactuPermission, type CactuPermissionRules } from "./cactuPermission"
 export { deleteCactuSatelliteScan, loadCactuSatelliteScan, loadCactuSatelliteScans, saveCactuSatelliteScanVisibility, type CactuSatelliteCircle, type CactuSatellitePoint, type CactuSatelliteScan, type CactuSatelliteScanQuery } from "./cactuSatelliteScan"

@@ -16,9 +16,9 @@
   import { createTranslator } from "@fet/translation"
   import { Icon } from "@fet/icons"
   import { findTierPlace } from "./votes"
+  import { rankRating, type JamCategory } from "./categories"
   import translation from "./_translation"
   import classes from "./VotesTable.module.css"
-  import type { JamCategory } from "./categories"
 
   /** Its rows' ratings in every category, each comment under its row; hidden, only whether a game is rated and commented */
   let { rowHeading, ownNote, rows, categories, isContentShown }:{
@@ -29,6 +29,8 @@
     categories: JamCategory[]
     isContentShown: boolean
   } = $props()
+
+  const RANK_CLASSES = { perfect:classes.isPerfect, highest:classes.isHighest }
 
   const t = createTranslator( translation )
 </script>
@@ -51,8 +53,10 @@
           {#each categories as category (category.id)}
             {@const tierPlace = findTierPlace( row.votes, category.id, row.gameId )}
 
+            {@const rank = tierPlace && rankRating( category, tierPlace.rating, tierPlace.place )}
+
             {#if tierPlace && isContentShown}
-              <td class={classes.rating} title={t( `labels.tierPlace`, tierPlace )}><b>{tierPlace.rating}</b> <small>{tierPlace.place}/{tierPlace.count}</small></td>
+              <td class={[ classes.rating, rank && RANK_CLASSES[ rank ] ]} title={t( `labels.tierPlace`, tierPlace )}><b>{tierPlace.rating}</b> <small>{tierPlace.place}/{tierPlace.count}</small></td>
             {:else if tierPlace}
               <td class={[ classes.rating, classes.isRated ]}><Icon name="check" /></td>
             {:else}

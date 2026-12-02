@@ -16,6 +16,44 @@
   font-size: 14px;
 }
 
+.legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+/* A sample of a rating beside what it means */
+.key {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 12px;
+  align-items: baseline;
+
+  & dt {
+    color: var( --color-text );
+    font-weight: 700;
+  }
+
+  & small {
+    color: var( --color-text-faint );
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  & .isHighest {
+    color: var( --color-live );
+  }
+
+  /* Like the tables' highest rating at the top place */
+  & .isPerfect,
+  & .isPerfect small {
+    color: #e070f0;
+    font-weight: 700;
+  }
+}
+
 .views {
   display: flex;
   gap: 6px;

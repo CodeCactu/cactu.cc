@@ -8,6 +8,7 @@ headings:
   guide: instrukcja
   games: gry
   votes: Głosy wszystkich
+  sympathies: Sympatie i antypatie głosujących
 labels:
   theme: Temat
   extraThemes: Tematy dodatkowe
@@ -48,6 +49,7 @@ labels:
   views:
     voters: Głosujący
     games: Gry
+    results: Wyniki
   voter: Głosujący
   author: autor
   commentColumn: Komentarz
@@ -57,6 +59,30 @@ labels:
     many: "{{count}} komentarzy"
     other: "{{count}} komentarza"
   fullyRated: "{{count}} z {{total}} ocenili w pełni"
+  points: "{{points}} pkt"
+  resultDetails: "stary wzór: {{oldScore}} pkt, {{oldPlace}}. miejsce"
+  reports:
+    one: "{{count}} zgłoszenie naruszenia"
+    few: "{{count}} zgłoszenia naruszenia"
+    many: "{{count}} zgłoszeń naruszenia"
+    other: "{{count}} zgłoszenia naruszenia"
+  report: "{{game}} od {{voter}}"
+  violation: "Naruszenie zasad:"
+  violations:
+    none: brak
+    confirmed: "potwierdzone ×{{factor}}"
+  violationConfirmed: "naruszenie ×{{factor}}"
+  qualityGroup: Jakość, punkty się sumują
+  factorsGroup: Mnożniki
+  votePoints: Punkty
+  notCounted: nie wliczono
+  total: "Wynik gry: {{sum}} ="
+  totalWithViolation: "Wynik gry: ({{sum}})"
+  penalty: "× naruszenie {{factor}} ="
+  highestGrade: Najwyższa ocena
+  lowestGrade: Najniższa ocena
+  spread: Rozpiętość
+  grade: "{{game}} ({{points}})"
 actions:
   openGame: "{{name}}: opis i oceny"
   login: Zaloguj się
@@ -103,7 +129,19 @@ phrases:
   votesFailed: Nie udało się wczytać głosów. Otwórz podgląd ponownie.
   noVotes: Nikt jeszcze nie zagłosował.
   ratingsHidden: Oceny i komentarze są ukryte, widać tylko, które gry są ocenione i skomentowane.
-  votesLegend: "Obok oceny miejsce gry w jej wierszu: 1 to najwyżej oceniona gra z tą oceną."
+  resultsLoading: Liczenie wyników…
+  legend:
+    formula: "Punkty głosu czyta się od lewej: kategorie jakości dodają punkty, temat i zasady mnożą ich sumę. Najedź na wartość, aby zobaczyć obliczenie. Potwierdzenie naruszenia przelicza tylko ten widok, niczego nie zapisuje."
+    place: "ocena 2, a gra jest pierwsza z 3 gier, którym głosujący dał tę ocenę (1 to najwyżej)"
+    highest: najwyższa ocena w kategorii
+    perfect: "maksimum: najwyższa ocena na 1. miejscu"
+  violationReplaces: Potwierdzone naruszenie zastępuje ten mnożnik mnożnikiem wyniku całej gry
+  resultsFailed: Nie udało się policzyć wyników. Otwórz podgląd ponownie.
+  resultsHidden: Wyniki są ukryte razem z ocenami.
+  countedVotes: "Policzone głosy: {{count}} z {{total}}. Liczą się tylko pełne głosy, nigdy autora na własną grę."
+  skippedVoters: "Pominięte, niepełne głosy: {{names}}"
+  reports: "Zgłoszenia naruszenia zasad (każde obniża głos zgłaszającego, potwierdzone naruszenie obniża wynik całej gry): {{reports}}"
+  overBonusLimit: "Ponad {{count}} wyróżnienia: {{names}}"
 categories:
   theme:
     name: Temat

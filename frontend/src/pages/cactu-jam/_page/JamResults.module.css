@@ -1,0 +1,355 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: opacity 0.2s;
+
+  &.isUpdating {
+    opacity: 0.6;
+  }
+}
+
+.note {
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: var( --radius-row );
+  background: color-mix( in oklab, var( --color-negative ) 14%, var( --color-void ) );
+  box-shadow: inset 0 0 0 1px color-mix( in oklab, var( --color-negative ) 45%, transparent );
+  color: var( --color-text );
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ranking {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.group {
+  border-radius: var( --radius-row );
+  background: color-mix( in oklab, var( --color-void ) 70%, var( --color-night ) );
+  box-shadow: inset 0 0 0 1px var( --color-edge );
+
+  &[open] .summary {
+    border-bottom: 1px solid var( --color-edge );
+  }
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffffff0a;
+  }
+
+  &:active {
+    background: #ffffff14;
+    translate: 0 1px;
+  }
+}
+
+/* Gold, silver and bronze for the first three */
+.place {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var( --color-hover );
+  color: var( --color-text-soft );
+  font: var( --font-cactu );
+  font-size: 15px;
+
+  &.isGold {
+    background: var( --color-live );
+    color: #2a1f00;
+  }
+
+  &.isSilver {
+    background: #c4c4d4;
+    color: #1d1d29;
+  }
+
+  &.isBronze {
+    background: #cd8a4f;
+    color: #2a1505;
+  }
+}
+
+.thumb {
+  width: 36px;
+  height: 36px;
+}
+
+.name {
+  color: var( --color-text );
+}
+
+.author {
+  color: var( --color-text-faint );
+  font-size: 13px;
+}
+
+/* A report is only an accusation: outlined; a confirmed violation: filled */
+.flag {
+  padding: 2px 8px;
+  border-radius: var( --radius-tight );
+  box-shadow: inset 0 0 0 1px var( --color-negative );
+  color: var( --color-negative );
+  font-size: 13px;
+}
+
+.isConfirmed {
+  background: var( --color-negative );
+  color: var( --color-text-strong );
+  font-weight: 700;
+}
+
+.isViolationChoice[aria-pressed="true"] {
+  background: var( --color-negative );
+  color: var( --color-text-strong );
+
+  &:hover {
+    background: color-mix( in oklab, var( --color-negative ) 85%, white );
+  }
+}
+
+.penalty {
+  color: var( --color-negative );
+  font-weight: 700;
+}
+
+.comments {
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.details {
+  margin-left: auto;
+  color: var( --color-text-faint );
+  font-size: 13px;
+}
+
+.score {
+  min-width: 70px;
+  color: var( --color-live );
+  text-align: right;
+}
+
+.violation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 12px 14px 0;
+  color: var( --color-text-soft );
+  font-size: 14px;
+}
+
+.choices {
+  display: flex;
+  gap: 6px;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding: 6px 14px 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  & th,
+  & td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #ffffff10;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  & thead th {
+    color: var( --color-text-faint );
+    font: var( --font-label );
+    letter-spacing: var( --letter-spacing-label );
+    text-transform: uppercase;
+  }
+
+  & tbody th {
+    color: var( --color-text );
+    font-weight: 400;
+  }
+
+  & .number {
+    text-align: right;
+  }
+
+  & tfoot > tr > * {
+    border-bottom: 0;
+    color: var( --color-text );
+    font-weight: 700;
+  }
+
+  & tfoot th {
+    font-weight: 400;
+    text-align: right;
+    white-space: normal;
+  }
+}
+
+/* A vote's points laid out as their formula: (+ quality) = Σ, × factors, = points */
+.isFormula {
+  & th,
+  & td {
+    padding-inline: 7px;
+  }
+
+  & td {
+    font-variant-numeric: tabular-nums;
+  }
+
+  & thead th {
+    white-space: normal;
+    vertical-align: middle;
+  }
+
+  & thead tr:first-child th[scope="colgroup"] {
+    color: var( --color-text-soft );
+  }
+}
+
+/* The voter stays in view while the formula scrolls */
+.voter {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: color-mix( in oklab, var( --color-void ) 70%, var( --color-night ) );
+}
+
+.isGroupStart {
+  border-left: 1px solid var( --color-edge );
+}
+
+.isPlus::before,
+.isTimes::before,
+.isEquals::before {
+  margin-right: 5px;
+  color: var( --color-text-faint );
+}
+
+.isPlus::before {
+  content: "+";
+}
+
+.isTimes::before {
+  content: "×";
+}
+
+.isEquals::before {
+  content: "=";
+}
+
+.weight {
+  color: var( --color-live );
+  text-transform: none;
+}
+
+.rating {
+  margin-right: 4px;
+  color: var( --color-text-faint );
+  font-size: 11px;
+
+  &.isReport {
+    color: var( --color-negative );
+    font-weight: 700;
+  }
+}
+
+.value {
+  color: var( --color-text );
+}
+
+.isHighest .rating {
+  color: var( --color-live );
+}
+
+/* The highest rating with the top place: the most a voter can give */
+.isPerfect {
+  & .rating,
+  & .value {
+    color: #e070f0;
+    font-weight: 700;
+  }
+}
+
+.isSubtotal {
+  color: var( --color-text-soft );
+}
+
+.isPoints {
+  color: var( --color-live );
+  font-weight: 700;
+}
+
+/* A confirmed violation multiplies the whole game instead */
+.isReplaced .value {
+  color: var( --color-text-faint );
+}
+
+/* The author's own vote: shown, never counted */
+.isSelf {
+  opacity: 0.5;
+}
+
+.commentMark {
+  --icon-size: 16px;
+
+  color: var( --color-live );
+}
+
+/* A vote with its comment below: one border under both */
+.table .hasComment > * {
+  border-bottom: 0;
+}
+
+.commentRow td {
+  padding-top: 0;
+  white-space: normal;
+}
+
+.comment {
+  max-width: 80ch;
+  padding-left: 10px;
+  border-left: 2px solid var( --color-edge );
+  color: var( --color-text-soft );
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+.selfNote {
+  margin-left: 6px;
+  color: var( --color-text-faint );
+  font-size: 12px;
+}
+
+.heading {
+  margin-top: 8px;
+  color: var( --color-text-faint );
+  font: var( --font-label );
+  letter-spacing: var( --letter-spacing-label );
+  text-transform: uppercase;
+}

@@ -46,7 +46,7 @@ const GAMEJAM = {
   assets: `Używamy assetów własnych lub na licencji pozwalającej na użycie z obowiązkowym umieszczeniem informacji wewnątrz gry o użytych nieautorskich assetach podając autora, typ licencji, link do zasobu oraz premiowaniem własnych assetów (np. w formie wyższej wagi dla ocen za oprawę audiowizualną). Zezwalamy na używanie AI`,
   gameTraits: [] as string[],
   description: null as null | string,
-  votingOpenUntil: `2026-11-29T04:00:00+01:00` as boolean | string,
+  votingOpenUntil: `2026-12-02T18:00:00+01:00` as boolean | string,
   // votingOpenUntil: false as boolean | string,
 }
 

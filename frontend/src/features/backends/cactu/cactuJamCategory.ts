@@ -4,6 +4,7 @@ import type { CactuJamNumber } from "./cactuJamEdition"
 export type CactuJamCategory = {
   name: string
   highestValue: number
+  positionStep: number
 }
 
 export function loadCactuJamCategories( jamNumber:CactuJamNumber, options?:LoadOptions ) {

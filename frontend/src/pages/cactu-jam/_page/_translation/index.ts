@@ -14,6 +14,7 @@ export type CactuJamPageTranslation = {
     guide: string
     games: string
     votes: string
+    sympathies: string
   }
   labels: {
     theme: string
@@ -58,6 +59,7 @@ export type CactuJamPageTranslation = {
     views: {
       voters: string
       games: string
+      results: string
     }
     voter: string
     author: string
@@ -69,6 +71,32 @@ export type CactuJamPageTranslation = {
       other: string
     }
     fullyRated: string
+    points: string
+    resultDetails: string
+    reports: {
+      one: string
+      few: string
+      many: string
+      other: string
+    }
+    report: string
+    violation: string
+    violations: {
+      none: string
+      confirmed: string
+    }
+    violationConfirmed: string
+    qualityGroup: string
+    factorsGroup: string
+    votePoints: string
+    notCounted: string
+    total: string
+    totalWithViolation: string
+    penalty: string
+    highestGrade: string
+    lowestGrade: string
+    spread: string
+    grade: string
   }
   actions: {
     openGame: string
@@ -119,7 +147,20 @@ export type CactuJamPageTranslation = {
     votesFailed: string
     noVotes: string
     ratingsHidden: string
-    votesLegend: string
+    resultsLoading: string
+    legend: {
+      formula: string
+      place: string
+      highest: string
+      perfect: string
+    }
+    violationReplaces: string
+    resultsFailed: string
+    resultsHidden: string
+    countedVotes: string
+    skippedVoters: string
+    reports: string
+    overBonusLimit: string
   }
   categories: {
     theme: {
