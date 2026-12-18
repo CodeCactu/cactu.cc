@@ -1,9 +1,10 @@
 # Docker
 docker-compose.yml
 
-# Private files: `_` files at the root and at a module's root (backend/_release.sh); deeper `_` folders are code
+# Private files: `_` files at the root and at a module's root, and in its tools/ (frontend/tools/_release.sh); deeper `_` folders are code
 /_*
 /*/_*
+/*/tools/_*
 
 # The heads indexer's cache (frontend/tools/index_skins.py), and Python's compiled bytecode
 /frontend/tools/skin-cache.json
